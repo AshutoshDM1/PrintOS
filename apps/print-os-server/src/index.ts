@@ -3,12 +3,15 @@ import { OpenAPIHandler } from '@orpc/openapi/node';
 import { OpenAPIReferenceHandlerPlugin } from '@orpc/openapi/plugins';
 import { onError } from '@orpc/server';
 import { RPCHandler } from '@orpc/server/node';
-import { toNodeHandler } from 'better-auth/node';
 import cors from 'cors';
 import express from 'express';
 import { db, pool } from './db/index.js';
-import { auth, trustedOrigins } from './lib/auth.js';
 import { router } from './router.js';
+
+const trustedOrigins = (process.env.CORS_ORIGINS ?? 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -35,8 +38,7 @@ app.use(
   }),
 );
 
-// Mount Better Auth and oRPC handlers before express.json() to avoid body-parser conflicts
-app.all('/api/auth/*splat', toNodeHandler(auth));
+// Mount oRPC handlers before express.json() to avoid body-parser conflicts
 
 const handlerOptions = {
   interceptors: [

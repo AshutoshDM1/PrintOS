@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { useZodForm } from '@/hooks/useZodForm';
-import { authClient } from '@/lib/auth-client';
+import { supabase } from '@/lib/supabase';
 import { FormInput, type SignInValues, signInSchema } from '@/shared';
 import { GoogleIcon } from '@/shared/Icons/Icons';
 
@@ -37,7 +37,7 @@ export function SignIn() {
 
     setIsEmailLoading(true);
     try {
-      const { error } = await authClient.signIn.email({
+      const { error } = await supabase.auth.signInWithPassword({
         email: validation.data.email,
         password: validation.data.password,
       });
@@ -65,9 +65,11 @@ export function SignIn() {
     setIsGoogleLoading(true);
 
     try {
-      const { error } = await authClient.signIn.social({
+      const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
-        callbackURL: `${window.location.origin}/dashboard`,
+        options: {
+          redirectTo: `${window.location.origin}/dashboard`,
+        },
       });
 
       if (error) {

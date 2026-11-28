@@ -1,10 +1,16 @@
-import { boolean, index, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
-import { user } from './auth-schema.js';
+import { boolean, index, pgSchema, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+
+const authSchema = pgSchema('auth');
+
+export const authUsers = authSchema.table('users', {
+  id: uuid('id').primaryKey(),
+});
 
 export const customerProfile = pgTable('customer_profiles', {
-  userId: text('user_id')
+  userId: uuid('user_id')
     .primaryKey()
-    .references(() => user.id, { onDelete: 'cascade' }),
+    .references(() => authUsers.id, { onDelete: 'cascade' }),
+  email: text('email').notNull(),
   fullName: text('full_name').notNull(),
   companyName: text('company_name'),
   phone: text('phone'),
@@ -19,9 +25,9 @@ export const customerAddress = pgTable(
   'customer_addresses',
   {
     id: text('id').primaryKey(),
-    userId: text('user_id')
+    userId: uuid('user_id')
       .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
     label: text('label').notNull(),
     line1: text('line1').notNull(),
     line2: text('line2'),
@@ -38,13 +44,13 @@ export const customerNote = pgTable(
   'customer_notes',
   {
     id: text('id').primaryKey(),
-    userId: text('user_id')
+    userId: uuid('user_id')
       .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
     note: text('note').notNull(),
-    createdBy: text('created_by')
+    createdBy: uuid('created_by')
       .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at')
       .defaultNow()

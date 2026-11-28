@@ -1,37 +1,53 @@
 import type { IncomingHttpHeaders } from 'node:http';
 import { ORPCError, os } from '@orpc/server';
-import { fromNodeHeaders } from 'better-auth/node';
 import type { Database } from './db/index.js';
-import { auth } from './lib/auth.js';
+import { supabaseAdmin } from './lib/supabase.js';
 
-export type AuthSession = Awaited<ReturnType<typeof auth.api.getSession>>;
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+  role: 'admin' | 'member';
+}
 
 export interface Context {
   headers: IncomingHttpHeaders;
   db: Database;
-  authSession?: AuthSession;
 }
 
 export const base = os.$context<Context>();
 
 export const requireAuth = base.middleware(async ({ context, next }) => {
-  const session =
-    context.authSession !== undefined
-      ? context.authSession
-      : await auth.api.getSession({
-          headers: fromNodeHeaders(context.headers),
-        });
+  const authHeader = context.headers.authorization;
+  const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
 
-  if (!session) {
+  if (!token) {
     throw new ORPCError('UNAUTHORIZED', {
       message: 'Authentication required. Please sign in to continue.',
     });
   }
 
+  const { data, error } = await supabaseAdmin.auth.getUser(token);
+  if (error || !data.user) {
+    throw new ORPCError('UNAUTHORIZED', {
+      message: 'Invalid or expired session token.',
+    });
+  }
+
+  const meta = data.user.user_metadata ?? {};
+  const appRole = data.user.app_metadata?.role;
+
+  const authUser: AuthUser = {
+    id: data.user.id,
+    email: data.user.email ?? '',
+    name: (meta.full_name as string) || (meta.name as string) || data.user.email || 'User',
+    role: appRole === 'admin' ? 'admin' : 'member',
+  };
+
   return next({
     context: {
-      session: session.session,
-      user: session.user,
+      user: authUser,
+      session: { user: authUser },
     },
   });
 });

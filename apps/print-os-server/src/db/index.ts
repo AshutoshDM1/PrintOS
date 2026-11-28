@@ -1,7 +1,6 @@
 import { defineRelations, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
-import { authRelations } from './schema/auth-schema.js';
 import * as schema from './schema.js';
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -20,7 +19,6 @@ export const appRelations = defineRelations(schema);
 
 export const relations = {
   ...appRelations,
-  ...authRelations,
 };
 
 export const db = drizzle({

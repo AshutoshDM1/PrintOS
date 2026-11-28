@@ -10,7 +10,7 @@ import { openapi } from '@orpc/openapi';
 import { ORPCError } from '@orpc/server';
 import { desc, eq, ilike, or, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
-import { customerAddress, customerNote, customerProfile, user } from '../../db/schema.js';
+import { customerAddress, customerNote, customerProfile } from '../../db/schema.js';
 import { adminBase } from '../../orpc.js';
 
 const list = adminBase
@@ -32,8 +32,7 @@ const list = adminBase
     const whereClause = searchPattern
       ? or(
           ilike(customerProfile.fullName, searchPattern),
-          ilike(user.name, searchPattern),
-          ilike(user.email, searchPattern),
+          ilike(customerProfile.email, searchPattern),
           ilike(customerProfile.companyName, searchPattern),
           ilike(customerProfile.phone, searchPattern),
         )
@@ -41,26 +40,15 @@ const list = adminBase
 
     const [rows, countResult] = await Promise.all([
       context.db
-        .select({
-          userId: user.id,
-          email: user.email,
-          name: user.name,
-          fullName: sql<string>`coalesce(${customerProfile.fullName}, ${user.name})`,
-          companyName: customerProfile.companyName,
-          phone: customerProfile.phone,
-          createdAt: sql<Date>`coalesce(${customerProfile.createdAt}, ${user.createdAt})`,
-          updatedAt: sql<Date>`coalesce(${customerProfile.updatedAt}, ${user.updatedAt})`,
-        })
-        .from(user)
-        .leftJoin(customerProfile, eq(customerProfile.userId, user.id))
+        .select()
+        .from(customerProfile)
         .where(whereClause)
-        .orderBy(desc(user.createdAt))
+        .orderBy(desc(customerProfile.createdAt))
         .limit(input.limit)
         .offset(offset),
       context.db
         .select({ count: sql<number>`count(*)::int` })
-        .from(user)
-        .leftJoin(customerProfile, eq(customerProfile.userId, user.id))
+        .from(customerProfile)
         .where(whereClause),
     ]);
 
@@ -68,12 +56,12 @@ const list = adminBase
       items: rows.map((row) => ({
         userId: row.userId,
         email: row.email,
-        name: row.name,
+        name: row.fullName,
         fullName: row.fullName,
         companyName: row.companyName ?? null,
         phone: row.phone ?? null,
-        createdAt: new Date(row.createdAt).toISOString(),
-        updatedAt: new Date(row.updatedAt).toISOString(),
+        createdAt: row.createdAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString(),
       })),
       total: countResult[0]?.count ?? 0,
       page: input.page,
@@ -94,23 +82,13 @@ const getById = adminBase
   .input(customerIdInputSchema)
   .output(customerDetailSchema)
   .handler(async ({ context, input }) => {
-    const [customerRow] = await context.db
-      .select({
-        userId: user.id,
-        email: user.email,
-        name: user.name,
-        fullName: sql<string>`coalesce(${customerProfile.fullName}, ${user.name})`,
-        companyName: customerProfile.companyName,
-        phone: customerProfile.phone,
-        createdAt: sql<Date>`coalesce(${customerProfile.createdAt}, ${user.createdAt})`,
-        updatedAt: sql<Date>`coalesce(${customerProfile.updatedAt}, ${user.updatedAt})`,
-      })
-      .from(user)
-      .leftJoin(customerProfile, eq(customerProfile.userId, user.id))
-      .where(eq(user.id, input.id))
+    const [profile] = await context.db
+      .select()
+      .from(customerProfile)
+      .where(eq(customerProfile.userId, input.id))
       .limit(1);
 
-    if (!customerRow) {
+    if (!profile) {
       throw new ORPCError('NOT_FOUND', { message: 'Customer not found' });
     }
 
@@ -122,25 +100,25 @@ const getById = adminBase
           userId: customerNote.userId,
           note: customerNote.note,
           createdBy: customerNote.createdBy,
-          createdByName: user.name,
+          createdByName: customerProfile.fullName,
           createdAt: customerNote.createdAt,
           updatedAt: customerNote.updatedAt,
         })
         .from(customerNote)
-        .leftJoin(user, eq(user.id, customerNote.createdBy))
+        .leftJoin(customerProfile, eq(customerProfile.userId, customerNote.createdBy))
         .where(eq(customerNote.userId, input.id))
         .orderBy(desc(customerNote.createdAt)),
     ]);
 
     return {
-      userId: customerRow.userId,
-      email: customerRow.email,
-      name: customerRow.name,
-      fullName: customerRow.fullName,
-      companyName: customerRow.companyName ?? null,
-      phone: customerRow.phone ?? null,
-      createdAt: new Date(customerRow.createdAt).toISOString(),
-      updatedAt: new Date(customerRow.updatedAt).toISOString(),
+      userId: profile.userId,
+      email: profile.email,
+      name: profile.fullName,
+      fullName: profile.fullName,
+      companyName: profile.companyName ?? null,
+      phone: profile.phone ?? null,
+      createdAt: profile.createdAt.toISOString(),
+      updatedAt: profile.updatedAt.toISOString(),
       addresses: addresses.map((addr) => ({
         id: addr.id,
         userId: addr.userId,
@@ -179,9 +157,9 @@ const addNote = adminBase
   .output(customerNoteSchema)
   .handler(async ({ context, input }) => {
     const [existingCustomer] = await context.db
-      .select({ id: user.id })
-      .from(user)
-      .where(eq(user.id, input.id))
+      .select({ userId: customerProfile.userId })
+      .from(customerProfile)
+      .where(eq(customerProfile.userId, input.id))
       .limit(1);
 
     if (!existingCustomer) {

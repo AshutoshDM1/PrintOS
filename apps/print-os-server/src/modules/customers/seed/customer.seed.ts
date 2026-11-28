@@ -1,76 +1,89 @@
 import { inArray } from 'drizzle-orm';
-import { customerAddress, customerNote, customerProfile, user } from '../../../db/schema.js';
+import { customerAddress, customerNote, customerProfile } from '../../../db/schema.js';
+import { supabaseAdmin } from '../../../lib/supabase.js';
 import type { ModuleSeed } from '../../../seed/index.js';
 
-const SEED_USER_IDS = [
-  'seed-customer-1',
-  'seed-customer-2',
-  'seed-customer-3',
-  'seed-staff-admin-1',
-];
+const SEED_USERS = [
+  {
+    id: '00000000-0000-4000-8000-000000000001',
+    email: 'staff@printos.local',
+    password: 'Password123!',
+    fullName: 'PrintOS Staff Admin',
+    role: 'admin',
+    isCustomer: false,
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000002',
+    email: 'aarav@vertexprints.com',
+    password: 'Password123!',
+    fullName: 'Aarav Mehta',
+    role: 'member',
+    isCustomer: true,
+    companyName: 'Vertex Prints Pvt Ltd',
+    phone: '+91 98201 44510',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000003',
+    email: 'priya@studiochroma.in',
+    password: 'Password123!',
+    fullName: 'Priya Sharma',
+    role: 'member',
+    isCustomer: true,
+    companyName: 'Studio Chroma',
+    phone: '+91 98112 77823',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000004',
+    email: 'rohan@kapoorpackaging.co',
+    password: 'Password123!',
+    fullName: 'Rohan Kapoor',
+    role: 'member',
+    isCustomer: true,
+    companyName: 'Kapoor Packaging Co.',
+    phone: '+91 97654 33109',
+  },
+] as const;
 
 export const customerSeed: ModuleSeed = {
   name: 'customers',
   async clear(database) {
-    await database.delete(user).where(inArray(user.id, SEED_USER_IDS));
+    const ids = SEED_USERS.map((u) => u.id);
+    await database.delete(customerNote).where(inArray(customerNote.userId, ids));
+    await database.delete(customerAddress).where(inArray(customerAddress.userId, ids));
+    await database.delete(customerProfile).where(inArray(customerProfile.userId, ids));
   },
   async run(database) {
-    await database.insert(user).values([
-      {
-        id: 'seed-staff-admin-1',
-        name: 'PrintOS Staff Admin',
-        email: 'staff@printos.local',
-        emailVerified: true,
-        role: 'admin',
-      },
-      {
-        id: 'seed-customer-1',
-        name: 'Aarav Mehta',
-        email: 'aarav@vertexprints.com',
-        emailVerified: true,
-        role: 'member',
-      },
-      {
-        id: 'seed-customer-2',
-        name: 'Priya Sharma',
-        email: 'priya@studiochroma.in',
-        emailVerified: true,
-        role: 'member',
-      },
-      {
-        id: 'seed-customer-3',
-        name: 'Rohan Kapoor',
-        email: 'rohan@kapoorpackaging.co',
-        emailVerified: false,
-        role: 'member',
-      },
-    ]);
+    for (const u of SEED_USERS) {
+      const { error } = await supabaseAdmin.auth.admin.createUser({
+        id: u.id,
+        email: u.email,
+        password: u.password,
+        email_confirm: true,
+        user_metadata: { full_name: u.fullName },
+        app_metadata: { role: u.role },
+      });
+      if (error) {
+        await supabaseAdmin.auth.admin.updateUserById(u.id, {
+          app_metadata: { role: u.role },
+          user_metadata: { full_name: u.fullName },
+        });
+      }
+    }
 
-    await database.insert(customerProfile).values([
-      {
-        userId: 'seed-customer-1',
-        fullName: 'Aarav Mehta',
-        companyName: 'Vertex Prints Pvt Ltd',
-        phone: '+91 98201 44510',
-      },
-      {
-        userId: 'seed-customer-2',
-        fullName: 'Priya Sharma',
-        companyName: 'Studio Chroma',
-        phone: '+91 98112 77823',
-      },
-      {
-        userId: 'seed-customer-3',
-        fullName: 'Rohan Kapoor',
-        companyName: 'Kapoor Packaging Co.',
-        phone: '+91 97654 33109',
-      },
-    ]);
+    const customersToInsert = SEED_USERS.filter((u) => u.isCustomer).map((u) => ({
+      userId: u.id,
+      email: u.email,
+      fullName: u.fullName,
+      companyName: 'companyName' in u ? u.companyName : null,
+      phone: 'phone' in u ? u.phone : null,
+    }));
+
+    await database.insert(customerProfile).values(customersToInsert).onConflictDoNothing();
 
     await database.insert(customerAddress).values([
       {
         id: 'seed-addr-1',
-        userId: 'seed-customer-1',
+        userId: SEED_USERS[1].id,
         label: 'Headquarters',
         line1: 'Plot 14, Industrial Estate, Andheri East',
         line2: 'Near MIDC Gate 2',
@@ -82,7 +95,7 @@ export const customerSeed: ModuleSeed = {
       },
       {
         id: 'seed-addr-2',
-        userId: 'seed-customer-1',
+        userId: SEED_USERS[1].id,
         label: 'Warehouse',
         line1: 'Unit 8, Bhiwandi Logistics Park',
         line2: null,
@@ -94,7 +107,7 @@ export const customerSeed: ModuleSeed = {
       },
       {
         id: 'seed-addr-3',
-        userId: 'seed-customer-2',
+        userId: SEED_USERS[2].id,
         label: 'Studio',
         line1: '22B, Hauz Khas Village',
         line2: '2nd Floor',
@@ -109,15 +122,15 @@ export const customerSeed: ModuleSeed = {
     await database.insert(customerNote).values([
       {
         id: 'seed-note-1',
-        userId: 'seed-customer-1',
+        userId: SEED_USERS[1].id,
         note: 'Prefers matte lamination on bulk brochure runs. Net-15 billing approved.',
-        createdBy: 'seed-staff-admin-1',
+        createdBy: SEED_USERS[0].id,
       },
       {
         id: 'seed-note-2',
-        userId: 'seed-customer-2',
+        userId: SEED_USERS[2].id,
         note: 'Requires Pantone color proof before final offset print.',
-        createdBy: 'seed-staff-admin-1',
+        createdBy: SEED_USERS[0].id,
       },
     ]);
   },
