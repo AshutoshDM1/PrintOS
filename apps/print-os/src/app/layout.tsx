@@ -1,4 +1,3 @@
-// oxlint-disable no-unused-vars
 import type { Metadata } from 'next';
 import {
   Geist,
@@ -8,18 +7,15 @@ import {
   Lexend,
   Montserrat,
   Plus_Jakarta_Sans,
+  Space_Grotesk,
 } from 'next/font/google';
 import './globals.css';
 import { cn } from '@/lib/utils';
-import { Providers } from '@/components/providers';
-import { Navbar } from '@/shared/Navbar/Navbar';
-import { Footer } from '@/shared/Footer/Footer';
-import { SmoothScroll } from '@/components/smooth-scroll';
-import { ThemeToggle } from '@/components/theme-toogle';
-import { FontInitializer, default as FontChanger } from '@/shared/FontChanger/FontChanger';
+import { organizationJsonLd, rootMetadata, websiteJsonLd } from '@/metadata';
 import { ltRemark } from './font/fonts';
+import { AppProvider } from './provider';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 const lexend = Lexend({
   subsets: ['latin'],
@@ -34,6 +30,11 @@ const montserrat = Montserrat({
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
   variable: '--font-jakarta',
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ['latin'],
+  variable: '--font-space-grotesk',
 });
 
 const instrumentSerif = Instrument_Serif({
@@ -52,11 +53,6 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-import { rootMetadata, organizationJsonLd, websiteJsonLd } from '@/metadata';
-import { CookieConsent } from '@/shared';
-import { Analytics } from '@vercel/analytics/next';
-import { SpeedInsights } from '@vercel/speed-insights/next';
-
 export const metadata: Metadata = rootMetadata;
 
 export default function RootLayout({
@@ -69,7 +65,6 @@ export default function RootLayout({
       lang="en"
       suppressHydrationWarning
       className={cn(
-        'dark',
         'h-full',
         'antialiased',
         geistSans.variable,
@@ -80,6 +75,7 @@ export default function RootLayout({
         lexend.variable,
         montserrat.variable,
         plusJakartaSans.variable,
+        spaceGrotesk.variable,
       )}
     >
       <head>
@@ -93,19 +89,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col">
-        {/* <FontInitializer /> */}
-        {/* <FontChanger /> */}
-        <Providers>
-          <SmoothScroll>
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            <Footer />
-            {/* <ThemeToggle /> */}
-          </SmoothScroll>
-          <CookieConsent />
-        </Providers>
-        <Analytics />
-        <SpeedInsights />
+        <AppProvider>{children}</AppProvider>
       </body>
     </html>
   );

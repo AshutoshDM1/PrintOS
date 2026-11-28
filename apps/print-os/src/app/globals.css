@@ -6,16 +6,17 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: var(--font-sans);
-  --font-inter: var(--font-sans);
+  --font-sans: var(--font-space-grotesk);
+  --font-inter: var(--font-inter);
   --font-geist-sans: var(--font-geist-sans);
   --font-geist-mono: var(--font-geist-mono);
   --font-serif: var(--font-serif);
   --font-remark: var(--font-remark);
-  --font-heading: var(--font-remark);
+  --font-heading: var(--font-jakarta);
   --font-lexend: var(--font-lexend);
   --font-montserrat: var(--font-montserrat);
   --font-jakarta: var(--font-jakarta);
+  --font-space-grotesk: var(--font-space-grotesk);
 
   --animate-marquee: marquee 35s linear infinite;
   --animate-marquee-reverse: marquee-reverse 35s linear infinite;
@@ -157,7 +158,15 @@
     @apply bg-background text-foreground;
   }
   html {
-    @apply font-montserrat;
+    @apply font-space-grotesk;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading;
   }
 
   /* Google Chrome / WebKit Autofill Dark Background Override */

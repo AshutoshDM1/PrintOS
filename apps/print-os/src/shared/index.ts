@@ -1,4 +1,3 @@
-export { default as FontChanger, FontInitializer } from './FontChanger/FontChanger';
 export { default as PatternWaves } from '@/components/PatternWaves';
 export * from './Logo/Logo';
 export * from './Footer/Footer';
@@ -11,3 +10,4 @@ export * from './SectionBadge/SectionBadge';
 export * from './Icons/Icons';
 export * from './Animation';
 export * from './CookieConsent/CookieConsent';
+export * from './Sticker/Sticker';

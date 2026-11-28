@@ -1,28 +1,19 @@
 import type { Metadata } from 'next';
 import { siteConfig } from '../site.config';
 
+const defaultTitle = 'Print OS — Custom Stickers, Labels, Race Numbers, Stamps & Trophies';
+
 export const rootMetadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: 'OpnixLabs — Modern Digital Engineering & Design Studio',
-    template: '%s | OpnixLabs',
+    default: defaultTitle,
+    template: '%s | Print OS',
   },
-  description:
-    'OpnixLabs is a digital engineering studio crafting high-performance web applications, scalable cloud solutions, and modern digital experiences.',
-  keywords: [
-    'OpnixLabs',
-    'Software Development',
-    'Web Development',
-    'Full Stack Engineering',
-    'Next.js',
-    'React',
-    'Cloud Architecture',
-    'UI/UX Design',
-    'Digital Studio',
-  ],
-  authors: [{ name: 'OpnixLabs Team', url: siteConfig.url }],
-  creator: 'OpnixLabs',
-  publisher: 'OpnixLabs',
+  description: siteConfig.description,
+  keywords: [...siteConfig.keywords],
+  authors: [...siteConfig.authors],
+  creator: siteConfig.creator,
+  publisher: siteConfig.publisher,
   alternates: {
     canonical: `${siteConfig.url}/`,
     languages: {
@@ -46,32 +37,30 @@ export const rootMetadata: Metadata = {
     type: 'website',
     locale: 'en_US',
     url: siteConfig.url,
-    siteName: 'OpnixLabs',
-    title: 'OpnixLabs — Modern Digital Engineering & Design Studio',
-    description:
-      'Digital engineering studio building high-performance web applications and cloud systems.',
+    siteName: siteConfig.name,
+    title: defaultTitle,
+    description: siteConfig.ogDescription,
     images: [
       {
-        url: '/og-image.webp',
+        url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: 'OpnixLabs — Modern Digital Engineering & Design Studio',
+        alt: defaultTitle,
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@opnixlabs',
-    creator: '@opnixlabs',
-    title: 'OpnixLabs — Modern Digital Engineering & Design Studio',
-    description:
-      'Digital engineering studio building high-performance web applications and cloud systems.',
+    site: siteConfig.social.twitter,
+    creator: siteConfig.social.twitter,
+    title: defaultTitle,
+    description: siteConfig.ogDescription,
     images: [
       {
-        url: '/og-image.webp',
+        url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: 'OpnixLabs — Modern Digital Engineering & Design Studio',
+        alt: defaultTitle,
       },
     ],
   },

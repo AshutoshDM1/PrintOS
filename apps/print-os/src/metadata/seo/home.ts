@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import { siteConfig } from '../site.config';
 
+const homeTitle = 'Print OS — Your Ideas, Printed Into Reality';
+
 export const homeMetadata: Metadata = {
-  title: 'OpnixLabs — Modern Digital Engineering & Design Studio',
-  description:
-    'OpnixLabs is a digital engineering studio crafting high-performance web applications, scalable cloud solutions, and modern digital experiences.',
+  title: homeTitle,
+  description: siteConfig.description,
   alternates: {
     canonical: `${siteConfig.url}/`,
     languages: {
@@ -14,17 +15,16 @@ export const homeMetadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'OpnixLabs — Modern Digital Engineering & Design Studio',
-    description:
-      'Digital engineering studio building high-performance web applications and cloud systems.',
+    title: homeTitle,
+    description: siteConfig.ogDescription,
     url: `${siteConfig.url}/`,
-    siteName: 'OpnixLabs',
+    siteName: siteConfig.name,
     images: [
       {
-        url: '/og-image.webp',
+        url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: 'OpnixLabs — Modern Digital Engineering & Design Studio',
+        alt: homeTitle,
       },
     ],
     locale: 'en_US',
@@ -32,17 +32,16 @@ export const homeMetadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@opnixlabs',
-    creator: '@opnixlabs',
-    title: 'OpnixLabs — Modern Digital Engineering & Design Studio',
-    description:
-      'Digital engineering studio building high-performance web applications and cloud systems.',
+    site: siteConfig.social.twitter,
+    creator: siteConfig.social.twitter,
+    title: homeTitle,
+    description: siteConfig.ogDescription,
     images: [
       {
-        url: '/og-image.webp',
+        url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: 'OpnixLabs — Modern Digital Engineering & Design Studio',
+        alt: homeTitle,
       },
     ],
   },

@@ -8,11 +8,6 @@ export const organizationJsonLd = {
   url: siteConfig.url,
   logo: `${siteConfig.url}${siteConfig.ogImage}`,
   description: siteConfig.description,
-  sameAs: [
-    'https://twitter.com/opnixlabs',
-    'https://linkedin.com/company/opnixlabs',
-    'https://github.com/OpnixLabs',
-  ],
   contactPoint: {
     '@type': 'ContactPoint',
     email: siteConfig.social.email,

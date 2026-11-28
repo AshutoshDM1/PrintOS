@@ -8,8 +8,8 @@ export interface LogoProps {
 export function Logo({ className }: LogoProps) {
   return (
     <Image
-      src="/logo/opnixlabs-logo-light.webp"
-      alt="OpnixLabs Logo"
+      src="/logo/logo.png"
+      alt="PrintOS Logo"
       width={40}
       height={40}
       priority

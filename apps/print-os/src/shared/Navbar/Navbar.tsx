@@ -2,66 +2,135 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { ChevronDown, ShoppingBag, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { BrandLogoMenu } from '../Logo/Logo';
-
-import { BrandButton } from '../BrandButton/BrandButton';
+import { Logo } from '../Logo/Logo';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import Section from '../Section/Section';
 
-const navItems = [
-  { label: 'Contact us', href: '/contact' },
-  { label: 'Case Studies', href: '/#case-studies' },
-  { label: 'Blogs', href: '/blogs' },
-];
+const PRODUCT_LINKS = [
+  {
+    title: 'Labels & Stickers',
+    tagline: 'Die-cut, vinyl & packaging',
+    href: '/products/labels-stickers',
+  },
+  {
+    title: 'Race & Event Numbers',
+    tagline: 'Marathon bibs & event IDs',
+    href: '/products/race-event-numbers',
+  },
+  { title: 'MTB Boards', tagline: 'Handlebar & race plates', href: '/products/mtb-boards' },
+  { title: 'Stamps', tagline: 'Rubber, logo & business', href: '/products/stamps' },
+  { title: 'Trophies', tagline: 'Engraved & acrylic awards', href: '/products/trophies' },
+  { title: 'Laser-cut Work', tagline: 'Wood, acrylic & signage', href: '/products/laser-cut-work' },
+] as const;
+
+const NAV_LINKS = [
+  { label: 'How It Works', href: '/#how-it-works' },
+  { label: 'Contact', href: '/contact' },
+] as const;
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="w-full z-50 transition-colors duration-200 relative">
-      <Section className="py-6">
+    <header className="sticky top-0 z-50 w-full bg-background/85 backdrop-blur-md transition-colors duration-200">
+      <Section className="py-4">
         <div className="hidden lg:grid lg:grid-cols-3 items-center">
-          {/* Left: Navigation Links */}
-          <nav className="flex items-center gap-7 lg:gap-9 justify-start">
-            {navItems.map((item) => (
+          {/* Left: Navigation Links + Products Dropdown */}
+          <nav className="flex items-center gap-7 justify-start">
+            <DropdownMenu>
+              <DropdownMenuTrigger className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md">
+                <span>Products</span>
+                <ChevronDown className="size-3.5" aria-hidden="true" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" sideOffset={10} className="w-64 rounded-2xl p-2">
+                {PRODUCT_LINKS.map((category) => (
+                  <DropdownMenuItem
+                    key={category.href}
+                    render={<Link href={category.href} />}
+                    className="flex flex-col items-start gap-0.5 rounded-xl px-3 py-2 cursor-pointer"
+                  >
+                    <span className="text-sm font-medium text-foreground">{category.title}</span>
+                    <span className="text-xs text-muted-foreground">{category.tagline}</span>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {NAV_LINKS.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
-                className="text-xs sm:text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-200 relative group py-1"
+                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-200 py-1"
               >
                 {item.label}
-                <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-foreground transition-all duration-200 group-hover:w-full opacity-60" />
               </Link>
             ))}
           </nav>
 
-          {/* Center: Brand Logo + Name with Right-Click Context Menu */}
+          {/* Center: Print OS Wordmark */}
           <div className="flex items-center justify-center">
-            <BrandLogoMenu
-              logoClassName="size-9"
-              textClassName="font-remark text-2xl sm:text-3xl"
-            />
+            <Link
+              href="/"
+              aria-label="Print OS Home"
+              className="inline-flex items-center gap-2.5 select-none group"
+            >
+              <Logo className="size-8" />
+              <span className="font-heading text-2xl tracking-tight text-foreground">Print OS</span>
+            </Link>
           </div>
 
-          {/* Right: CTA BrandButton */}
-          <div className="flex items-center justify-end">
-            <BrandButton href="https://cal.com/opnixlabs" size="md">
-              Book a call
-            </BrandButton>
+          {/* Right: Account, Cart & Primary CTA */}
+          <div className="flex items-center justify-end gap-2.5">
+            <Link
+              href="/sign-in"
+              aria-label="Account"
+              className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-background text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <User className="size-4" />
+            </Link>
+            <Link
+              href="/cart"
+              aria-label="Shopping cart"
+              className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-background text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <ShoppingBag className="size-4" />
+            </Link>
+            <Link
+              href="/#products"
+              className="inline-flex h-9 items-center justify-center rounded-full bg-neutral-950 px-4 text-xs sm:text-sm font-medium text-white hover:bg-neutral-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Explore Products
+            </Link>
           </div>
         </div>
 
         {/* Mobile Navbar Header */}
         <div className="flex lg:hidden items-center justify-between">
-          <BrandLogoMenu
-            logoClassName="size-6"
-            textClassName="font-remark text-xl text-accent-foreground/80"
-          />
+          <Link
+            href="/"
+            aria-label="Print OS Home"
+            className="inline-flex items-center gap-2 select-none"
+          >
+            <Logo className="size-7" />
+            <span className="font-heading text-xl text-foreground tracking-tight">Print OS</span>
+          </Link>
 
-          <div className="flex items-center gap-3">
-            <BrandButton href="https://cal.com/opnixlabs">Book a call</BrandButton>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/cart"
+              aria-label="Shopping cart"
+              className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-background text-foreground hover:bg-accent transition-colors"
+            >
+              <ShoppingBag className="size-4" />
+            </Link>
 
-            {/* Mobile Menu Toggle Button */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -95,28 +164,49 @@ export function Navbar() {
 
         {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden absolute top-full inset-x-5 mt-2 rounded-2xl p-5 border border-border bg-popover/95 text-popover-foreground shadow-lg backdrop-blur-xl transition-all duration-200 animate-in fade-in slide-in-from-top-2">
-            <nav className="flex flex-col gap-3">
-              {navItems.map((item) => (
+          <div className="lg:hidden absolute top-full inset-x-4 mt-2 rounded-2xl p-5 border border-border bg-popover text-popover-foreground shadow-lg">
+            <nav className="flex flex-col gap-1">
+              <p className="px-3 py-1 text-xs font-medium text-muted-foreground">Products</p>
+              {PRODUCT_LINKS.map((category) => (
+                <Link
+                  key={category.href}
+                  href={category.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="px-3 py-2 rounded-lg text-sm font-medium text-foreground hover:bg-accent transition-colors"
+                >
+                  {category.title}
+                </Link>
+              ))}
+
+              <div className="my-2 h-px bg-border" />
+
+              {NAV_LINKS.map((item) => (
                 <Link
                   key={item.label}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2.5 rounded-lg text-base font-medium text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                  className="px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
                 >
                   {item.label}
                 </Link>
               ))}
 
-              <div className="pt-3 border-t border-border">
-                <BrandButton
-                  href="https://cal.com/opnixlabs"
-                  size="md"
-                  className="w-full"
+              <Link
+                href="/sign-in"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+              >
+                Account / Sign In
+              </Link>
+
+              <div className="pt-3">
+                <Link
+                  href="/#products"
                   onClick={() => setMobileMenuOpen(false)}
+                  className="inline-flex h-10 w-full items-center justify-center rounded-full bg-neutral-950 text-sm font-medium text-white hover:bg-neutral-800 transition-colors"
                 >
-                  Book a call
-                </BrandButton>
+                  Explore Products
+                </Link>
               </div>
             </nav>
           </div>

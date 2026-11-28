@@ -11,7 +11,7 @@ export function Heading({ children, className, as: Component = 'h2', ...props }:
   return (
     <Component
       className={cn(
-        'font-remark text-3xl sm:text-4xl md:text-5xl text-foreground leading-[1.1]',
+        'font-heading text-3xl sm:text-4xl md:text-5xl text-foreground leading-[1.1]',
         className,
       )}
       {...props}

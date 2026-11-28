@@ -1,31 +1,20 @@
-// Premium categorized selection of Google Fonts
 export interface FontItem {
   name: string;
-  category: string;
+  category: 'Sans-serif' | 'Serif' | 'Monospace' | 'Display';
   description: string;
 }
 
 export const GOOGLE_FONTS: FontItem[] = [
   // Sans-serif
   {
-    name: 'Plus Jakarta Sans',
-    category: 'Sans-serif',
-    description: 'Modern, geometric, and energetic.',
-  },
-  {
-    name: 'Montserrat',
-    category: 'Sans-serif',
-    description: 'Classic geometric architecture.',
-  },
-  {
-    name: 'Lexend',
-    category: 'Sans-serif',
-    description: 'Designed for optimal reading performance.',
-  },
-  {
     name: 'Inter',
     category: 'Sans-serif',
     description: 'Clean, neutral, and highly readable.',
+  },
+  {
+    name: 'Plus Jakarta Sans',
+    category: 'Sans-serif',
+    description: 'Modern, geometric, and energetic.',
   },
   {
     name: 'Outfit',
@@ -43,9 +32,19 @@ export const GOOGLE_FONTS: FontItem[] = [
     description: 'Friendly, balanced, and elegant.',
   },
   {
+    name: 'Montserrat',
+    category: 'Sans-serif',
+    description: 'Classic geometric architecture.',
+  },
+  {
     name: 'Raleway',
     category: 'Sans-serif',
     description: 'Lightweight, modern, and stylized.',
+  },
+  {
+    name: 'Lexend',
+    category: 'Sans-serif',
+    description: 'Designed for optimal reading performance.',
   },
   {
     name: 'DM Sans',
@@ -92,9 +91,9 @@ export const GOOGLE_FONTS: FontItem[] = [
 
   // Monospace
   {
-    name: 'Fira Code',
+    name: 'Geist Mono',
     category: 'Monospace',
-    description: 'Tech-standard with elegant ligatures.',
+    description: "Vercel's precise, modern engineering typeface.",
   },
   {
     name: 'JetBrains Mono',
@@ -102,19 +101,39 @@ export const GOOGLE_FONTS: FontItem[] = [
     description: 'Crafted specifically for developers.',
   },
   {
+    name: 'Fira Code',
+    category: 'Monospace',
+    description: 'Tech-standard with elegant ligatures.',
+  },
+  {
+    name: 'IBM Plex Mono',
+    category: 'Monospace',
+    description: 'Industrial, engineered, and distinctly technical.',
+  },
+  {
+    name: 'Roboto Mono',
+    category: 'Monospace',
+    description: 'Structured, geometrical, and universally readable.',
+  },
+  {
     name: 'Space Mono',
     category: 'Monospace',
     description: 'Geometric, retro-futuristic vibes.',
   },
   {
-    name: 'Courier Prime',
-    category: 'Monospace',
-    description: 'Classic typewriter style refined.',
-  },
-  {
     name: 'Source Code Pro',
     category: 'Monospace',
     description: 'Clean, professional coding design.',
+  },
+  {
+    name: 'Inconsolata',
+    category: 'Monospace',
+    description: 'Humanist, refined, and beloved by terminal purists.',
+  },
+  {
+    name: 'Courier Prime',
+    category: 'Monospace',
+    description: 'Classic typewriter style refined.',
   },
 
   // Creative & Display
@@ -165,9 +184,19 @@ export const GOOGLE_FONTS: FontItem[] = [
   },
 ];
 
-export const CATEGORIES = ['All', 'Sans-serif', 'Serif', 'Monospace', 'Display'];
+export const CATEGORIES = ['All', 'Sans-serif', 'Serif', 'Monospace', 'Display'] as const;
+export type FontCategory = (typeof CATEGORIES)[number];
 
-// Helper to inject Google Font link dynamically
+export const FONT_STORAGE_KEYS = {
+  selectedFont: 'elitedev-selected-font',
+  legacySelectedFont: 'morax-selected-font',
+  globalEnabled: 'elitedev-global-font-enabled',
+  legacyGlobalEnabled: 'morax-global-font-enabled',
+  navEnabled: 'elitedev-nav-controls-enabled',
+  legacyNavEnabled: 'morax-nav-controls-enabled',
+};
+
+// Helper to inject Google Font stylesheet dynamically
 export const loadGoogleFont = (fontName: string) => {
   if (typeof window === 'undefined') return;
   const linkId = `dynamic-font-${fontName.replace(/ /g, '-').toLowerCase()}`;
@@ -181,7 +210,7 @@ export const loadGoogleFont = (fontName: string) => {
   document.head.appendChild(link);
 };
 
-// Helper to apply the selected font globally
+// Helper to apply the selected font globally across the entire document
 export const applyGlobalFont = (fontName: string, isEnabled: boolean) => {
   if (typeof window === 'undefined') return;
 
@@ -204,7 +233,6 @@ export const applyGlobalFont = (fontName: string, isEnabled: boolean) => {
   if (!isEnabled) {
     styleTag.innerHTML = '';
   } else {
-    // Force apply across the entire web-page elements using standard and high specificity selectors
     styleTag.innerHTML = `
       body, html, h1, h2, h3, h4, h5, h6, p, span, a, button, input, textarea, div, code, pre, label, section, footer, header {
         font-family: "${fontName}", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
