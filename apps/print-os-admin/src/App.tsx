@@ -3,11 +3,8 @@ import AppProvider from '@/components/Provider';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { AllBlogs } from '@/modules/Blogs/AllBlogs/AllBlogs';
-import { McpServer } from '@/modules/Blogs/McpServer/McpServer';
-import { ScheduledBlogs } from '@/modules/Blogs/ScheduledBlogs/ScheduledBlogs';
-import { SingleBlog } from '@/modules/Blogs/SingleBlog/SingleBlog';
-import { TrashBlogs } from '@/modules/Blogs/TrashBlogs/TrashBlogs';
+import { CustomersList } from '@/modules/Customers/CustomersList';
+import { CustomerDetail } from '@/modules/Customers/CustomerDetail';
 import { Dashboard } from '@/modules/Dashboard/Dashboard';
 import { Overview } from '@/modules/Overview/Overview';
 import { Profiles } from '@/modules/Profiles/Profiles';
@@ -44,24 +41,12 @@ const router = createBrowserRouter([
             element: <Overview />,
           },
           {
-            path: 'blogs',
-            element: <AllBlogs />,
+            path: 'customers',
+            element: <CustomersList />,
           },
           {
-            path: 'blogs/scheduled',
-            element: <ScheduledBlogs />,
-          },
-          {
-            path: 'blogs/trash',
-            element: <TrashBlogs />,
-          },
-          {
-            path: 'blogs/mcp',
-            element: <McpServer />,
-          },
-          {
-            path: 'blogs/:id',
-            element: <SingleBlog />,
+            path: 'customers/:id',
+            element: <CustomerDetail />,
           },
           {
             path: 'profiles',

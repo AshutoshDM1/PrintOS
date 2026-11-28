@@ -20,7 +20,7 @@ import {
 
 export function Overview() {
   return (
-    <section className="w-full min-w-0 space-y-6 overflow-x-clip px-4">
+    <section className="w-full min-w-0 space-y-6 overflow-x-clip ">
       <PageMeta
         title="Overview"
         description="Command overview for OpnixLabs studio retainers, website traffic, lead inquiries, and editorial tools."

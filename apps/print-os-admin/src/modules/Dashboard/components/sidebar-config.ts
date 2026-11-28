@@ -47,15 +47,10 @@ export const CRM_NAV_ITEMS: NavMainItem[] = [
     exact: true,
   },
   {
-    title: 'Blogs',
-    url: '/dashboard/blogs',
+    title: 'Customers',
+    url: '/dashboard/customers',
     icon: BookOpen,
-    items: [
-      { title: 'All Posts', url: '/dashboard/blogs' },
-      { title: 'Scheduled', url: '/dashboard/blogs/scheduled' },
-      { title: 'Trash', url: '/dashboard/blogs/trash' },
-      { title: 'MCP Server', url: '/dashboard/blogs/mcp' },
-    ],
+    exact: false,
   },
   {
     title: 'Leads',

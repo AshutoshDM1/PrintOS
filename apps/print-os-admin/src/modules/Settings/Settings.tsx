@@ -1,4 +1,4 @@
-import type { UserRole, WorkspaceUserDTO } from '@opnixlabs/api-contract';
+import type { UserRole, WorkspaceUserDTO } from '@print-os/api-contract';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Gear, Shield, Users } from 'reicon-react';
 import { toast } from 'sonner';
@@ -76,7 +76,7 @@ export function Settings() {
               variant="outline"
               className={
                 isAdmin
-                  ? 'rounded-full border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium capitalize text-emerald-600 dark:text-emerald-400'
+                  ? 'rounded-full border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium capitalize dark:text-emerald-400'
                   : 'rounded-full border-border/60 bg-muted/50 px-3 py-1 text-xs font-medium capitalize text-muted-foreground'
               }
             >
@@ -113,7 +113,7 @@ export function Settings() {
               <p className="text-sm text-muted-foreground">Loading members...</p>
             ) : (
               <ul className="divide-y divide-border/50">
-                {users.map((member) => (
+                {users.map((member: any) => (
                   <li
                     key={member.id}
                     className="flex flex-col gap-3 py-3 first:pt-1 last:pb-1 sm:flex-row sm:items-center sm:justify-between"

@@ -1,9 +1,9 @@
-name: opnixlabs-infra
+name: print-os-infra
 
 services:
   postgres:
     image: postgres:17-alpine
-    container_name: opnixlabs-postgres
+    container_name: print-os-postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
@@ -23,7 +23,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: opnixlabs-redis
+    container_name: print-os-redis
     restart: unless-stopped
     command: ['redis-server', '--appendonly', 'yes']
     ports:
@@ -44,5 +44,5 @@ volumes:
 
 networks:
   infra:
-    name: opnixlabs-infra
+    name: print-os-infra
     driver: bridge

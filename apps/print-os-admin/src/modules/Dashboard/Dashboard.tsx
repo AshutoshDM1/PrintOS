@@ -2,36 +2,22 @@ import { Outlet, useLocation, useParams } from 'react-router';
 import { ThemeToggleBtn } from '@/components/elite-ui/theme-toggle-btn';
 import { Separator } from '@/components/ui/separator';
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
-import { useBlogQuery } from '@/modules/Blogs/SingleBlog/hooks/useSingleBlog';
+import { useCustomerDetailQuery } from '@/modules/Customers/hooks/useCustomers';
 import { Breadcrumb, type BreadcrumbItemConfig } from '@/shared';
 import { DashboardSidebar } from './components/DashboardSidebar';
 
-function getBreadcrumbItems(pathname: string, blogTitle?: string): BreadcrumbItemConfig[] {
+function getBreadcrumbItems(pathname: string, customerName?: string): BreadcrumbItemConfig[] {
   if (pathname === '/dashboard') {
     return [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Overview' }];
   }
-  if (pathname === '/dashboard/blogs') {
-    return [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Blogs' }];
+  if (pathname === '/dashboard/customers') {
+    return [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Customers' }];
   }
-  if (pathname === '/dashboard/blogs/scheduled') {
+  if (pathname.startsWith('/dashboard/customers/')) {
     return [
       { label: 'Dashboard', to: '/dashboard' },
-      { label: 'Blogs', to: '/dashboard/blogs' },
-      { label: 'Scheduled' },
-    ];
-  }
-  if (pathname === '/dashboard/blogs/trash') {
-    return [
-      { label: 'Dashboard', to: '/dashboard' },
-      { label: 'Blogs', to: '/dashboard/blogs' },
-      { label: 'Trash' },
-    ];
-  }
-  if (pathname.startsWith('/dashboard/blogs/')) {
-    return [
-      { label: 'Dashboard', to: '/dashboard' },
-      { label: 'Blogs', to: '/dashboard/blogs' },
-      { label: blogTitle || 'Blog Details' },
+      { label: 'Customers', to: '/dashboard/customers' },
+      { label: customerName || 'Customer Details' },
     ];
   }
   if (pathname === '/dashboard/profiles') {
@@ -43,14 +29,10 @@ function getBreadcrumbItems(pathname: string, blogTitle?: string): BreadcrumbIte
 export function Dashboard() {
   const { pathname } = useLocation();
   const { id } = useParams<{ id?: string }>();
-  const isSingleBlogRoute =
-    pathname.startsWith('/dashboard/blogs/') &&
-    pathname !== '/dashboard/blogs/scheduled' &&
-    pathname !== '/dashboard/blogs/trash' &&
-    Boolean(id);
-  const { data: blog } = useBlogQuery(isSingleBlogRoute ? id : undefined);
+  const isCustomerDetailRoute = pathname.startsWith('/dashboard/customers/') && Boolean(id);
+  const { data: customer } = useCustomerDetailQuery(isCustomerDetailRoute ? (id ?? '') : '');
 
-  const breadcrumbItems = getBreadcrumbItems(pathname, blog?.title);
+  const breadcrumbItems = getBreadcrumbItems(pathname, customer?.fullName);
 
   return (
     <SidebarProvider>

@@ -1,7 +1,7 @@
 import { createORPCClient } from '@orpc/client';
 import { RPCLink } from '@orpc/client/fetch';
 import type { RouterContractClient } from '@orpc/contract';
-import type { AppContract } from '@opnixlabs/api-contract';
+import type { AppContract } from '@print-os/api-contract';
 
 const origin = import.meta.env.VITE_API_URL;
 if (!origin) {
