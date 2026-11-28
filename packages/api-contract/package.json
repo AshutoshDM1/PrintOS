@@ -1,0 +1,17 @@
+{
+  "name": "@opnixlabs/api-contract",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@orpc/contract": "2.0.0-beta.53",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@config/typescript": "workspace:*",
+    "typescript": "^7.0.2"
+  }
+}

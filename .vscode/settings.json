@@ -1,0 +1,4 @@
+{
+  "editor.wordWrap": "on",
+  "skills.allowedSkills": ["./.agents/skills/frontend-design"]
+}

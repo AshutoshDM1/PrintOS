@@ -1,0 +1,115 @@
+{
+  "version": 2,
+  "skills": {
+    "animate-ui": {
+      "source": "imskyleen/animate-ui",
+      "commit": "9873c628afdcdb030e74dc2930774a2aa473bd39",
+      "sourceType": "github",
+      "skillPath": "skills/animate-ui/SKILL.md",
+      "computedHash": "44b0004328b1e03f9b6f03f0bef8f100c937b6858cfe893174c0da087fb97fa6"
+    },
+    "anti-slop-ui": {
+      "source": "Surajmaurya1/anti-slop-ui",
+      "commit": "828a28b1a0ad8d799dd39282bfa3c1013880944d",
+      "sourceType": "github",
+      "skillPath": "skills/anti-slop-ui/SKILL.md",
+      "computedHash": "37117c10db6dc030551269cc778cc99e77aa049147a5ab26c69f0c8bfbecdbe0"
+    },
+    "better-auth-best-practices": {
+      "source": "better-auth/skills",
+      "commit": "20c9e88a5c007461a703f1c213572b073196113e",
+      "sourceType": "github",
+      "skillPath": "better-auth/best-practices/SKILL.md",
+      "computedHash": "2773c3687f2cf96d659049ebf2d8c86058a33541b09360712df0dc6b1404c403"
+    },
+    "better-auth-security-best-practices": {
+      "source": "better-auth/skills",
+      "commit": "20c9e88a5c007461a703f1c213572b073196113e",
+      "sourceType": "github",
+      "skillPath": "security/SKILL.md",
+      "computedHash": "36e9710eaa13c61c00bec00a4902fdc6ed829e6de13127238ae57494e93c1d9d"
+    },
+    "code-review": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/code-review/SKILL.md",
+      "computedHash": ""
+    },
+    "create-auth": {
+      "source": "better-auth/skills",
+      "commit": "20c9e88a5c007461a703f1c213572b073196113e",
+      "sourceType": "github",
+      "skillPath": "better-auth/create-auth/SKILL.md",
+      "computedHash": "6f68253a5ab812aa8c9b70c57609aca763093a594e3b07163142e0fa7d64904a"
+    },
+    "email-and-password-best-practices": {
+      "source": "better-auth/skills",
+      "commit": "20c9e88a5c007461a703f1c213572b073196113e",
+      "sourceType": "github",
+      "skillPath": "better-auth/emailAndPassword/SKILL.md",
+      "computedHash": "407c1244202876daa748818ed41dc55afde1b3f7aec48ae3a1f1c8a7ee40465e"
+    },
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "computedHash": ""
+    },
+    "organization-best-practices": {
+      "source": "better-auth/skills",
+      "commit": "20c9e88a5c007461a703f1c213572b073196113e",
+      "sourceType": "github",
+      "skillPath": "better-auth/organization/SKILL.md",
+      "computedHash": "e5b1238c3b62c789918fe397ed52787742e50944343de33f459629f29b0fe922"
+    },
+    "orpc": {
+      "source": "middleapi/orpc",
+      "commit": "99c88cbfb9fb46276d8b6e54ff3e31cc131fdf1e",
+      "sourceType": "github",
+      "skillPath": "skills/orpc/SKILL.md",
+      "computedHash": "6f32b78ee7865fcdc62eb10cf8a013189f17991d255955cf9c1d399b28319aa2"
+    },
+    "orpc-contract": {
+      "source": "middleapi/orpc",
+      "commit": "99c88cbfb9fb46276d8b6e54ff3e31cc131fdf1e",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-contract/SKILL.md",
+      "computedHash": "2155106e4e74de121dad983c1a34cbde073f793ad6fe52a1fbc8bdd2f0c0ae91"
+    },
+    "orpc-migrate": {
+      "source": "middleapi/orpc",
+      "commit": "99c88cbfb9fb46276d8b6e54ff3e31cc131fdf1e",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-migrate/SKILL.md",
+      "computedHash": "dfc0809734f4d1b7c79de8149ea7e1a929e9d560ae5595d7741ee57ef8db45c6"
+    },
+    "orpc-openapi": {
+      "source": "middleapi/orpc",
+      "commit": "99c88cbfb9fb46276d8b6e54ff3e31cc131fdf1e",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-openapi/SKILL.md",
+      "computedHash": "00079ed1cfb434625405c440467d4904bfb5840dd65d89bd730edde745930f9b"
+    },
+    "production-website-codebase": {
+      "source": "AshutoshDM1/skills",
+      "commit": "5fa1fdaedb69168c1a04abbedd1162522fd886ee",
+      "sourceType": "github",
+      "skillPath": "skills/production-website-codebase/SKILL.md",
+      "computedHash": "481c51ca4a089437a992f486c14166f69f9ee1f51460910d5a3e8bb183cb15c9"
+    },
+    "rules": {
+      "source": "AshutoshDM1/skills",
+      "commit": "5fa1fdaedb69168c1a04abbedd1162522fd886ee",
+      "sourceType": "github",
+      "skillPath": "skills/rules/SKILL.md",
+      "computedHash": "ad0f5d3e409e74a4ec62a5881cf58b763dbba5089a9857889e36eb68cad52c76"
+    },
+    "two-factor-authentication-best-practices": {
+      "source": "better-auth/skills",
+      "commit": "20c9e88a5c007461a703f1c213572b073196113e",
+      "sourceType": "github",
+      "skillPath": "better-auth/twoFactor/SKILL.md",
+      "computedHash": "89ca7fde92a69aec2cf7407d29058c5428e17d228e2578c79e0129d128524f38"
+    }
+  }
+}

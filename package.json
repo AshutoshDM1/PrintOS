@@ -1,0 +1,40 @@
+{
+  "name": "opnixlabs-workspace",
+  "version": "1.0.0",
+  "description": "High-performance monorepo workspace for Opnix Labs",
+  "scripts": {
+    "dev": "pnpm --filter opnix-labs --filter server --filter opnix-labs-crm --parallel dev",
+    "web": "pnpm --filter opnix-labs dev",
+    "build": "pnpm --filter server build && pnpm --filter opnix-labs build && pnpm --filter opnix-labs-crm build",
+    "start": "pnpm --filter opnix-labs --filter server --filter opnix-labs-crm --parallel start",
+    "restart:server": "pm2 restart opnix-server",
+    "format": "prettier --write .",
+    "prepare": "husky",
+    "lint": "biome lint .",
+    "lint:fix": "biome lint --write .",
+    "check": "biome check .",
+    "images:webp": "node scripts/convert-to-webp.mjs",
+    "docker": "bash scripts/command.sh"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@9.15.4",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "husky": "9.1.7",
+    "prettier": "3.9.6",
+    "sharp": "^0.35.5",
+    "typescript": "^7.0.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
