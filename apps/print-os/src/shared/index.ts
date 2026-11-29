@@ -1,5 +1,6 @@
 export { default as PatternWaves } from '@/components/PatternWaves';
 export * from './Logo/Logo';
+export * from './Loader/Loader';
 export * from './Footer/Footer';
 export * from './Navbar/Navbar';
 export * from './BrandButton/BrandButton';

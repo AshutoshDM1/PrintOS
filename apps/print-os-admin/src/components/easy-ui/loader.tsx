@@ -32,7 +32,7 @@ export const Loader: React.FC<LoaderProps> = ({
       aria-busy="true"
       aria-label={label}
       className={cn(
-        'inline-flex flex-col items-center justify-center gap-2 text-[#FAFAFA]',
+        'inline-flex flex-col items-center justify-center gap-2 text-primary dark:text-primary',
         className,
       )}
       {...props}
@@ -54,9 +54,9 @@ export const Loader: React.FC<LoaderProps> = ({
               cx="20"
               cy="20"
               r="16"
-              stroke="#1F1F1F"
+              stroke="currentColor"
               strokeWidth="3"
-              className="opacity-60"
+              className="text-muted-foreground/20 dark:text-muted-foreground/25"
             />
             <motion.circle
               cx="20"
@@ -110,13 +110,13 @@ export const Loader: React.FC<LoaderProps> = ({
       {variant === 'line' && (
         <div
           style={{ width: size * 2, height: Math.max(3, size * 0.08) }}
-          className="relative rounded-full bg-[#141414] overflow-hidden"
+          className="relative overflow-hidden rounded-full bg-muted dark:bg-muted/60"
         >
           <motion.div
-            className="absolute top-0 bottom-0 rounded-full"
+            className="absolute top-0 bottom-0 rounded-full bg-current"
             style={{
               width: '35%',
-              backgroundColor: color !== 'currentColor' ? color : '#FAFAFA',
+              backgroundColor: color !== 'currentColor' ? color : undefined,
             }}
             animate={
               reduceMotion

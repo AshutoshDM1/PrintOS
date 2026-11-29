@@ -25,26 +25,32 @@ function getBreadcrumbItems(
     ];
   }
   if (pathname === '/dashboard/drafts') {
-    return [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Drafts & Proofs' }];
+    return [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Drafts' }];
   }
   if (pathname === '/dashboard/orders') {
     return [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Orders' }];
   }
   if (pathname === '/dashboard/catalog') {
-    return [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Catalog & Pricing' }];
+    return [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Catalog' }];
   }
   if (pathname.startsWith('/dashboard/catalog/products/')) {
     return [
       { label: 'Dashboard', to: '/dashboard' },
-      { label: 'Catalog & Pricing', to: '/dashboard/catalog' },
+      { label: 'Catalog', to: '/dashboard/catalog' },
       { label: options?.productName || 'Product Editor' },
     ];
   }
+  if (pathname === '/dashboard/archive') {
+    return [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Archive' }];
+  }
+  if (pathname === '/dashboard/notifications') {
+    return [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Notifications' }];
+  }
+  if (pathname === '/dashboard/users') {
+    return [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Users' }];
+  }
   if (pathname === '/dashboard/profiles') {
     return [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Profiles' }];
-  }
-  if (pathname === '/dashboard/settings') {
-    return [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Settings' }];
   }
   return [{ label: 'Dashboard', to: '/dashboard' }];
 }

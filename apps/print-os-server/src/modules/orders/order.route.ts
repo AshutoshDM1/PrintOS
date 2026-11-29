@@ -18,6 +18,7 @@ import {
   catalogProduct,
   catalogProductOptionGroup,
   catalogProductOptionValue,
+  customerProfile,
   draftOrder,
   order,
   paymentTransaction,
@@ -104,6 +105,22 @@ const startCheckout = authedBase
   .input(startCheckoutInputSchema)
   .output(checkoutSessionSchema)
   .handler(async ({ context, input }) => {
+    const [profile] = await context.db
+      .select({
+        companyName: customerProfile.companyName,
+        phone: customerProfile.phone,
+      })
+      .from(customerProfile)
+      .where(eq(customerProfile.userId, context.user.id))
+      .limit(1);
+
+    if (!profile?.companyName?.trim() || !profile?.phone?.trim()) {
+      throw new ORPCError('BAD_REQUEST', {
+        message:
+          'Please complete your profile with your Company Name and Phone Number before checking out.',
+      });
+    }
+
     const [draft] = await context.db
       .select()
       .from(draftOrder)

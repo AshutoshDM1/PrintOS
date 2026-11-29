@@ -24,7 +24,7 @@ import {
   useProfile,
   useUpdateProfile,
 } from '@/hooks/useProfile';
-import { Breadcrumb, Heading, PageHeader, Section } from '@/shared';
+import { Breadcrumb, Heading, PageHeader, PageLoader, Section } from '@/shared';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -71,13 +71,7 @@ export function ProfilePage() {
   if (isLoading) {
     return (
       <Section height="page">
-        <div className="space-y-6 animate-pulse">
-          <div className="h-10 w-64 rounded-xl bg-muted" />
-          <div className="grid gap-6 lg:grid-cols-[1fr_1.5fr]">
-            <div className="h-72 rounded-3xl bg-muted" />
-            <div className="h-72 rounded-3xl bg-muted" />
-          </div>
-        </div>
+        <PageLoader label="Loading profile..." />
       </Section>
     );
   }

@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import type { AdminOrderSummaryDTO, OrderStatus } from '@print-os/api-contract';
+import { AlertCircle } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,15 +21,15 @@ import {
 } from '@/components/ui/select';
 import { getOrderWorkflowMeta } from '../workflow-state';
 
-const FULFILLMENT_STATUSES: OrderStatus[] = [
-  'awaiting_payment',
-  'paid',
-  'payment_failed',
-  'in_production',
-  'shipped',
-  'completed',
-  'cancelled',
-];
+const ALLOWED_ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
+  awaiting_payment: ['cancelled'],
+  payment_failed: ['cancelled'],
+  paid: ['in_production', 'cancelled'],
+  in_production: ['shipped', 'completed', 'cancelled'],
+  shipped: ['completed'],
+  completed: [],
+  cancelled: [],
+};
 
 export interface UpdateOrderStatusDialogProps {
   order: AdminOrderSummaryDTO | null;
@@ -49,11 +51,13 @@ export function UpdateOrderStatusDialog({
   if (!order) return null;
 
   const currentMeta = getOrderWorkflowMeta(order.status);
-  const nextStatus = selectedStatus ?? order.status;
+  const allowedNext = ALLOWED_ORDER_TRANSITIONS[order.status];
+  const nextStatus = selectedStatus ?? allowedNext[0] ?? order.status;
   const nextMeta = getOrderWorkflowMeta(nextStatus);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (allowedNext.length === 0) return;
     await onConfirm(order.id, nextStatus);
     setSelectedStatus(null);
   };
@@ -82,27 +86,45 @@ export function UpdateOrderStatusDialog({
             </Badge>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-foreground">New fulfillment status</label>
-            <Select
-              value={nextStatus}
-              onValueChange={(val) => {
-                if (val) setSelectedStatus(val as OrderStatus);
-              }}
-            >
-              <SelectTrigger className="w-full" aria-label="Select new order status">
-                <SelectValue>{nextMeta.label}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {FULFILLMENT_STATUSES.map((st) => (
-                  <SelectItem key={st} value={st}>
-                    {getOrderWorkflowMeta(st).label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">{nextMeta.readiness}</p>
-          </div>
+          {(order.status === 'awaiting_payment' || order.status === 'payment_failed') && (
+            <Alert>
+              <AlertCircle />
+              <AlertDescription>
+                Payment state is gateway-driven. Unpaid orders cannot be marked Paid from the status
+                selector.
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {allowedNext.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              This order is in a terminal state ({currentMeta.label}) and cannot transition further.
+            </p>
+          ) : (
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-foreground">
+                Allowed next fulfillment status
+              </label>
+              <Select
+                value={nextStatus}
+                onValueChange={(val) => {
+                  if (val) setSelectedStatus(val as OrderStatus);
+                }}
+              >
+                <SelectTrigger className="w-full" aria-label="Select new order status">
+                  <SelectValue>{nextMeta.label}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {allowedNext.map((st) => (
+                    <SelectItem key={st} value={st}>
+                      {getOrderWorkflowMeta(st).label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">{nextMeta.readiness}</p>
+            </div>
+          )}
 
           <DialogFooter>
             <Button
@@ -113,9 +135,11 @@ export function UpdateOrderStatusDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isSubmitting || nextStatus === order.status}>
-              {isSubmitting ? 'Updating...' : 'Save Status'}
-            </Button>
+            {allowedNext.length > 0 && (
+              <Button type="submit" disabled={isSubmitting || nextStatus === order.status}>
+                {isSubmitting ? 'Updating...' : 'Save Status'}
+              </Button>
+            )}
           </DialogFooter>
         </form>
       </DialogContent>

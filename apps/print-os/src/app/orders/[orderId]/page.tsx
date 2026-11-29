@@ -15,7 +15,7 @@ export default async function OrderDetailPage({
 }) {
   const { orderId } = await params;
   return (
-    <Suspense fallback={<div className="mx-auto max-w-4xl py-20 h-72 rounded-3xl bg-muted" />}>
+    <Suspense fallback={null}>
       <RequireAuth>
         <OrderDetail orderId={orderId} />
       </RequireAuth>

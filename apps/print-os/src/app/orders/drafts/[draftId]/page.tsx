@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default async function DraftProofPage({ params }: { params: Promise<{ draftId: string }> }) {
   const { draftId } = await params;
   return (
-    <Suspense fallback={<div className="mx-auto max-w-4xl py-20 h-72 rounded-3xl bg-muted" />}>
+    <Suspense fallback={null}>
       <RequireAuth>
         <ProofReview draftId={draftId} />
       </RequireAuth>

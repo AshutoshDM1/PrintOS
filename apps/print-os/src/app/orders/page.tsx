@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function OrdersPage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-4xl py-20 h-72 rounded-3xl bg-muted" />}>
+    <Suspense fallback={null}>
       <RequireAuth>
         <OrderHistory />
       </RequireAuth>

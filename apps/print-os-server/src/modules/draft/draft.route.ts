@@ -16,7 +16,13 @@ import { openapi } from '@orpc/openapi';
 import { ORPCError } from '@orpc/server';
 import { and, desc, eq, ne } from 'drizzle-orm';
 import type { Database } from '../../db/index.js';
-import { artworkUpload, draftOrder, proofVersion, quoteSnapshot } from '../../db/schema.js';
+import {
+  artworkUpload,
+  customerProfile,
+  draftOrder,
+  proofVersion,
+  quoteSnapshot,
+} from '../../db/schema.js';
 import { supabaseAdmin } from '../../lib/supabase.js';
 import { authedBase } from '../../orpc.js';
 
@@ -221,6 +227,22 @@ const createDraft = authedBase
   .input(createDraftOrderInputSchema)
   .output(draftOrderSchema)
   .handler(async ({ context, input }) => {
+    const [profile] = await context.db
+      .select({
+        companyName: customerProfile.companyName,
+        phone: customerProfile.phone,
+      })
+      .from(customerProfile)
+      .where(eq(customerProfile.userId, context.user.id))
+      .limit(1);
+
+    if (!profile?.companyName?.trim() || !profile?.phone?.trim()) {
+      throw new ORPCError('BAD_REQUEST', {
+        message:
+          'Please complete your profile with your Company Name and Phone Number before creating an order.',
+      });
+    }
+
     const [quote] = await context.db
       .select()
       .from(quoteSnapshot)

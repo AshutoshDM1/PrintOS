@@ -3,6 +3,7 @@
 import { type ReactNode, useEffect } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
+import { PageLoader, Section } from '@/shared';
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -19,9 +20,9 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   if (isLoading || !isAuthenticated) {
     return (
-      <div className="mx-auto max-w-xl py-20 text-center text-sm text-muted-foreground">
-        Checking session...
-      </div>
+      <Section height="page">
+        <PageLoader label="Checking session..." />
+      </Section>
     );
   }
 

@@ -57,6 +57,8 @@ export function SignUp() {
           data: {
             full_name: validation.data.name,
             avatar_url: DEFAULT_SIGNUP_AVATAR_URL,
+            signup_source: 'storefront',
+            role: 'customer',
           },
         },
       });
