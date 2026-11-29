@@ -39,10 +39,6 @@
 - Always use **`reicon-react`** (`https://reicon.dev/`, discovered via the `reicon` MCP server) for all new and future icons in `apps/opnix-labs-crm` instead of `lucide-react` or `@hugeicons/react`.
 - Prefer **Filled** (`weight="Filled"`) or duotone-style icons from `reicon-react`.
 
-## 8. Changelogs
-
-- Always record changelogs inside `changelog/<app-name>/<YYYY-MM-DD>.md` (e.g. `changelog/opnix-labs/`, `changelog/opnix-labs-crm/`, `changelog/server/`) rather than creating a root `CHANGELOG.md`.
-
 ## 9. Admin CRM UI Conventions (`apps/print-os-admin`)
 
 - **Tables & Dialogs for Collections**: Use `DataTable` (`@/shared`) for list/collection views (customers, drafts, orders, products, etc.), paired with `DropdownMenu` row action popups and dedicated `dialogs/` for inspecting details, updating statuses, or confirming actions.

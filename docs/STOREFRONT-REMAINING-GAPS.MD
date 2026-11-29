@@ -1,61 +1,45 @@
-# Print OS storefront remaining gaps
+# Print OS remaining gaps
 
-The storefront already has public browsing and live quotes, account sign-in, private artwork upload, draft orders, proof decisions, checkout validation, order history, and reorder. Keep those flows as the baseline. This document tracks what remains against the Digital Heroes Level 2 PRD and where the storefront needs work from the shared server or CRM.
+This checklist tracks the remaining work against the Digital Heroes Level 2 assignment. The previous source review estimated roughly 75–80% feature coverage for the whole project. This update reflects newer code for customer proof previews and staff operations. A deployed reviewer walkthrough is still pending.
 
-Status is based on the repository review. The earlier local browser check showed a sticker quote and the Trophies Coming Soon page. The checklist below describes checks to run as the missing features land.
+## 1. Customer storefront
 
-## Recommended order
+**In place.** Public catalog and live quotes, sign-in, editable profile, private artwork upload, draft orders, order history, and reorder. Customers can open attached proof files through private, time-limited links, including files from earlier versions. See [the customer status doc](WHAT-A-CUSTOMER-CAN-CURRENTLY-DO.MD).
 
-| Batch | Customer-facing outcome                                                                   | Shared dependency                                                          |
-| ----- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| 1     | View and approve a real proof, then pay through Razorpay test mode                        | Proof publishing, draft quote refresh, payment provider integration        |
-| 2     | Design artwork in the browser, save it, and reuse it                                      | Shared template rules, rendering, private design and proof storage         |
-| 3     | Browse and order across all six divisions and submit race-number data                     | Catalog rules, confirmed specifications, server print output and CSV merge |
-| 4     | Manage the account, download receipts, receive updates, and complete the reviewer journey | Customer APIs, transactional email, deployment and handoff                 |
+### Finish the proof and payment flow
 
-Each row can be handed to a coding agent as a separate batch. Within each batch, give the agent one checklist item at a time and use the review checks before starting the next batch. The designer can run in parallel with payment after the proof artifact and template interfaces are agreed.
+- [ ] **Require an actual file for approval.** [Proof Review](../apps/print-os/src/modules/Orders/ProofReview.tsx) opens attached files. The [server approval check](../apps/print-os-server/src/modules/draft/draft.route.ts) still accepts a ready proof without checking for an attachment. Require the latest version to have a file before enabling approval. Keep status notes available for updates.
+- [ ] **Recover expired quotes on existing drafts.** The public quote lasts 15 minutes, and [checkout](../apps/print-os-server/src/modules/orders/order.route.ts) rejects an expired quote. Let customers request a fresh quote after prepress while keeping the approved artwork when the configuration stays the same. Show and confirm price changes before payment. Preserve earlier snapshots and require a revised proof if the print specification changes.
+- [ ] **Complete Razorpay test checkout.** [Checkout Flow](../apps/print-os/src/modules/Orders/CheckoutFlow.tsx) creates a pending order and opens its detail page. Launch the provider checkout, handle cancellation and failure, and show payment status from the server. Update the [payment webhook](../apps/print-os-server/src/modules/orders/payment-webhook.ts) to handle provider events, check order, amount, and currency, and apply each payment event once.
 
-## Batch 1 — Real proofs and a working checkout
+### Complete the remaining customer features
 
-PRD pp. 5–6 and 10.
+- [ ] **Build the browser designer and saved designs.** Start with one sticker template. Support text, fonts, colors, logo placement, and positioning within the print area. Save editable designs with their template version, use the same inputs for preview and proof rendering, and let customers reopen or reorder from saved artwork.
+- [ ] **Finish the catalog and work gallery.** Add quotable products for Trophies and Laser-cut Work, the two divisions still marked Coming Soon in [the catalog seed](../apps/print-os-server/src/modules/catalog/seed/catalog.seed.ts). Confirm options, pricing, tolerances, size and orientation rules, and the intended VAT or GST presentation before replacing sample values. Add real print examples grouped by division.
+- [ ] **Add customer race-number CSV submission.** Connect the existing CSV numbering option to an upload with required-column validation, row errors, and a preview. Carry the accepted data into the proof and production job. Confirm the approved upload policy for Adobe Illustrator files and any limits currently marked as sample.
+- [ ] **Add downloadable receipts or invoices.** Give signed-in owners access from order detail using the recorded order, payment, and tax details.
 
-- [ ] **Show the actual proof.** [ProofReview.tsx](../apps/print-os/src/modules/Orders/ProofReview.tsx) shows version state and text, and the [admin publish contract](../packages/api-contract/src/admin-orders.contract.ts) accepts a note. Connect CRM proof file upload or server generation to a private, versioned artifact. Give the signed-in customer a preview and access to previous versions of their own proof. Require an actual current proof for approval. A revision supersedes the earlier approval.
-- [ ] **Let customers recover from an expired quote.** Pricing uses a 15-minute quote and [checkout](../apps/print-os-server/src/modules/orders/order.route.ts) rejects expired quotes. Add a way to re-quote the same approved job when prepress takes longer. Keep the artwork and proof when the print configuration is unchanged. Show changed pricing and ask the customer to accept the new total before payment. Preserve earlier snapshots and require a new proof if the print configuration changes.
-- [ ] **Complete Razorpay checkout.** [CheckoutFlow.tsx](../apps/print-os/src/modules/Orders/CheckoutFlow.tsx) creates a pending order and navigates to its detail page. Open the Razorpay checkout modal using the server-created provider order. Handle cancellation, failure, and payment confirmation in the storefront. Update the [webhook handler](../apps/print-os-server/src/modules/orders/payment-webhook.ts) to parse Razorpay events and confirm the expected order, amount, and currency before changing payment state. Repeated deliveries should have one effect.
+**Review gate.** A customer can browse and quote without signing in, then sign in, use a saved design or upload artwork, approve the file they see, recover an expired quote, pay in test mode, and download a receipt.
 
-**Review:** Publish an actual proof, request a revision, approve the new version, and continue from an expired quote without re-uploading the artwork. Complete a provider test payment and see the verified state on the order page. Try cancellation and an unapproved proof. Credentials and live activation belong to production setup. The PRD names Stripe or a PCI-compliant equivalent and does not specify live credentials.
+## 2. Staff CRM and production
 
-## Batch 2 — Browser designer and saved designs
+**In place in the code.** Customer records and notes, searchable jobs, proof file upload, catalog and template management, and PDF/PNG and variable-data generation. Server-backed reports, the archive, staff role management, fulfillment status rules, and some transactional email triggers are also wired. The older staff status document still lists those latter features as planned. See [the staff status doc](WHAT-STAFF-CAN-CURRENTLY-DO.MD) and [the CRM phase plan](CRM-PHASE-PLAN.MD).
 
-PRD pp. 4–7 and 10.
+- [ ] **Generate from the approved artwork.** The [production worker](../apps/print-os-server/src/modules/production-files/production.queue.ts) checks the current approved proof version and loads the original upload as its render input. Use the exact approved production artwork and specification associated with that version. Verify that a corrected proof changes the generated output and a superseded approval cannot unlock a download.
+- [ ] **Verify production output on real jobs.** Configure confirmed specs and run one sticker job and one race-number CSV job through the worker. Check PDF dimensions and bleed, PNG resolution, row-by-row output, and private download access.
+- [ ] **Complete and verify transactional email.** Proof publishing and staff status changes already trigger notifications. Connect the provider-confirmed payment path and check proof-ready, order confirmation, status, and completion emails in the deployed environment. Repeated events should send one message.
+- [ ] **Verify reports, archive, and role boundaries.** Confirm that a completed job appears in the archive, reports agree with stored orders, and a customer account cannot access staff routes or production files.
 
-- [ ] **Build the template editor.** Start with one sticker template. Let customers add and edit text, choose typeface, size, and color, upload a logo, and move, resize, or rotate elements within configured print areas. Apply template fitting rules, including font limits, shrink-to-fit, and tracking where needed. Keep finished-art upload available.
-- [ ] **Connect live preview to the proof.** Use the same template version, dimensions, and artwork inputs for preview and server rendering. Surface out-of-bounds content or fitting failures before submission and revalidate on the server.
-- [ ] **Add saved designs.** Persist editable design data and its template revision for the signed-in owner. Add a customer view to open approved proofs and saved designs, resume editing, and start a reorder with the artwork still attached. The existing order-based reorder remains useful.
+**Review gate.** Staff can publish a revised proof, generate the matching output after approval, complete the job, and retrieve it through the archive.
 
-**Review:** Create and save a design, reopen it after signing back in, try moving an element outside its print area, and compare the saved preview with the published proof. Start a reorder from the saved design.
+## 3. Submission and reviewer handoff
 
-## Batch 3 — Division coverage and print inputs
+**In place.** The handoff guide covers the apps, schema, environment settings, and roles. Its deployment URLs are placeholders. See [the handoff guide](HANDOFF-GUIDE.md).
 
-PRD pp. 3–6 and 8–9.
+- [ ] **Verify a clean setup.** Deploy the storefront, CRM, API, and production worker. Confirm a new Supabase project can initialize the complete schema and seed reviewer data from the documented steps. Follow the assignment's new Vercel account and new Supabase project requirements.
+- [ ] **Prepare reviewer access.** Verify the public storefront and CRM URLs, provide separate customer and admin credentials privately, and make the source and setup instructions available to reviewers.
+- [ ] **Run the full reviewer walkthrough.** On mobile and desktop, take one job from quote and artwork through staff proof publication, customer approval, quote refresh, test payment, staff file download, completion email, and reorder. Also check a second customer cannot access the first customer's proofs or orders.
 
-- [ ] **Finish the six-division catalog.** Trophies and Laser-cut Work currently use Coming Soon states in [catalog.seed.ts](../apps/print-os-server/src/modules/catalog/seed/catalog.seed.ts). Add quotable products with confirmed options, tolerances, and pricing for each. Check where configurable dimensions and orientation are needed. The sticker configurator currently offers preset sizes, so review which products need bounded custom dimensions.
-- [ ] **Add the work gallery.** Show real print examples grouped by division and link them to the catalog. Use approved images and clearly label illustrative material.
-- [ ] **Close artwork input gaps.** The upload flow covers PDF, SVG, PNG, JPG, and WebP. The PRD also lists Adobe Illustrator (AI) files. Add a validated AI path or document the supported handoff and ask reviewers whether a print-ready PDF export is acceptable. Verify production file limits before replacing the sample 10 MB cap.
-- [ ] **Connect race-number CSV input to production.** Custom CSV numbering is offered as a quote option, but a customer submission and validation flow was not found. Add upload, required-column and row validation, and a preview or useful error report. The shared server should generate one artwork file per row and high-resolution PDF/PNG for supported jobs. Staff download approved outputs through the CRM. Customer proof and order screens may show progress and errors relevant to the customer. See [CRM Phase 3](CRM-PHASE-PLAN.MD#phase-3--prepress-proofs-and-production-file-workspace).
-- [ ] **Confirm pricing and tax presentation.** The demo displays INR and 18% GST with sample rates. The PRD describes VAT-inclusive totals. Record the intended market and agreed terminology and show the tax-inclusive amount consistently in the quote, checkout, and receipt. Keep sample values labeled until confirmed.
+**Start with the proof and payment flow.** Verify the approved artwork reaches production in the same walkthrough. The browser designer and saved designs are the next major storefront deliverable.
 
-**Review:** Browse work by division, obtain a quote for one configured product in each division, and submit one race-number job from a sample CSV. Confirm the approved job produces the expected staff-only outputs.
-
-## Batch 4 — Customer dashboard and reviewer handoff
-
-PRD pp. 7 and 9–10.
-
-- [ ] **Finish account settings.** Add a customer account and profile screen with appropriate editable settings. Reuse the existing identity and customer records. Keep past order snapshots intact when a customer updates their details.
-- [ ] **Add downloadable receipts or invoices.** Give the signed-in owner a download from order detail using persisted order and payment data. Include order reference, items, tax, amount, currency, and payment date. Use the same source records for accounting-ready data.
-- [ ] **Send order and proof emails.** Add order confirmation and updates, proof status, and completion notices from persisted server events. Link recipients to their signed-in order or proof. Keep email delivery separate from the existing contact form and avoid duplicate messages when events retry.
-- [ ] **Run the reviewer walkthrough.** Verify the storefront on mobile and desktop, including invalid artwork, expired quote recovery, sign-in return, a rejected or revised proof, payment failure, and reorder. Check access boundaries between two customer accounts. Verify the public deployment, reviewer credentials, and schema documentation. The PRD calls for a new Vercel account and a new Supabase project.
-
-**Review:** A reviewer can sign in, configure, design or upload, approve an actual proof, pay in test mode, download a receipt, and start a reorder from the deployed storefront.
-
-Related plans are [the storefront phase plan](STOREFRONT-PHASE-PLAN.MD) and [the CRM phase plan](CRM-PHASE-PLAN.MD).
+For the original build sequence, see [the storefront phase plan](STOREFRONT-PHASE-PLAN.MD).
