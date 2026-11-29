@@ -137,7 +137,7 @@ export function NotificationsList() {
             >
               <MoreHorizontal className="size-4" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44">
+            <DropdownMenuContent align="end">
               <DropdownMenuItem
                 disabled={retryMutation.isPending}
                 onClick={() => retryMutation.mutate(n.id)}

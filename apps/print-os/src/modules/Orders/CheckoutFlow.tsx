@@ -6,9 +6,69 @@ import { useRouter } from 'next/navigation';
 import { AlertCircle, CheckCircle2, Loader2, Lock } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useDraftDetail } from '@/hooks/useDraft';
-import { useStartCheckout } from '@/hooks/useOrders';
+import { useStartCheckout, useVerifyOrderPayment } from '@/hooks/useOrders';
 import type { ShippingAddress } from '@/services';
 import { Breadcrumb, FormInput, Heading, PageHeader, Section } from '@/shared';
+
+interface RazorpaySuccessResponse {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+
+interface RazorpayCheckoutOptions {
+  key: string;
+  amount: number;
+  currency: string;
+  name: string;
+  description: string;
+  order_id: string;
+  prefill?: {
+    name?: string;
+    email?: string;
+    contact?: string;
+  };
+  theme?: {
+    color?: string;
+  };
+  handler: (response: RazorpaySuccessResponse) => void | Promise<void>;
+  modal?: {
+    ondismiss?: () => void;
+  };
+}
+
+interface RazorpayInstance {
+  open: () => void;
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: RazorpayCheckoutOptions) => RazorpayInstance;
+  }
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  if (typeof window === 'undefined') return Promise.resolve(false);
+  if (window.Razorpay) return Promise.resolve(true);
+
+  return new Promise((resolve) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[src="https://checkout.razorpay.com/v1/checkout.js"]',
+    );
+    if (existing) {
+      existing.addEventListener('load', () => resolve(Boolean(window.Razorpay)), { once: true });
+      existing.addEventListener('error', () => resolve(false), { once: true });
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(Boolean(window.Razorpay));
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 
 interface CheckoutFlowProps {
   draftId?: string;
@@ -27,6 +87,9 @@ export function CheckoutFlow({ draftId }: CheckoutFlowProps) {
   const { user } = useAuth();
   const { data: draft, isLoading, isError, error } = useDraftDetail(draftId ?? '');
   const checkoutMutation = useStartCheckout();
+  const verifyPaymentMutation = useVerifyOrderPayment();
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [isOpeningGateway, setIsOpeningGateway] = useState(false);
 
   const [address, setAddress] = useState<ShippingAddress>({
     fullName: (user?.user_metadata?.full_name as string) || '',
@@ -111,10 +174,65 @@ export function CheckoutFlow({ draftId }: CheckoutFlowProps) {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setPaymentError(null);
+
     const session = await checkoutMutation.mutateAsync({
       draftId: draft.id,
       shippingAddress: address,
     });
+
+    if (session.paymentMode === 'razorpay_test' && session.razorpayKeyId) {
+      setIsOpeningGateway(true);
+      const loaded = await loadRazorpayScript();
+      if (!loaded || !window.Razorpay) {
+        setIsOpeningGateway(false);
+        setPaymentError(
+          'Unable to load Razorpay Checkout. Please disable any script blocker and try again.',
+        );
+        return;
+      }
+
+      const rzp = new window.Razorpay({
+        key: session.razorpayKeyId,
+        amount: Math.round(session.amount * 100),
+        currency: session.currency,
+        name: 'PrintOS',
+        description: `${draft.productName} (${draft.quantity} pcs)`,
+        order_id: session.providerOrderId,
+        prefill: {
+          name: address.fullName,
+          email: address.email,
+          contact: address.phone,
+        },
+        theme: {
+          color: '#0a0a0a',
+        },
+        handler: async (response) => {
+          try {
+            await verifyPaymentMutation.mutateAsync({
+              orderId: session.order.id,
+              razorpayOrderId: response.razorpay_order_id,
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpaySignature: response.razorpay_signature,
+            });
+            router.push(`/orders/${encodeURIComponent(session.order.id)}`);
+          } catch (err) {
+            setIsOpeningGateway(false);
+            setPaymentError(err instanceof Error ? err.message : 'Payment verification failed.');
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setIsOpeningGateway(false);
+            router.push(`/orders/${encodeURIComponent(session.order.id)}`);
+          },
+        },
+      });
+
+      rzp.open();
+      return;
+    }
+
     router.push(`/orders/${encodeURIComponent(session.order.id)}`);
   };
 
@@ -230,13 +348,14 @@ export function CheckoutFlow({ draftId }: CheckoutFlowProps) {
               />
             </div>
 
-            {checkoutMutation.isError && (
+            {(checkoutMutation.isError || paymentError) && (
               <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3.5 text-xs text-destructive flex items-center gap-2">
                 <AlertCircle className="size-4 shrink-0" />
                 <span>
-                  {checkoutMutation.error instanceof Error
-                    ? checkoutMutation.error.message
-                    : 'Checkout failed.'}
+                  {paymentError ||
+                    (checkoutMutation.error instanceof Error
+                      ? checkoutMutation.error.message
+                      : 'Checkout failed.')}
                 </span>
               </div>
             )}
@@ -244,13 +363,23 @@ export function CheckoutFlow({ draftId }: CheckoutFlowProps) {
             <div className="pt-2">
               <button
                 type="submit"
-                disabled={checkoutMutation.isPending}
+                disabled={
+                  checkoutMutation.isPending || verifyPaymentMutation.isPending || isOpeningGateway
+                }
                 className="w-full h-11 rounded-full bg-neutral-950 text-xs sm:text-sm font-medium text-white hover:bg-neutral-800 transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                {checkoutMutation.isPending ? (
+                {checkoutMutation.isPending ||
+                verifyPaymentMutation.isPending ||
+                isOpeningGateway ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    <span>Creating Order...</span>
+                    <span>
+                      {verifyPaymentMutation.isPending
+                        ? 'Verifying Payment...'
+                        : isOpeningGateway
+                          ? 'Opening Razorpay...'
+                          : 'Creating Order...'}
+                    </span>
                   </>
                 ) : (
                   <>

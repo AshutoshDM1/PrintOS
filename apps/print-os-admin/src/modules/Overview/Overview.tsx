@@ -97,7 +97,7 @@ export function Overview() {
     })) ?? [];
 
   return (
-    <Section>
+    <Section className="max-w-full">
       <PageMeta
         title="Overview"
         description="Live PrintOS order revenue, product-family throughput, and status ageing metrics."

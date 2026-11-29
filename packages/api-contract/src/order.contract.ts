@@ -66,12 +66,20 @@ export const orderIdInputSchema = z.object({
   orderId: z.string().trim().min(1, 'Order ID is required'),
 });
 
+export const verifyRazorpayPaymentInputSchema = z.object({
+  orderId: z.string().trim().min(1, 'Order ID is required'),
+  razorpayOrderId: z.string().trim().min(1, 'Razorpay order ID is required'),
+  razorpayPaymentId: z.string().trim().min(1, 'Razorpay payment ID is required'),
+  razorpaySignature: z.string().trim().min(1, 'Razorpay signature is required'),
+});
+
 export const listOrdersOutputSchema = z.object({
   items: z.array(orderSchema),
 });
 
 export const orderContract = {
   startCheckout: oc.input(startCheckoutInputSchema).output(checkoutSessionSchema),
+  verifyPayment: oc.input(verifyRazorpayPaymentInputSchema).output(orderSchema),
   listOrders: oc.output(listOrdersOutputSchema),
   getOrder: oc.input(orderIdInputSchema).output(orderSchema),
   reorder: oc.input(orderIdInputSchema).output(draftOrderSchema),
@@ -81,5 +89,6 @@ export type ShippingAddressDTO = z.infer<typeof shippingAddressSchema>;
 export type OrderStatus = z.infer<typeof orderStatusSchema>;
 export type OrderDTO = z.infer<typeof orderSchema>;
 export type StartCheckoutInput = z.infer<typeof startCheckoutInputSchema>;
+export type VerifyRazorpayPaymentInput = z.infer<typeof verifyRazorpayPaymentInputSchema>;
 export type CheckoutSessionDTO = z.infer<typeof checkoutSessionSchema>;
 export type ListOrdersOutput = z.infer<typeof listOrdersOutputSchema>;

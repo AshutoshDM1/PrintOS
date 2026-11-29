@@ -161,7 +161,7 @@ const listDrafts = adminBase
         status: draft.status,
         latestProof,
         proofHistory: draftProofs,
-        checkoutAllowed: latestProof?.status === 'approved',
+        checkoutAllowed: latestProof?.status === 'approved' && latestProof.hasProofFile,
         createdAt: draft.createdAt.toISOString(),
         updatedAt: draft.updatedAt.toISOString(),
       };
@@ -247,6 +247,22 @@ const publishProof = adminBase
       });
     }
 
+    const [artwork] = await context.db
+      .select()
+      .from(artworkUpload)
+      .where(eq(artworkUpload.id, draft.artworkId))
+      .limit(1);
+
+    const artworkFileFields = artwork
+      ? {
+          storageBucket: artwork.storageBucket,
+          storagePath: artwork.storagePath,
+          fileName: artwork.fileName,
+          mimeType: artwork.mimeType,
+          sizeBytes: artwork.sizeBytes,
+        }
+      : {};
+
     const existingProofs = await context.db
       .select()
       .from(proofVersion)
@@ -261,7 +277,7 @@ const publishProof = adminBase
     if (latest && latest.status === 'pending') {
       await context.db
         .update(proofVersion)
-        .set({ status: 'ready', previewNote: note })
+        .set({ status: 'ready', previewNote: note, ...artworkFileFields })
         .where(eq(proofVersion.id, latest.id));
     } else {
       if (latest && (latest.status === 'approved' || latest.status === 'ready')) {
@@ -278,6 +294,7 @@ const publishProof = adminBase
         versionNumber: nextVersion,
         status: 'ready',
         previewNote: note,
+        ...artworkFileFields,
       });
     }
 
@@ -285,12 +302,6 @@ const publishProof = adminBase
       .update(draftOrder)
       .set({ status: 'proof_ready' })
       .where(eq(draftOrder.id, draft.id));
-
-    const [artwork] = await context.db
-      .select()
-      .from(artworkUpload)
-      .where(eq(artworkUpload.id, draft.artworkId))
-      .limit(1);
 
     const updatedProofs = await context.db
       .select()

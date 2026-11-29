@@ -4,12 +4,14 @@ import type { AdminDraftSummaryDTO } from '@print-os/api-contract';
 import {
   AlertCircle,
   AlertTriangle,
-  ExternalLink,
   Eye,
+  FileCheck2,
+  FileImage,
+  FileUp,
   Inbox,
+  Info,
   MoreHorizontal,
   RefreshCw,
-  Send,
   User,
   X,
 } from 'lucide-react';
@@ -32,6 +34,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   DataTable,
   type DataTableColumn,
@@ -66,7 +69,13 @@ export function DraftsList() {
 
   const [detailDraft, setDetailDraft] = useState<AdminDraftSummaryDTO | null>(null);
   const [publishDraft, setPublishDraft] = useState<AdminDraftSummaryDTO | null>(null);
+  const [publishMode, setPublishMode] = useState<'artwork' | 'upload'>('artwork');
   const [previewFile, setPreviewFile] = useState<PreviewFileData | null>(null);
+
+  const openPublishDialog = (draft: AdminDraftSummaryDTO, mode: 'artwork' | 'upload') => {
+    setPublishMode(mode);
+    setPublishDraft(draft);
+  };
 
   const handleViewArtwork = async (draftId: string) => {
     try {
@@ -89,7 +98,7 @@ export function DraftsList() {
   const handlePublishStatusOnly = async (draftId: string, previewNote?: string) => {
     try {
       await publishMutation.mutateAsync({ draftId, previewNote });
-      toast.success('Proof status note published.');
+      toast.success('Uploaded artwork published as proof for customer approval.');
       setPublishDraft(null);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to publish proof.');
@@ -113,9 +122,11 @@ export function DraftsList() {
       key: 'product',
       header: 'Product & Artwork',
       cell: (draft) => (
-        <div className="min-w-0 space-y-0.5">
-          <p className="font-medium text-foreground">{draft.productName}</p>
-          <p className="truncate text-xs text-muted-foreground">{draft.artworkFileName}</p>
+        <div className="min-w-0 max-w-[220px] space-y-0.5">
+          <p className="truncate font-medium text-foreground">{draft.productName}</p>
+          <p className="truncate text-xs text-muted-foreground" title={draft.artworkFileName}>
+            {draft.artworkFileName}
+          </p>
         </div>
       ),
     },
@@ -146,26 +157,54 @@ export function DraftsList() {
     },
     {
       key: 'status',
-      header: 'Workflow State',
+      header: 'Status',
       cell: (draft) => {
         const workflow = getDraftWorkflowMeta(draft.status);
         return (
-          <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5">
             <Badge variant="outline" className={workflow.badgeClass}>
               {workflow.label}
             </Badge>
-            <p className="text-xs text-muted-foreground">{workflow.readiness}</p>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    onClick={(e) => e.stopPropagation()}
+                    className="inline-flex items-center text-muted-foreground/70 hover:text-foreground transition-colors"
+                    aria-label={workflow.readiness}
+                  />
+                }
+              >
+                <Info className="size-3.5" aria-hidden="true" />
+              </TooltipTrigger>
+              <TooltipContent>{workflow.readiness}</TooltipContent>
+            </Tooltip>
           </div>
         );
       },
     },
     {
       key: 'proof',
-      header: 'Proof Version',
+      header: 'Proof',
       cell: (draft) => {
         const latest = draft.latestProof;
         if (!latest) {
-          return <span className="text-xs text-muted-foreground">Not published</span>;
+          return (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <span
+                    onClick={(e) => e.stopPropagation()}
+                    className="inline-flex items-center gap-1 text-xs text-muted-foreground"
+                  />
+                }
+              >
+                <span>—</span>
+              </TooltipTrigger>
+              <TooltipContent>No proof published yet</TooltipContent>
+            </Tooltip>
+          );
         }
         return (
           <div className="flex flex-wrap items-center gap-1.5">
@@ -173,13 +212,20 @@ export function DraftsList() {
               v{latest.versionNumber} · {latest.status.replaceAll('_', ' ')}
             </Badge>
             {latest.changeRequestNote && (
-              <Badge
-                variant="outline"
-                className="gap-1 border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300"
-              >
-                <AlertTriangle className="size-3" aria-hidden="true" />
-                Changes requested
-              </Badge>
+              <Tooltip>
+                <TooltipTrigger
+                  render={<span onClick={(e) => e.stopPropagation()} className="inline-flex" />}
+                >
+                  <Badge
+                    variant="outline"
+                    className="gap-1 border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300"
+                  >
+                    <AlertTriangle className="size-3" aria-hidden="true" />
+                    Changes
+                  </Badge>
+                </TooltipTrigger>
+                <TooltipContent>{latest.changeRequestNote}</TooltipContent>
+              </Tooltip>
             )}
           </div>
         );
@@ -207,24 +253,26 @@ export function DraftsList() {
               >
                 <MoreHorizontal className="size-4" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52">
+              <DropdownMenuContent align="end" className="whitespace-nowrap">
                 <DropdownMenuItem onClick={() => setDetailDraft(draft)}>
                   <Eye className="size-4" />
                   <span>Inspect details &amp; history</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => void handleViewArtwork(draft.id)}>
-                  <ExternalLink className="size-4" />
+                  <FileImage className="size-4" />
                   <span>View private artwork</span>
                 </DropdownMenuItem>
                 {canPublish && (
-                  <DropdownMenuItem onClick={() => setPublishDraft(draft)}>
-                    <Send className="size-4" />
-                    <span>
-                      {draft.latestProof?.status === 'pending'
-                        ? 'Publish proof ready'
-                        : 'Publish new proof version'}
-                    </span>
-                  </DropdownMenuItem>
+                  <>
+                    <DropdownMenuItem onClick={() => openPublishDialog(draft, 'artwork')}>
+                      <FileCheck2 className="size-4" />
+                      <span>Publish uploaded artwork as proof</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => openPublishDialog(draft, 'upload')}>
+                      <FileUp className="size-4" />
+                      <span>Upload &amp; publish revised proof</span>
+                    </DropdownMenuItem>
+                  </>
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => navigate(`/dashboard/customers/${draft.userId}`)}>
@@ -240,111 +288,132 @@ export function DraftsList() {
   ];
 
   return (
-    <Section>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Heading
-          title="Drafts & Prepress Proofs"
-          description="Inspect private customer artwork and publish prepress proofs so customers can approve and check out."
-          badge={data?.items.length}
-        />
-        <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
-          <RefreshCw className="size-3.5" aria-hidden="true" />
-          Refresh
-        </Button>
-      </div>
-
-      {customerId && (
-        <div className="flex items-center">
-          <Badge variant="outline" className="gap-1.5 border-primary/25 bg-primary/10 text-primary">
-            <span>Filtered to customer drafts</span>
-            <Link to={`/dashboard/customers/${customerId}`} className="underline">
-              View profile
-            </Link>
-            <button
-              type="button"
-              onClick={() => setSearchParams({})}
-              className="ml-0.5 rounded-full hover:text-primary/70"
-              aria-label="Clear customer filter"
-            >
-              <X className="size-3" />
-            </button>
-          </Badge>
+    <TooltipProvider>
+      <Section>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            <Heading title="Drafts" badge={data?.items.length} />
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    className="inline-flex items-center text-muted-foreground hover:text-foreground transition-colors"
+                    aria-label="About drafts and prepress proofs"
+                  />
+                }
+              >
+                <Info className="size-4" aria-hidden="true" />
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                Inspect private customer artwork and publish prepress proofs for customer approval.
+              </TooltipContent>
+            </Tooltip>
+          </div>
+          <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
+            <RefreshCw className="size-3.5" aria-hidden="true" />
+            Refresh
+          </Button>
         </div>
-      )}
 
-      {isError ? (
-        <Alert variant="destructive">
-          <AlertCircle />
-          <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <span>{error instanceof Error ? error.message : 'Failed to load drafts.'}</span>
-            <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
-              Retry
-            </Button>
-          </AlertDescription>
-        </Alert>
-      ) : (
-        <DataTable
-          columns={columns}
-          data={data?.items ?? []}
-          getRowKey={(draft) => draft.id}
-          isLoading={isLoading}
-          onRowClick={(draft) => setDetailDraft(draft)}
-          emptyState={
-            <Empty className="border-0 py-6">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <Inbox />
-                </EmptyMedia>
-                <EmptyTitle>No customer draft orders yet</EmptyTitle>
-                <EmptyDescription>
-                  Drafts appear here once customers upload artwork and request a proof.
-                </EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
-                <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
-                  <RefreshCw className="size-3.5" aria-hidden="true" />
-                  Refresh
-                </Button>
-              </EmptyContent>
-            </Empty>
+        {customerId && (
+          <div className="flex items-center">
+            <Badge
+              variant="outline"
+              className="gap-1.5 border-primary/25 bg-primary/10 text-primary"
+            >
+              <span>Filtered to customer drafts</span>
+              <Link to={`/dashboard/customers/${customerId}`} className="underline">
+                View profile
+              </Link>
+              <button
+                type="button"
+                onClick={() => setSearchParams({})}
+                className="ml-0.5 rounded-full hover:text-primary/70"
+                aria-label="Clear customer filter"
+              >
+                <X className="size-3" />
+              </button>
+            </Badge>
+          </div>
+        )}
+
+        {isError ? (
+          <Alert variant="destructive">
+            <AlertCircle />
+            <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <span>{error instanceof Error ? error.message : 'Failed to load drafts.'}</span>
+              <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
+                Retry
+              </Button>
+            </AlertDescription>
+          </Alert>
+        ) : (
+          <DataTable
+            columns={columns}
+            data={data?.items ?? []}
+            getRowKey={(draft) => draft.id}
+            isLoading={isLoading}
+            onRowClick={(draft) => setDetailDraft(draft)}
+            emptyState={
+              <Empty className="border-0 py-6">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <Inbox />
+                  </EmptyMedia>
+                  <EmptyTitle>No customer draft orders yet</EmptyTitle>
+                  <EmptyDescription>
+                    Drafts appear here once customers upload artwork and request a proof.
+                  </EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                  <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
+                    <RefreshCw className="size-3.5" aria-hidden="true" />
+                    Refresh
+                  </Button>
+                </EmptyContent>
+              </Empty>
+            }
+          />
+        )}
+
+        <DraftDetailDialog
+          draft={detailDraft}
+          open={Boolean(detailDraft)}
+          onOpenChange={(open) => {
+            if (!open) setDetailDraft(null);
+          }}
+          onViewArtwork={(draftId) => void handleViewArtwork(draftId)}
+          onViewProofFile={(draftId, proofVersionId) =>
+            void handleViewProofFile(draftId, proofVersionId)
           }
+          onPublishProof={(draft) => openPublishDialog(draft, 'artwork')}
+          isLoadingArtwork={signedUrlMutation.isPending}
+          isLoadingProof={proofSignedUrlMutation.isPending}
         />
-      )}
 
-      <DraftDetailDialog
-        draft={detailDraft}
-        open={Boolean(detailDraft)}
-        onOpenChange={(open) => {
-          if (!open) setDetailDraft(null);
-        }}
-        onViewArtwork={(draftId) => void handleViewArtwork(draftId)}
-        onViewProofFile={(draftId, proofVersionId) =>
-          void handleViewProofFile(draftId, proofVersionId)
-        }
-        onPublishProof={(draft) => setPublishDraft(draft)}
-        isLoadingArtwork={signedUrlMutation.isPending}
-        isLoadingProof={proofSignedUrlMutation.isPending}
-      />
+        <PublishProofDialog
+          key={`${publishDraft?.id ?? 'none'}-${publishMode}`}
+          draft={publishDraft}
+          open={Boolean(publishDraft)}
+          initialMode={publishMode}
+          onOpenChange={(open) => {
+            if (!open) setPublishDraft(null);
+          }}
+          onConfirmStatusOnly={handlePublishStatusOnly}
+          onConfirmWithFile={handleUploadAndPublishProof}
+          isSubmitting={publishMutation.isPending || uploadProofMutation.isPending}
+        />
 
-      <PublishProofDialog
-        draft={publishDraft}
-        open={Boolean(publishDraft)}
-        onOpenChange={(open) => {
-          if (!open) setPublishDraft(null);
-        }}
-        onConfirmStatusOnly={handlePublishStatusOnly}
-        onConfirmWithFile={handleUploadAndPublishProof}
-        isSubmitting={publishMutation.isPending || uploadProofMutation.isPending}
-      />
-
-      <FilePreviewDialog
-        file={previewFile}
-        open={Boolean(previewFile)}
-        onOpenChange={(open) => {
-          if (!open) setPreviewFile(null);
-        }}
-      />
-    </Section>
+        <FilePreviewDialog
+          file={previewFile}
+          open={Boolean(previewFile)}
+          onOpenChange={(open) => {
+            if (!open) setPreviewFile(null);
+          }}
+        />
+      </Section>
+    </TooltipProvider>
   );
 }
 

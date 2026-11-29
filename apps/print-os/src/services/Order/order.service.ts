@@ -6,6 +6,7 @@ import type {
   ListOrdersResponse,
   OrderRecord,
   StartCheckoutPayload,
+  VerifyPaymentPayload,
 } from './order.type';
 
 export class OrderRequestError extends Error {
@@ -51,6 +52,14 @@ orderClient.interceptors.response.use(
 export const orderService = {
   async startCheckout(payload: StartCheckoutPayload): Promise<CheckoutSession> {
     const response = await orderClient.post<CheckoutSession>('/orders/checkout', payload);
+    return response.data;
+  },
+
+  async verifyPayment(payload: VerifyPaymentPayload): Promise<OrderRecord> {
+    const response = await orderClient.post<OrderRecord>(
+      `/orders/${encodeURIComponent(payload.orderId)}/verify-payment`,
+      payload,
+    );
     return response.data;
   },
 

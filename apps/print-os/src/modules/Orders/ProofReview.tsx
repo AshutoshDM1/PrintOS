@@ -113,6 +113,7 @@ export function ProofReview({ draftId }: ProofReviewProps) {
 
   const latest = draft.latestProof;
   const canActOnProof = latest?.status === 'ready';
+  const canApproveProof = canActOnProof && Boolean(latest?.hasProofFile);
 
   return (
     <Section height="page">
@@ -190,6 +191,34 @@ export function ProofReview({ draftId }: ProofReviewProps) {
                 </div>
               )}
 
+              {latest?.status === 'ready' && !latest.hasProofFile && (
+                <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 flex items-start gap-3">
+                  <AlertCircle className="size-5 text-amber-800 shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-amber-950">
+                      Awaiting Proof File Attachment
+                    </p>
+                    <p className="text-xs text-amber-900 leading-relaxed">
+                      {latest.previewNote ??
+                        'Prepress posted a status update, but no proof file is attached to this version yet.'}{' '}
+                      Approval will be enabled once a proof file is uploaded for your review.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {latest?.status === 'ready' && latest.hasProofFile && latest.previewNote && (
+                <div className="rounded-2xl border border-border bg-secondary/40 p-4 flex items-start gap-3">
+                  <FileText className="size-4 text-foreground shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="text-xs font-medium text-foreground">Prepress Status Note</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      {latest.previewNote}
+                    </p>
+                  </div>
+                </div>
+              )}
+
               {latest?.status === 'approved' && (
                 <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5 flex items-start gap-3">
                   <CheckCircle2 className="size-5 text-emerald-700 shrink-0 mt-0.5" />
@@ -235,13 +264,19 @@ export function ProofReview({ draftId }: ProofReviewProps) {
                 <div className="space-y-4 pt-2">
                   <button
                     type="button"
-                    disabled={approveMutation.isPending}
-                    onClick={() => approveMutation.mutate(latest.id)}
-                    className="w-full h-11 rounded-full bg-neutral-950 text-xs sm:text-sm font-medium text-white hover:bg-neutral-800 transition-colors disabled:opacity-50 cursor-pointer"
+                    disabled={!canApproveProof || approveMutation.isPending}
+                    onClick={() => {
+                      if (canApproveProof) {
+                        approveMutation.mutate(latest.id);
+                      }
+                    }}
+                    className="w-full h-11 rounded-full bg-neutral-950 text-xs sm:text-sm font-medium text-white hover:bg-neutral-800 transition-colors disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
                   >
                     {approveMutation.isPending
                       ? 'Approving...'
-                      : `Approve Proof v${latest.versionNumber}`}
+                      : canApproveProof
+                        ? `Approve Proof v${latest.versionNumber}`
+                        : `Proof File Required Before Approval`}
                   </button>
 
                   <div className="space-y-2 pt-2 border-t border-border">

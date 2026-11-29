@@ -175,7 +175,7 @@ export function ArchiveList() {
             >
               <MoreHorizontal className="size-4" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={() => setSelectedItem(item)}>
                 <Eye className="size-4" />
                 <span>Inspect snapshot</span>
@@ -202,66 +202,71 @@ export function ArchiveList() {
       </div>
 
       <Card size="sm">
-        <CardContent className="grid gap-3 md:grid-cols-3">
-          <Input
-            type="search"
-            placeholder="Search order #, customer, product, artwork..."
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-          />
-
-          <Select
-            value={categorySlug || 'all'}
-            onValueChange={(val) => {
-              setCategorySlug(!val || val === 'all' ? '' : val);
-              setPage(1);
-            }}
-          >
-            <SelectTrigger className="w-full" aria-label="Filter archive by category">
-              <SelectValue>{selectedCategoryLabel}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All categories</SelectItem>
-              {(categoriesData?.items ?? []).map((cat) => (
-                <SelectItem key={cat.slug} value={cat.slug}>
-                  {cat.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Popover>
-            <PopoverTrigger
-              render={
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-10 gap-2 font-normal"
-                >
-                  <CalendarIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
-                  <span>
-                    {dateRange.from && dateRange.to
-                      ? `${dateRange.from.toLocaleDateString()} – ${dateRange.to.toLocaleDateString()}`
-                      : 'Completion date range'}
-                  </span>
-                </Button>
-              }
+        <CardContent className="space-y-3">
+          <p className="text-xs text-muted-foreground">
+            Search by order #, customer, product, or artwork
+          </p>
+          <div className="grid gap-3 md:grid-cols-3">
+            <Input
+              type="search"
+              placeholder="Search archive..."
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
             />
-            <PopoverContent align="end" className="w-auto p-3">
-              <Calendar
-                mode="range"
-                value={dateRange}
-                onChange={(range) => {
-                  setDateRange(range);
-                  setPage(1);
-                }}
+
+            <Select
+              value={categorySlug || 'all'}
+              onValueChange={(val) => {
+                setCategorySlug(!val || val === 'all' ? '' : val);
+                setPage(1);
+              }}
+            >
+              <SelectTrigger className="w-full" aria-label="Filter archive by category">
+                <SelectValue>{selectedCategoryLabel}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All categories</SelectItem>
+                {(categoriesData?.items ?? []).map((cat) => (
+                  <SelectItem key={cat.slug} value={cat.slug}>
+                    {cat.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Popover>
+              <PopoverTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-10 gap-2 font-normal"
+                  >
+                    <CalendarIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                    <span>
+                      {dateRange.from && dateRange.to
+                        ? `${dateRange.from.toLocaleDateString()} – ${dateRange.to.toLocaleDateString()}`
+                        : 'Completion date range'}
+                    </span>
+                  </Button>
+                }
               />
-            </PopoverContent>
-          </Popover>
+              <PopoverContent align="end" className="w-auto p-3">
+                <Calendar
+                  mode="range"
+                  value={dateRange}
+                  onChange={(range) => {
+                    setDateRange(range);
+                    setPage(1);
+                  }}
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
         </CardContent>
       </Card>
 
