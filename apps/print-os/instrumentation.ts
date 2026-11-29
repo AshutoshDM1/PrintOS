@@ -10,7 +10,7 @@ let loggerProvider: LoggerProvider | undefined;
 // Server-side OTLP logger is only enabled in production
 if (process.env.NODE_ENV === 'production' && projectToken && host) {
   loggerProvider = new LoggerProvider({
-    resource: resourceFromAttributes({ 'service.name': 'opnix-labs' }),
+    resource: resourceFromAttributes({ 'service.name': 'print-os' }),
     processors: [
       new BatchLogRecordProcessor({
         exporter: new OTLPLogExporter({

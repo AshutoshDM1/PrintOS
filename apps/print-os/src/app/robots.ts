@@ -1,4 +1,4 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
 import { siteConfig } from '@/metadata';
 
 export default function robots(): MetadataRoute.Robots {
@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/_next/', '/brand'],
+        disallow: ['/api/', '/_next/', '/orders/'],
       },
     ],
     sitemap: `${siteConfig.url}/sitemap.xml`,

@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, ShoppingBag, User } from 'lucide-react';
+import { ChevronDown, LogOut, ShoppingBag, User } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 import { Logo } from '../Logo/Logo';
 import {
@@ -37,6 +38,7 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { isAuthenticated, user, signOut } = useAuth();
 
   return (
     <header className="sticky top-0 z-50 w-full bg-background/85 backdrop-blur-md transition-colors duration-200">
@@ -86,15 +88,36 @@ export function Navbar() {
             </Link>
           </div>
 
-          {/* Right: Account, Cart & Primary CTA */}
+          {/* Right: Account, Orders/Cart & Primary CTA */}
           <div className="flex items-center justify-end gap-2.5">
-            <Link
-              href="/sign-in"
-              aria-label="Account"
-              className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-background text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <User className="size-4" />
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <Link
+                  href="/orders"
+                  className="inline-flex h-9 items-center rounded-full border border-border bg-background px-3.5 text-xs font-medium text-foreground hover:bg-accent transition-colors"
+                >
+                  My Orders
+                </Link>
+                <button
+                  type="button"
+                  onClick={signOut}
+                  title={user?.email ?? 'Sign out'}
+                  aria-label="Sign out"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-accent transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <LogOut className="size-3.5" />
+                  <span>Sign out</span>
+                </button>
+              </>
+            ) : (
+              <Link
+                href="/sign-in"
+                aria-label="Sign in"
+                className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-background text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <User className="size-4" />
+              </Link>
+            )}
             <Link
               href="/cart"
               aria-label="Shopping cart"

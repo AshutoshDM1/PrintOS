@@ -6,6 +6,7 @@ import { RPCHandler } from '@orpc/server/node';
 import cors from 'cors';
 import express from 'express';
 import { db, pool } from './db/index.js';
+import { handlePaymentWebhook } from './modules/orders/payment-webhook.js';
 import { router } from './router.js';
 
 const trustedOrigins = (process.env.CORS_ORIGINS ?? 'http://localhost:5173')
@@ -37,6 +38,9 @@ app.use(
     optionsSuccessStatus: 204,
   }),
 );
+
+// Signed payment webhook (requires raw body for HMAC verification)
+app.post('/api/webhooks/payment', express.raw({ type: 'application/json' }), handlePaymentWebhook);
 
 // Mount oRPC handlers before express.json() to avoid body-parser conflicts
 
@@ -73,6 +77,9 @@ const openApiHandler = new OpenAPIHandler(router, {
     }),
   ],
 });
+
+// Signed payment webhook (requires raw body for HMAC verification)
+app.post('/api/webhooks/payment', express.raw({ type: 'application/json' }), handlePaymentWebhook);
 
 // Mount oRPC handlers before express.json() to avoid body-parser conflicts
 for (const { prefix, handler } of [

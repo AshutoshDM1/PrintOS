@@ -78,7 +78,7 @@ export const STUDIO_LEAD_SOURCES: DonutDatum[] = [
   { label: 'Cal.com Bookings', value: 46, color: '#3b82f6' },
   { label: 'Contact Form', value: 38, color: '#34d1bf' },
   { label: 'Technical Blogs', value: 29, color: '#a78bfa' },
-  { label: 'WhatsApp & @opnixlabs', value: 19, color: '#ffb44c' },
+  { label: 'WhatsApp & @printos', value: 19, color: '#ffb44c' },
 ];
 
 export const STUDIO_TRAFFIC_CHANNELS: TrafficChannel[] = [
@@ -92,7 +92,7 @@ export const STUDIO_TRAFFIC_RANGES: TrafficRange[] = [
   {
     id: 'day',
     label: 'Day',
-    caption: 'opnixlabs.com sessions (14d sample)',
+    caption: 'printos.com sessions (14d sample)',
     points: [
       { label: 'Nov 13', values: { blogs: 290, landing: 210, studies: 118, contact: 58 } },
       { label: 'Nov 14', values: { blogs: 318, landing: 224, studies: 126, contact: 66 } },

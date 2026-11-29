@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { siteConfig } from '../site.config';
 
-const defaultTitle = 'Print OS — Custom Stickers, Labels, Race Numbers, Stamps & Trophies';
+const defaultTitle = 'Print OS';
 
 export const rootMetadata: Metadata = {
   metadataBase: new URL(siteConfig.url),

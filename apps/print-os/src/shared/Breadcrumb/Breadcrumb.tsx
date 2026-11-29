@@ -15,12 +15,15 @@ export interface BreadcrumbProps {
 export function Breadcrumb({ items, className }: BreadcrumbProps) {
   return (
     <nav aria-label="Breadcrumb" className={cn('flex items-center', className)}>
-      <ol className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+      <ol className="flex flex-wrap items-center gap-1.5 text-xs md:text-sm text-muted-foreground">
         {items.map((item, index) => {
           const isLast = index === items.length - 1;
 
           return (
-            <li key={`${item.label}-${index}`} className="inline-flex items-center gap-1.5">
+            <li
+              key={`${item.label}-${item.href ?? 'current'}`}
+              className="inline-flex items-center gap-1.5"
+            >
               {index > 0 ? (
                 <ChevronRight
                   className="size-3.5 shrink-0 text-muted-foreground/60"

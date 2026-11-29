@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { siteConfig } from '../site.config';
 
 export const cookiePolicyMetadata: Metadata = {
-  title: 'Cookie Policy | OpnixLabs',
+  title: 'Cookie Policy | PrintOS',
   description:
-    'Read the Cookie Policy of OpnixLabs. Learn what cookies and local storage technologies we use, why we use them, and how you can control your preferences.',
+    'Read the Cookie Policy of PrintOS. Learn what cookies and local storage technologies we use, why we use them, and how you can control your preferences.',
   alternates: {
     canonical: `${siteConfig.url}/cookie-policy`,
     languages: {
@@ -14,16 +14,16 @@ export const cookiePolicyMetadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'Cookie Policy | OpnixLabs',
-    description: 'Understand how OpnixLabs uses essential cookies and local storage technologies.',
+    title: 'Cookie Policy | PrintOS',
+    description: 'Understand how PrintOS uses essential cookies and local storage technologies.',
     url: `${siteConfig.url}/cookie-policy`,
-    siteName: 'OpnixLabs',
+    siteName: 'PrintOS',
     images: [
       {
         url: '/og-image.webp',
         width: 1200,
         height: 630,
-        alt: 'Cookie Policy — OpnixLabs',
+        alt: 'Cookie Policy — PrintOS',
       },
     ],
     locale: 'en_US',
@@ -31,16 +31,16 @@ export const cookiePolicyMetadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@opnixlabs',
-    creator: '@opnixlabs',
-    title: 'Cookie Policy | OpnixLabs',
-    description: 'Understand how OpnixLabs uses essential cookies and local storage technologies.',
+    site: '@PrintOS',
+    creator: '@PrintOS',
+    title: 'Cookie Policy | PrintOS',
+    description: 'Understand how PrintOS uses essential cookies and local storage technologies.',
     images: [
       {
         url: '/og-image.webp',
         width: 1200,
         height: 630,
-        alt: 'Cookie Policy — OpnixLabs',
+        alt: 'Cookie Policy — PrintOS',
       },
     ],
   },

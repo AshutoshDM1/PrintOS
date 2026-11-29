@@ -18,7 +18,7 @@ export function FaqBanner({
   title = 'Still have questions?',
   description = 'Schedule a quick discovery call to discuss your roadmap with our engineers.',
   ctaText = 'Book a Call',
-  ctaHref = 'https://cal.com/opnixlabs',
+  ctaHref = 'https://cal.com/PrintOS',
   imageSrc = '/home/faq/image1.webp',
   className,
 }: FaqBannerProps) {

@@ -1,6 +1,6 @@
-# OpnixLabs
+# PrintOS
 
-> OpnixLabs is a forward-thinking digital engineering studio specializing in high-performance web applications, scalable cloud solutions, and full-stack software development.
+> PrintOS is a forward-thinking digital engineering studio specializing in high-performance web applications, scalable cloud solutions, and full-stack software development.
 
 ## Core Capabilities
 - **Full-Stack Engineering**: Next.js, React, Node.js, TypeScript, Tailwind CSS, high-performance architecture.
@@ -9,9 +9,9 @@
 - **Custom AI Workflows**: AI agent integrations, LLM workflows, automated business processes.
 
 ## Key Pages & Links
-- [Home](https://opnixlabs.com/): Overview of services, tech stack, case studies, and engineering philosophy.
-- [Contact](https://opnixlabs.com/contact): Inquire about a project, hire our team, or book a discovery consultation.
+- [Home](https://PrintOS.com/): Overview of services, tech stack, case studies, and engineering philosophy.
+- [Contact](https://PrintOS.com/contact): Inquire about a project, hire our team, or book a discovery consultation.
 
 ## Contact & Inquiries
-- Website: https://opnixlabs.com
-- Contact Email: shivam@opnixlabs.com / contact@contact.opnixlabs.com
+- Website: https://PrintOS.com
+- Contact Email: shivam@PrintOS.com / contact@contact.PrintOS.com

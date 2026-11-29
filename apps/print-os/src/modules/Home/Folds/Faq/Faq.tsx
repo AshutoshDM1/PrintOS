@@ -8,7 +8,7 @@ import { FaqBanner } from './FaqBanner';
 
 const faqList: Omit<FaqItemProps, 'className'>[] = [
   {
-    question: 'What services does OpnixLabs provide?',
+    question: 'What services does PrintOS provide?',
     answer:
       'We handle full-stack web development (React, Next.js, Node, Python), UI/UX design, brand presence, technical SEO, cloud DevOps, and custom AI integrations.',
   },

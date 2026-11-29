@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { siteConfig } from '../site.config';
 
 export const privacyPolicyMetadata: Metadata = {
-  title: 'Privacy Policy | OpnixLabs',
+  title: 'Privacy Policy | PrintOS',
   description:
-    'Learn how OpnixLabs collects, protects, and uses your personal information and project data. We prioritize privacy, security, and transparency.',
+    'Learn how PrintOS collects, protects, and uses your personal information and project data. We prioritize privacy, security, and transparency.',
   alternates: {
     canonical: `${siteConfig.url}/privacy-policy`,
     languages: {
@@ -14,16 +14,16 @@ export const privacyPolicyMetadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'Privacy Policy | OpnixLabs',
-    description: 'Learn how OpnixLabs protects and securely manages your data and project details.',
+    title: 'Privacy Policy | PrintOS',
+    description: 'Learn how PrintOS protects and securely manages your data and project details.',
     url: `${siteConfig.url}/privacy-policy`,
-    siteName: 'OpnixLabs',
+    siteName: 'PrintOS',
     images: [
       {
         url: '/og-image.webp',
         width: 1200,
         height: 630,
-        alt: 'Privacy Policy — OpnixLabs',
+        alt: 'Privacy Policy — PrintOS',
       },
     ],
     locale: 'en_US',
@@ -31,16 +31,16 @@ export const privacyPolicyMetadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@opnixlabs',
-    creator: '@opnixlabs',
-    title: 'Privacy Policy | OpnixLabs',
-    description: 'Learn how OpnixLabs protects and securely manages your data and project details.',
+    site: '@PrintOS',
+    creator: '@PrintOS',
+    title: 'Privacy Policy | PrintOS',
+    description: 'Learn how PrintOS protects and securely manages your data and project details.',
     images: [
       {
         url: '/og-image.webp',
         width: 1200,
         height: 630,
-        alt: 'Privacy Policy — OpnixLabs',
+        alt: 'Privacy Policy — PrintOS',
       },
     ],
   },

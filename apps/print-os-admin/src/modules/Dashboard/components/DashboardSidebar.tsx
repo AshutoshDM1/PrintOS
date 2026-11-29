@@ -40,12 +40,12 @@ export function DashboardSidebar() {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" tooltip="OpnixLabs CRM" render={<Link to="/dashboard" />}>
+            <SidebarMenuButton size="lg" tooltip="PrintOS CRM" render={<Link to="/dashboard" />}>
               <div className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-xl bg-blue-700 text-sidebar-primary-foreground">
                 <HugeiconsIcon icon={DashboardSquare01Icon} strokeWidth={2} className="size-4" />
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight mt-1 ml-1">
-                <span className="truncate font-heading font-semibold">OpnixLabs</span>
+                <span className="truncate font-heading font-semibold">PrintOS</span>
                 <span className="truncate text-xs text-muted-foreground">Workspace</span>
               </div>
             </SidebarMenuButton>

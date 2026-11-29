@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { siteConfig } from '../site.config';
 
 export const contactMetadata: Metadata = {
-  title: 'Contact Us | OpnixLabs',
+  title: 'Contact Us | PrintOS',
   description:
-    'Get in touch with the OpnixLabs team to discuss your project, explore collaborations, or answer any technical inquiries.',
+    'Get in touch with the PrintOS team to discuss your project, explore collaborations, or answer any technical inquiries.',
   alternates: {
     canonical: `${siteConfig.url}/contact`,
     languages: {
@@ -14,17 +14,16 @@ export const contactMetadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'Contact OpnixLabs — Start Your Next Project',
-    description:
-      "Get in touch with OpnixLabs. Let's discuss your next digital engineering project.",
+    title: 'Contact PrintOS — Start Your Next Project',
+    description: "Get in touch with PrintOS. Let's discuss your next digital engineering project.",
     url: `${siteConfig.url}/contact`,
-    siteName: 'OpnixLabs',
+    siteName: 'PrintOS',
     images: [
       {
         url: '/og-image.webp',
         width: 1200,
         height: 630,
-        alt: 'Contact OpnixLabs',
+        alt: 'Contact PrintOS',
       },
     ],
     locale: 'en_US',
@@ -32,17 +31,16 @@ export const contactMetadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@opnixlabs',
-    creator: '@opnixlabs',
-    title: 'Contact OpnixLabs — Start Your Next Project',
-    description:
-      "Get in touch with OpnixLabs. Let's discuss your next digital engineering project.",
+    site: '@PrintOS',
+    creator: '@PrintOS',
+    title: 'Contact PrintOS — Start Your Next Project',
+    description: "Get in touch with PrintOS. Let's discuss your next digital engineering project.",
     images: [
       {
         url: '/og-image.webp',
         width: 1200,
         height: 630,
-        alt: 'Contact OpnixLabs',
+        alt: 'Contact PrintOS',
       },
     ],
   },

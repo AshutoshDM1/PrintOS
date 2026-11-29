@@ -47,15 +47,15 @@ export function Settings() {
   return (
     <>
       <PageMeta
-        title="Settings — Opnix Labs CRM"
-        description="Manage Opnix organization settings and member roles."
+        title="Settings — PrintOS CRM"
+        description="Manage PrintOS organization settings and member roles."
         noIndex
       />
       <Section className="space-y-6">
         <Heading
           title="Settings"
-          description="Organization details and role-based access for the Opnix workspace."
-          badge="Opnix"
+          description="Organization details and role-based access for the PrintOS workspace."
+          badge="PrintOS"
         />
 
         <section className="space-y-4 rounded-2xl border border-border/60 bg-card/50 p-5">
@@ -65,7 +65,7 @@ export function Settings() {
                 <Gear size={18} weight="Filled" />
               </div>
               <div className="space-y-0.5">
-                <h2 className="text-base font-medium text-foreground">Opnix Organization</h2>
+                <h2 className="text-base font-medium text-foreground">PrintOS Organization</h2>
                 <p className="text-sm text-muted-foreground">
                   Signed in as {currentUser?.name || currentUser?.email || 'User'}
                 </p>
@@ -160,7 +160,7 @@ export function Settings() {
             <div className="space-y-0.5">
               <h2 className="text-base font-medium text-foreground">Role Permissions</h2>
               <p className="text-sm text-muted-foreground">
-                Contact an Opnix Admin if you need permission to create or modify blogs and MCP
+                Contact a PrintOS Admin if you need permission to create or modify blogs and MCP
                 keys.
               </p>
             </div>

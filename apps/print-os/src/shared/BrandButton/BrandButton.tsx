@@ -64,7 +64,7 @@ export const BrandButton = React.forwardRef<HTMLButtonElement, BrandButtonProps>
     if (href) {
       const external = isExternal ?? href.startsWith('http');
       const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-        if (href === 'https://cal.com/opnixlabs') {
+        if (href === 'https://cal.com/PrintOS') {
           analytics.trackCallBooking();
         }
         onClick?.(event);

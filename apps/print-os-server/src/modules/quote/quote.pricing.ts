@@ -1,0 +1,265 @@
+import type { QuoteBreakdownDTO, SelectedOptionSnapshotDTO } from '@print-os/api-contract';
+
+export interface OptionGroupForPricing {
+  key: string;
+  label: string;
+  required: boolean;
+  values: Array<{
+    value: string;
+    label: string;
+  }>;
+}
+
+export interface ProductForPricing {
+  id: string;
+  slug: string;
+  name: string;
+  status: 'active' | 'coming_soon' | 'archived';
+  isSampleData: boolean;
+  minQuantity: number;
+  maxQuantity: number;
+  optionGroups: OptionGroupForPricing[];
+}
+
+export class QuoteValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'QuoteValidationError';
+  }
+}
+
+const TAX_RATE = 0.18;
+export const QUOTE_TTL_MS = 15 * 60 * 1000;
+
+function roundCurrency(amount: number): number {
+  return Math.round(amount * 100) / 100;
+}
+
+export function getVolumeDiscount(quantity: number): {
+  percent: number;
+  label: string | null;
+} {
+  if (quantity >= 1000) return { percent: 32, label: '32% volume discount (1,000+ pcs)' };
+  if (quantity >= 500) return { percent: 25, label: '25% volume discount (500+ pcs)' };
+  if (quantity >= 250) return { percent: 18, label: '18% volume discount (250+ pcs)' };
+  if (quantity >= 100) return { percent: 10, label: '10% volume discount (100+ pcs)' };
+  return { percent: 0, label: null };
+}
+
+function computeUnitPriceForProduct(slug: string, resolved: Map<string, string>): number {
+  switch (slug) {
+    case 'custom-die-cut-stickers': {
+      const base = { '2x2': 12, '3x3': 18, '4x4': 26, '5x5': 35 }[resolved.get('size') ?? ''];
+      const matMult = { 'matte-vinyl': 1, 'gloss-vinyl': 1, 'clear-vinyl': 1.15 }[
+        resolved.get('material') ?? ''
+      ];
+      const finSurcharge = { 'standard-uv': 0, 'soft-touch': 3 }[resolved.get('finish') ?? ''];
+      const shapeMult = { 'die-cut': 1.05, circle: 1, square: 1, 'rounded-rect': 1 }[
+        resolved.get('shape') ?? ''
+      ];
+      if (
+        base === undefined ||
+        matMult === undefined ||
+        finSurcharge === undefined ||
+        shapeMult === undefined
+      ) {
+        throw new QuoteValidationError('Unsupported sticker option combination.');
+      }
+      return roundCurrency(base * matMult * shapeMult + finSurcharge);
+    }
+
+    case 'roll-packaging-labels': {
+      const base = { '2x2': 6, '3x2': 8, '4x3': 11 }[resolved.get('size') ?? ''];
+      const matMult = { 'matte-bopp': 1.1, 'kraft-paper': 1 }[resolved.get('material') ?? ''];
+      if (base === undefined || matMult === undefined) {
+        throw new QuoteValidationError('Unsupported roll label option combination.');
+      }
+      return roundCurrency(base * matMult);
+    }
+
+    case 'clear-vinyl-decals': {
+      const base = { '2x2': 14, '3x3': 21, '4x4': 30 }[resolved.get('size') ?? ''];
+      const inkMult = { 'with-white': 1.15, 'no-white': 1 }[resolved.get('white_ink') ?? ''];
+      if (base === undefined || inkMult === undefined) {
+        throw new QuoteValidationError('Unsupported clear decal option combination.');
+      }
+      return roundCurrency(base * inkMult);
+    }
+
+    case 'kiss-cut-sticker-sheets': {
+      const base = { a5: 65, a4: 110 }[resolved.get('size') ?? ''];
+      const finSurcharge = { matte: 5, gloss: 0 }[resolved.get('finish') ?? ''];
+      if (base === undefined || finSurcharge === undefined) {
+        throw new QuoteValidationError('Unsupported sticker sheet option combination.');
+      }
+      return roundCurrency(base + finSurcharge);
+    }
+
+    case 'custom-marathon-bibs': {
+      const base = { '7x5': 20, '8x6': 24, '9x7': 30 }[resolved.get('size') ?? ''];
+      const matMult = { tyvek: 1, synthetic: 1.2 }[resolved.get('material') ?? ''];
+      const numSurcharge = { sequential: 0, 'custom-csv': 5 }[resolved.get('numbering') ?? ''];
+      const holeSurcharge = { 'four-corners': 1, 'no-holes': 0 }[resolved.get('pin_holes') ?? ''];
+      if (
+        base === undefined ||
+        matMult === undefined ||
+        numSurcharge === undefined ||
+        holeSurcharge === undefined
+      ) {
+        throw new QuoteValidationError('Unsupported race bib option combination.');
+      }
+      return roundCurrency(base * matMult + numSurcharge + holeSurcharge);
+    }
+
+    case 'triathlon-cycle-bibs': {
+      const base = { '6x4': 22, '8x5': 28 }[resolved.get('size') ?? ''];
+      if (base === undefined) {
+        throw new QuoteValidationError('Unsupported triathlon bib option combination.');
+      }
+      return base;
+    }
+
+    case 'event-vip-passes': {
+      const base = { '3x4': 32, '4x6': 44 }[resolved.get('size') ?? ''];
+      if (base === undefined) {
+        throw new QuoteValidationError('Unsupported event pass option combination.');
+      }
+      return base;
+    }
+
+    case 'custom-mtb-number-plates': {
+      const base = { compact: 45, standard: 58 }[resolved.get('size') ?? ''];
+      const matMult = { 'hdpe-plastic': 1, polycarbonate: 1.25 }[resolved.get('material') ?? ''];
+      const finSurcharge = { 'matte-uv': 4, 'gloss-uv': 0 }[resolved.get('finish') ?? ''];
+      if (base === undefined || matMult === undefined || finSurcharge === undefined) {
+        throw new QuoteValidationError('Unsupported MTB plate option combination.');
+      }
+      return roundCurrency(base * matMult + finSurcharge);
+    }
+
+    case 'enduro-fork-boards': {
+      const base = { 'hdpe-plastic': 52, polycarbonate: 68 }[resolved.get('material') ?? ''];
+      if (base === undefined) {
+        throw new QuoteValidationError('Unsupported fork board option combination.');
+      }
+      return base;
+    }
+
+    case 'custom-rubber-stamps': {
+      const base = { small: 280, medium: 420, large: 590 }[resolved.get('size') ?? ''];
+      const mountMult = { 'self-inking': 1.25, 'wood-handle': 1 }[resolved.get('mount') ?? ''];
+      if (base === undefined || mountMult === undefined) {
+        throw new QuoteValidationError('Unsupported stamp option combination.');
+      }
+      return roundCurrency(base * mountMult);
+    }
+
+    case 'self-inking-office-stamps': {
+      const base = { small: 340, medium: 490 }[resolved.get('size') ?? ''];
+      if (base === undefined) {
+        throw new QuoteValidationError('Unsupported office stamp option combination.');
+      }
+      return base;
+    }
+
+    case 'large-packaging-stamps': {
+      const base = { '4x3': 780, '6x4': 1150 }[resolved.get('size') ?? ''];
+      if (base === undefined) {
+        throw new QuoteValidationError('Unsupported packaging stamp option combination.');
+      }
+      return base;
+    }
+
+    default:
+      throw new QuoteValidationError(`Pricing model is not configured for "${slug}".`);
+  }
+}
+
+export function validateAndComputeQuote(
+  product: ProductForPricing,
+  selectedOptionsInput: Record<string, string>,
+  quantity: number,
+): {
+  selectedOptions: SelectedOptionSnapshotDTO[];
+  breakdown: QuoteBreakdownDTO;
+} {
+  if (product.status !== 'active') {
+    throw new QuoteValidationError(
+      `Product "${product.name}" is not currently available for quoting.`,
+    );
+  }
+
+  if (
+    !Number.isInteger(quantity) ||
+    quantity < product.minQuantity ||
+    quantity > product.maxQuantity
+  ) {
+    throw new QuoteValidationError(
+      `Quantity must be between ${product.minQuantity} and ${product.maxQuantity} units.`,
+    );
+  }
+
+  const groupsByKey = new Map(product.optionGroups.map((g) => [g.key, g]));
+
+  for (const key of Object.keys(selectedOptionsInput)) {
+    if (key === 'quantity') continue;
+    if (!groupsByKey.has(key)) {
+      throw new QuoteValidationError(`Unsupported option group "${key}".`);
+    }
+  }
+
+  const selectedOptions: SelectedOptionSnapshotDTO[] = [];
+  const resolvedValues = new Map<string, string>();
+
+  for (const group of product.optionGroups) {
+    if (group.key === 'quantity') continue;
+
+    const chosenValue = selectedOptionsInput[group.key];
+    if (!chosenValue) {
+      if (group.required) {
+        throw new QuoteValidationError(`Missing required option "${group.label}".`);
+      }
+      continue;
+    }
+
+    const matched = group.values.find((v) => v.value === chosenValue);
+    if (!matched) {
+      throw new QuoteValidationError(
+        `Invalid selection "${chosenValue}" for option "${group.label}".`,
+      );
+    }
+
+    resolvedValues.set(group.key, matched.value);
+    selectedOptions.push({
+      groupKey: group.key,
+      groupLabel: group.label,
+      value: matched.value,
+      label: matched.label,
+    });
+  }
+
+  const unitPrice = computeUnitPriceForProduct(product.slug, resolvedValues);
+  const subtotal = roundCurrency(unitPrice * quantity);
+  const discount = getVolumeDiscount(quantity);
+  const discountAmount = roundCurrency((subtotal * discount.percent) / 100);
+  const taxableAmount = roundCurrency(subtotal - discountAmount);
+  const taxAmount = roundCurrency(taxableAmount * TAX_RATE);
+  const total = roundCurrency(taxableAmount + taxAmount);
+
+  return {
+    selectedOptions,
+    breakdown: {
+      unitPrice,
+      subtotal,
+      discountPercent: discount.percent,
+      discountAmount,
+      discountLabel: discount.label,
+      taxableAmount,
+      taxRate: TAX_RATE,
+      taxAmount,
+      total,
+      currency: 'INR',
+      isSamplePricing: product.isSampleData,
+    },
+  };
+}

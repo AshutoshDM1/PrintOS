@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { siteConfig } from '../site.config';
 
-const homeTitle = 'Print OS — Your Ideas, Printed Into Reality';
+const homeTitle = 'Print OS';
 
 export const homeMetadata: Metadata = {
   title: homeTitle,

@@ -92,7 +92,7 @@ export function SignIn() {
         <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground">
           Sign In
         </h1>
-        <p className="text-sm text-muted-foreground">Sign in to your OpnixLabs CRM account.</p>
+        <p className="text-sm text-muted-foreground">Sign in to your PrintOS CRM account.</p>
       </div>
 
       <Button

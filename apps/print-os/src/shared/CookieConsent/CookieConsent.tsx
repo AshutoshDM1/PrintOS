@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/lib/utils';
 
-const STORAGE_KEY = 'opnix_cookie_consent';
+const STORAGE_KEY = 'printos_cookie_consent';
 
 export interface CookieConsentProps {
   className?: string;

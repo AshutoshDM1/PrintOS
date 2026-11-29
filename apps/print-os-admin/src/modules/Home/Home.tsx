@@ -5,7 +5,7 @@ export function Home() {
   return (
     <main className="flex min-h-svh flex-col justify-center bg-background">
       <PageMeta
-        title="OpnixLabs CRM"
+        title="PrintOS CRM"
         siteName={null}
         description="Internal CRM workspace for managing leads, blogs, case studies, and profiles."
         noIndex

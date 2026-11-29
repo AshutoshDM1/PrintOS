@@ -34,7 +34,7 @@ export const DEFAULT_AVATAR_URL = '/avatar/face.webp';
 
 export const DEFAULT_SIDEBAR_USER: SidebarUser = {
   name: 'Admin User',
-  email: 'admin@opnixlabs.com',
+  email: 'admin@printos.com',
   avatar: DEFAULT_AVATAR_URL,
   initials: 'AU',
 };

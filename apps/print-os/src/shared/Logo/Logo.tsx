@@ -8,7 +8,7 @@ export interface LogoProps {
 export function Logo({ className }: LogoProps) {
   return (
     <Image
-      src="/logo/logo.png"
+      src="/logo/logo.webp"
       alt="PrintOS Logo"
       width={40}
       height={40}
@@ -18,5 +18,4 @@ export function Logo({ className }: LogoProps) {
   );
 }
 
-export * from './BrandLogoMenu';
 export default Logo;

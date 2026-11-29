@@ -19,7 +19,7 @@ export interface PageMetaProps {
  */
 export function PageMeta({
   title,
-  siteName = 'OpnixLabs',
+  siteName = 'PrintOS',
   description,
   canonical,
   noIndex = false,

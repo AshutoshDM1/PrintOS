@@ -23,15 +23,15 @@ export function Overview() {
     <section className="w-full min-w-0 space-y-6 overflow-x-clip ">
       <PageMeta
         title="Overview"
-        description="Command overview for OpnixLabs studio retainers, website traffic, lead inquiries, and editorial tools."
+        description="Command overview for PrintOS retainers, website traffic, lead inquiries, and editorial tools."
         noIndex
       />
 
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <Heading
-          title="OpnixLabs Overview"
-          description="Studio retainers, inbound Cal.com & contact leads, and blog velocity across opnixlabs.com."
+          title="PrintOS Overview"
+          description="Studio retainers, inbound Cal.com & contact leads, and blog velocity across printos.com."
         />
 
         <div className="flex flex-wrap items-center gap-2">
@@ -107,7 +107,7 @@ export function Overview() {
             size={215}
             thickness={15}
             centerLabel="Inquiries"
-            ariaLabel="OpnixLabs inbound lead sources"
+            ariaLabel="PrintOS inbound lead sources"
             className="my-auto"
           />
         </ChartCard>

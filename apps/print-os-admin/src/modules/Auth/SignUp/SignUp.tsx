@@ -99,9 +99,7 @@ export function SignUp() {
         <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground">
           Create an Account
         </h1>
-        <p className="text-sm text-muted-foreground">
-          Create your OpnixLabs CRM workspace account.
-        </p>
+        <p className="text-sm text-muted-foreground">Create your PrintOS CRM workspace account.</p>
       </div>
 
       <Button

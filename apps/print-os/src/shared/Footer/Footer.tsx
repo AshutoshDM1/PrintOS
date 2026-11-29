@@ -20,7 +20,7 @@ const EXPLORE_LINKS = [
 
 const ACCOUNT_AND_LEGAL_LINKS = [
   { label: 'Sign In', href: '/sign-in' },
-  { label: 'Shopping Cart', href: '/cart' },
+  { label: 'My Orders', href: '/orders' },
   { label: 'Privacy Policy', href: '/privacy-policy' },
   { label: 'Terms & Conditions', href: '/terms-and-conditions' },
 ] as const;

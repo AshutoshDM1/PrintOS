@@ -1,49 +1,10 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
 import { siteConfig } from '@/metadata';
-import blogService from '@/services/Blogs/blog.service';
 
 export const revalidate = 600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
-
-  let blogEntries: MetadataRoute.Sitemap = [];
-  try {
-    const PAGE_SIZE = 100;
-    let offset = 0;
-    let total = Infinity;
-
-    while (offset < total) {
-      const data = await blogService.list({
-        status: 'published',
-        limit: PAGE_SIZE,
-        offset,
-      });
-      total = data.total;
-      blogEntries.push(
-        ...data.items.map((post) => {
-          const blogUrl = `${siteConfig.url}/blogs/${post.slug}`;
-          return {
-            url: blogUrl,
-            lastModified: new Date(post.updatedAt || post.publishedAt || post.createdAt),
-            changeFrequency: 'daily' as const,
-            priority: 0.7,
-            alternates: {
-              languages: {
-                en: blogUrl,
-                'en-US': blogUrl,
-                'x-default': blogUrl,
-              },
-            },
-          };
-        }),
-      );
-      offset += PAGE_SIZE;
-      if (data.items.length < PAGE_SIZE) break;
-    }
-  } catch {
-    blogEntries = [];
-  }
 
   return [
     {
@@ -60,15 +21,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       },
     },
     {
-      url: `${siteConfig.url}/blogs`,
+      url: `${siteConfig.url}/products/labels-stickers`,
       lastModified,
-      changeFrequency: 'daily',
+      changeFrequency: 'weekly',
       priority: 0.9,
       alternates: {
         languages: {
-          en: `${siteConfig.url}/blogs`,
-          'en-US': `${siteConfig.url}/blogs`,
-          'x-default': `${siteConfig.url}/blogs`,
+          en: `${siteConfig.url}/products/labels-stickers`,
+          'en-US': `${siteConfig.url}/products/labels-stickers`,
+          'x-default': `${siteConfig.url}/products/labels-stickers`,
         },
       },
     },
@@ -124,6 +85,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
       },
     },
-    ...blogEntries,
   ];
 }

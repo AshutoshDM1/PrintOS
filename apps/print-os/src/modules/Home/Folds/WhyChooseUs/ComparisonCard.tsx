@@ -36,9 +36,9 @@ export const defaultWithoutFeatures: ComparisonItem[] = [
 ];
 
 export function ComparisonCard({
-  withTitle = 'With OpnixLabs',
+  withTitle = 'With PrintOS',
   withFeatures = defaultWithFeatures,
-  withoutTitle = 'Without OpnixLabs',
+  withoutTitle = 'Without PrintOS',
   withoutFeatures = defaultWithoutFeatures,
   imageSrc = '/home/why-choose/image.webp',
   className,
@@ -50,7 +50,7 @@ export function ComparisonCard({
         className,
       )}
     >
-      {/* Left Column ("Without OpnixLabs") */}
+      {/* Left Column ("Without PrintOS") */}
       <div className="relative p-8 sm:p-10 md:p-12 flex flex-col justify-between gap-8 sm:gap-10 bg-[#121214] min-h-95 sm:min-h-110">
         {/* Foreground Title */}
         <div>
@@ -89,7 +89,7 @@ export function ComparisonCard({
         </span>
       </div>
 
-      {/* Right Column ("With OpnixLabs") */}
+      {/* Right Column ("With PrintOS") */}
       <div className="relative p-8 sm:p-10 md:p-12 flex flex-col justify-between gap-8 sm:gap-10 overflow-hidden min-h-95 sm:min-h-110">
         {/* Background Image with Ambient Glow */}
         <div className="absolute inset-0 z-0 select-none">

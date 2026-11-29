@@ -10,10 +10,10 @@ if (!resendApiKey) {
 }
 
 const resend = new Resend(resendApiKey);
-const postHogLogger = getPostHogLogger('opnixlabs.posthog-contact-email');
+const postHogLogger = getPostHogLogger('PrintOS.posthog-contact-email');
 
-const FROM_EMAIL = process.env.FROM_EMAIL || 'OpnixLabs <contact@contact.opnixlabs.com>';
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'shivam@opnixlabs.com';
+const FROM_EMAIL = process.env.FROM_EMAIL || 'PrintOS <contact@contact.PrintOS.com>';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'shivam@PrintOS.com';
 
 function escapeHtml(text: string): string {
   return text
@@ -34,7 +34,7 @@ function getUserEmailTemplate(fullName: string, message: string): string {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thank you for contacting OpnixLabs</title>
+  <title>Thank you for contacting PrintOS</title>
 </head>
 <body style="margin: 0; padding: 32px 16px; background-color: #f3f4f6; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #374151; -webkit-font-smoothing: antialiased;">
   <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
@@ -58,7 +58,7 @@ function getUserEmailTemplate(fullName: string, message: string): string {
               </p>
 
               <p style="margin: 0 0 16px 0; font-size: 14px; line-height: 1.6; color: #4b5563;">
-                Thank you for reaching out to <strong>OpnixLabs</strong>.
+                Thank you for reaching out to <strong>PrintOS</strong>.
               </p>
 
               <p style="margin: 0 0 20px 0; font-size: 14px; line-height: 1.6; color: #4b5563;">
@@ -83,7 +83,7 @@ function getUserEmailTemplate(fullName: string, message: string): string {
               <table role="presentation" border="0" cellspacing="0" cellpadding="0" style="margin: 26px 0 24px 0;">
                 <tr>
                   <td align="center" style="border-radius: 8px; background-color: #2563eb;">
-                    <a href="https://opnixlabs.com" target="_blank" style="display: inline-block; padding: 12px 24px; font-size: 14px; font-weight: 600; color: #ffffff; text-decoration: none; border-radius: 8px;">
+                    <a href="https://PrintOS.com" target="_blank" style="display: inline-block; padding: 12px 24px; font-size: 14px; font-weight: 600; color: #ffffff; text-decoration: none; border-radius: 8px;">
                       Visit Website
                     </a>
                   </td>
@@ -92,7 +92,7 @@ function getUserEmailTemplate(fullName: string, message: string): string {
 
               <p style="margin: 0 0 24px 0; font-size: 13px; line-height: 1.6; color: #6b7280;">
                 For any immediate assistance, feel free to reply directly to this email or reach us at
-                <a href="mailto:shivam@opnixlabs.com" style="color: #2563eb; text-decoration: none; font-weight: 500;">shivam@opnixlabs.com</a>.
+                <a href="mailto:shivam@PrintOS.com" style="color: #2563eb; text-decoration: none; font-weight: 500;">shivam@PrintOS.com</a>.
               </p>
 
               <hr style="border: 0; border-top: 1px solid #f3f4f6; margin: 24px 0 20px 0;" />
@@ -101,7 +101,7 @@ function getUserEmailTemplate(fullName: string, message: string): string {
                 Regards,
               </p>
               <p style="margin: 4px 0 0 0; font-size: 14px; font-weight: 700; color: #111827;">
-                Team OpnixLabs
+                Team PrintOS
               </p>
             </td>
           </tr>
@@ -125,7 +125,7 @@ function getAdminEmailTemplate(fullName: string, email: string, message: string)
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>New Contact Request - OpnixLabs</title>
+  <title>New Contact Request - PrintOS</title>
 </head>
 <body style="margin: 0; padding: 32px 16px; background-color: #f3f4f6; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #374151;">
   <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
@@ -216,7 +216,7 @@ export async function POST(req: NextRequest) {
       from: FROM_EMAIL,
       to: ADMIN_EMAIL,
       replyTo: email,
-      subject: `New Inquiry from ${fullName} - OpnixLabs`,
+      subject: `New Inquiry from ${fullName} - PrintOS`,
       html: getAdminEmailTemplate(fullName, email, message),
     });
 
@@ -225,7 +225,7 @@ export async function POST(req: NextRequest) {
       from: FROM_EMAIL,
       to: email,
       replyTo: ADMIN_EMAIL,
-      subject: 'Thank you for contacting OpnixLabs',
+      subject: 'Thank you for contacting PrintOS',
       html: getUserEmailTemplate(fullName, message),
     });
 
