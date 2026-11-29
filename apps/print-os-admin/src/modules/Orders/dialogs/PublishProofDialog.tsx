@@ -4,7 +4,7 @@ import {
   type AdminDraftSummaryDTO,
   MAX_PROOF_SIZE_BYTES,
 } from '@print-os/api-contract';
-import { AlertTriangle, FileUp, Send } from 'lucide-react';
+import { AlertTriangle, FileCheck2, FileUp, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -25,6 +25,7 @@ type AllowedProofMime = (typeof ALLOWED_ARTWORK_MIME_TYPES)[number];
 export interface PublishProofDialogProps {
   draft: AdminDraftSummaryDTO | null;
   open: boolean;
+  initialMode?: 'artwork' | 'upload';
   onOpenChange: (open: boolean) => void;
   onConfirmStatusOnly: (draftId: string, previewNote?: string) => Promise<void>;
   onConfirmWithFile: (payload: {
@@ -41,11 +42,13 @@ export interface PublishProofDialogProps {
 export function PublishProofDialog({
   draft,
   open,
+  initialMode = 'artwork',
   onOpenChange,
   onConfirmStatusOnly,
   onConfirmWithFile,
   isSubmitting = false,
 }: PublishProofDialogProps) {
+  const [mode, setMode] = useState<'artwork' | 'upload'>(initialMode);
   const [note, setNote] = useState('');
   const [selectedFile, setSelectedFile] = useState<{
     fileName: string;
@@ -93,7 +96,11 @@ export function PublishProofDialog({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (selectedFile) {
+    if (mode === 'upload') {
+      if (!selectedFile) {
+        toast.error('Please select a revised proof file to upload.');
+        return;
+      }
       await onConfirmWithFile({
         draftId: draft.id,
         ...selectedFile,
@@ -120,12 +127,39 @@ export function PublishProofDialog({
         <form onSubmit={handleSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>
-              {isPending ? 'Publish Proof Ready' : 'Publish New Proof Version'}
+              {mode === 'artwork'
+                ? 'Publish Uploaded Artwork as Proof'
+                : isPending
+                  ? 'Upload & Publish Proof'
+                  : 'Upload & Publish Revised Proof'}
             </DialogTitle>
             <DialogDescription>
               {draft.productName} · {draft.customerName ?? draft.customerEmail ?? draft.id}
             </DialogDescription>
           </DialogHeader>
+
+          <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-border/60 bg-muted/40 p-1">
+            <Button
+              type="button"
+              size="sm"
+              variant={mode === 'artwork' ? 'default' : 'ghost'}
+              className="h-8 text-xs"
+              onClick={() => setMode('artwork')}
+            >
+              <FileCheck2 className="size-3.5" aria-hidden="true" />
+              Use Uploaded Artwork
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={mode === 'upload' ? 'default' : 'ghost'}
+              className="h-8 text-xs"
+              onClick={() => setMode('upload')}
+            >
+              <FileUp className="size-3.5" aria-hidden="true" />
+              Upload Revised File
+            </Button>
+          </div>
 
           {draft.latestProof?.changeRequestNote && (
             <Alert className="border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300">
@@ -136,31 +170,36 @@ export function PublishProofDialog({
             </Alert>
           )}
 
-          <div className="space-y-1.5">
-            <Label htmlFor="proof-file-input" className="text-xs font-medium text-foreground">
-              Attach private proof file (PNG, JPG, WebP, SVG, PDF up to 15 MB)
-            </Label>
-            <Input
-              id="proof-file-input"
-              type="file"
-              accept={ALLOWED_ARTWORK_MIME_TYPES.join(',')}
-              onChange={handleFileChange}
-            />
-            {selectedFile ? (
-              <p className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-300">
-                <FileUp className="size-3.5" aria-hidden="true" />
-                <span>
-                  Ready to upload: {selectedFile.fileName} (
-                  {(selectedFile.sizeBytes / 1024).toFixed(1)} KB)
-                </span>
+          {mode === 'artwork' ? (
+            <div className="rounded-lg border border-border/60 bg-muted/30 p-3 text-xs">
+              <p className="font-medium text-foreground">Print-ready customer upload</p>
+              <p className="mt-1 text-muted-foreground">
+                Uses <span className="font-medium text-foreground">{draft.artworkFileName}</span>{' '}
+                directly as the proof for customer preview and approval — no re-upload needed.
               </p>
-            ) : (
-              <p className="text-xs text-muted-foreground">
-                No file attached — publishing without a file records a status note only and does not
-                mark a visual proof as attached.
-              </p>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              <Label htmlFor="proof-file-input" className="text-xs font-medium text-foreground">
+                Attach revised proof file (PNG, JPG, WebP, SVG, PDF up to 15 MB)
+              </Label>
+              <Input
+                id="proof-file-input"
+                type="file"
+                accept={ALLOWED_ARTWORK_MIME_TYPES.join(',')}
+                onChange={handleFileChange}
+              />
+              {selectedFile && (
+                <p className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-300">
+                  <FileUp className="size-3.5" aria-hidden="true" />
+                  <span>
+                    Ready to upload: {selectedFile.fileName} (
+                    {(selectedFile.sizeBytes / 1024).toFixed(1)} KB)
+                  </span>
+                </p>
+              )}
+            </div>
+          )}
 
           <div className="space-y-1.5">
             <Label htmlFor="prepress-note" className="text-xs font-medium text-foreground">
@@ -184,13 +223,13 @@ export function PublishProofDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting || (mode === 'upload' && !selectedFile)}>
               <Send className="size-3.5" aria-hidden="true" />
               {isSubmitting
                 ? 'Publishing...'
-                : selectedFile
+                : mode === 'upload'
                   ? 'Upload & Publish Proof'
-                  : 'Publish Status Note Only'}
+                  : 'Publish Artwork as Proof'}
             </Button>
           </DialogFooter>
         </form>

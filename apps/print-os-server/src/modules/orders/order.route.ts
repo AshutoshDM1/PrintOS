@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import {
   checkoutSessionSchema,
   draftOrderSchema,
@@ -7,6 +7,7 @@ import {
   orderIdInputSchema,
   orderSchema,
   startCheckoutInputSchema,
+  verifyRazorpayPaymentInputSchema,
 } from '@print-os/api-contract';
 import { openapi } from '@orpc/openapi';
 import { ORPCError } from '@orpc/server';
@@ -146,9 +147,10 @@ const startCheckout = authedBase
       .orderBy(desc(proofVersion.versionNumber))
       .limit(1);
 
-    if (!latestProof || latestProof.status !== 'approved') {
+    if (latestProof?.status !== 'approved' || !latestProof.storagePath) {
       throw new ORPCError('BAD_REQUEST', {
-        message: 'Checkout is blocked until the latest proof version is approved.',
+        message:
+          'Checkout is blocked until the latest proof version with an attached file is approved.',
       });
     }
 
@@ -158,9 +160,10 @@ const startCheckout = authedBase
       .where(eq(quoteSnapshot.id, draft.quoteId))
       .limit(1);
 
-    if (!quote || quote.expiresAt.getTime() <= Date.now()) {
+    if (!quote) {
       throw new ORPCError('BAD_REQUEST', {
-        message: 'The quote for this draft has expired. Please create a fresh quote to continue.',
+        message:
+          'The quote for this draft could not be found. Please create a fresh quote to continue.',
       });
     }
 
@@ -569,8 +572,88 @@ const reorder = authedBase
     };
   });
 
+const verifyPayment = authedBase
+  .meta(
+    openapi({
+      method: 'POST',
+      path: '/orders/{orderId}/verify-payment',
+      tags: ['Orders'],
+      summary: 'Verify Razorpay payment signature and mark the order as paid',
+    }),
+  )
+  .input(verifyRazorpayPaymentInputSchema)
+  .output(orderSchema)
+  .handler(async ({ context, input }) => {
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (!keySecret) {
+      throw new ORPCError('INTERNAL_SERVER_ERROR', {
+        message: 'Razorpay secret key is not configured on the server.',
+      });
+    }
+
+    const [existingOrder] = await context.db
+      .select()
+      .from(order)
+      .where(and(eq(order.id, input.orderId), eq(order.userId, context.user.id)))
+      .limit(1);
+
+    if (!existingOrder) {
+      throw new ORPCError('NOT_FOUND', { message: `Order "${input.orderId}" was not found.` });
+    }
+
+    if (existingOrder.status === 'paid') {
+      return mapOrderRow(existingOrder);
+    }
+
+    if (existingOrder.providerOrderId !== input.razorpayOrderId) {
+      throw new ORPCError('BAD_REQUEST', {
+        message: 'Razorpay order ID does not match this order.',
+      });
+    }
+
+    const expected = createHmac('sha256', keySecret)
+      .update(`${input.razorpayOrderId}|${input.razorpayPaymentId}`)
+      .digest('hex');
+    const provided = input.razorpaySignature.trim();
+    if (
+      expected.length !== provided.length ||
+      !timingSafeEqual(Buffer.from(expected, 'utf8'), Buffer.from(provided, 'utf8'))
+    ) {
+      throw new ORPCError('BAD_REQUEST', {
+        message: 'Invalid Razorpay payment signature.',
+      });
+    }
+
+    const now = new Date();
+    const updatedOrder = await context.db.transaction(async (tx) => {
+      const [updated] = await tx
+        .update(order)
+        .set({ status: 'paid', paidAt: now })
+        .where(eq(order.id, existingOrder.id))
+        .returning();
+
+      await tx
+        .update(draftOrder)
+        .set({ status: 'paid' })
+        .where(eq(draftOrder.id, existingOrder.draftOrderId));
+
+      await tx
+        .update(paymentTransaction)
+        .set({
+          status: 'captured',
+          providerPaymentId: input.razorpayPaymentId,
+        })
+        .where(eq(paymentTransaction.orderId, existingOrder.id));
+
+      return updated ?? existingOrder;
+    });
+
+    return mapOrderRow(updatedOrder);
+  });
+
 export const orders = {
   startCheckout,
+  verifyPayment,
   listOrders,
   getOrder,
   reorder,

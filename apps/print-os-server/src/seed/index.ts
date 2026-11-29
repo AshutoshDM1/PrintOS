@@ -1,6 +1,7 @@
 import { type Database, db, pool } from '../db/index.js';
 import { catalogSeed } from '../modules/catalog/seed/catalog.seed.js';
 import { customerSeed } from '../modules/customers/seed/customer.seed.js';
+import { orderSeed } from '../modules/orders/seed/order.seed.js';
 
 export interface ModuleSeed {
   name: string;
@@ -12,7 +13,7 @@ export interface ModuleSeed {
  * Register module seeds in dependency order (parents first, dependents after).
  * Clearing runs in reverse order before seeding in forward order.
  */
-const MODULE_SEEDS: ModuleSeed[] = [customerSeed, catalogSeed];
+const MODULE_SEEDS: ModuleSeed[] = [customerSeed, catalogSeed, orderSeed];
 
 async function runSeeds() {
   console.log('Clearing existing seeded tables...');

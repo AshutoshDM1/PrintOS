@@ -62,10 +62,11 @@ export function CustomersList() {
           description="Search and manage PrintOS customer profiles, addresses, and staff notes."
           badge={data?.total}
         />
-        <div className="w-full sm:w-72">
+        <div className="w-full space-y-1 sm:w-72">
+          <p className="text-xs text-muted-foreground">Search by name, email, company, or phone</p>
           <Input
             type="search"
-            placeholder="Search name, email, company, phone..."
+            placeholder="Search customers..."
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);

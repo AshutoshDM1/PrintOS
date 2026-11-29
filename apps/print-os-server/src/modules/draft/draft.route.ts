@@ -139,7 +139,7 @@ async function loadOwnedDraft(
     status: draft.status,
     latestProof,
     proofHistory: formattedProofs,
-    checkoutAllowed: latestProof?.status === 'approved',
+    checkoutAllowed: latestProof?.status === 'approved' && latestProof.hasProofFile,
     createdAt: draft.createdAt.toISOString(),
     updatedAt: draft.updatedAt.toISOString(),
   };
@@ -369,6 +369,12 @@ const approveProof = authedBase
           latest.status === 'pending'
             ? 'Proof is still pending prepress generation and cannot be approved yet.'
             : `Proof version v${latest.versionNumber} is "${latest.status}" and cannot be approved.`,
+      });
+    }
+
+    if (!latest.hasProofFile) {
+      throw new ORPCError('BAD_REQUEST', {
+        message: `Proof version v${latest.versionNumber} does not have an attached proof file yet and cannot be approved.`,
       });
     }
 

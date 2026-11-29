@@ -14,6 +14,7 @@ import {
   Eye,
   FileCog,
   Inbox,
+  Info,
   MoreHorizontal,
   RefreshCw,
   SlidersHorizontal,
@@ -50,6 +51,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { DataTable, type DataTableColumn, Heading, Section } from '@/shared';
 import { ConfirmTestPaymentDialog } from './dialogs/ConfirmTestPaymentDialog';
 import { OrderDetailDialog } from './dialogs/OrderDetailDialog';
@@ -275,9 +277,11 @@ export function AdminOrdersList() {
       key: 'product',
       header: 'Product',
       cell: (ord) => (
-        <div className="space-y-0.5">
-          <p className="text-sm font-medium text-foreground">{ord.productName}</p>
-          <p className="text-xs text-muted-foreground">
+        <div className="min-w-0 max-w-[220px] space-y-0.5">
+          <p className="truncate text-sm font-medium text-foreground" title={ord.productName}>
+            {ord.productName}
+          </p>
+          <p className="truncate text-xs text-muted-foreground">
             {ord.categorySlug} · {ord.quantity.toLocaleString()} pcs
           </p>
         </div>
@@ -297,15 +301,29 @@ export function AdminOrdersList() {
     },
     {
       key: 'status',
-      header: 'Workflow State',
+      header: 'Status',
       cell: (ord) => {
         const workflow = getOrderWorkflowMeta(ord.status);
         return (
-          <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5">
             <Badge variant="outline" className={workflow.badgeClass}>
               {workflow.label}
             </Badge>
-            <p className="text-xs text-muted-foreground">{workflow.readiness}</p>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    onClick={(e) => e.stopPropagation()}
+                    className="inline-flex items-center text-muted-foreground/70 hover:text-foreground transition-colors"
+                    aria-label={workflow.readiness}
+                  />
+                }
+              >
+                <Info className="size-3.5" aria-hidden="true" />
+              </TooltipTrigger>
+              <TooltipContent>{workflow.readiness}</TooltipContent>
+            </Tooltip>
           </div>
         );
       },
@@ -333,7 +351,7 @@ export function AdminOrdersList() {
               >
                 <MoreHorizontal className="size-4" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52">
+              <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={() => setDetailOrder(ord)}>
                   <Eye className="size-4" />
                   <span>Inspect order details</span>
@@ -366,281 +384,304 @@ export function AdminOrdersList() {
   ];
 
   return (
-    <Section>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Heading
-          title="Production Queue & Orders"
-          description="Search, filter, and manage customer orders across payment and production stages."
-          badge={data?.total}
-        />
-        <div className="flex items-center gap-2">
-          {hasActiveFilters && (
-            <Button type="button" variant="ghost" size="sm" onClick={clearAllFilters}>
-              Clear filters
-            </Button>
-          )}
-          <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
-            <RefreshCw className="size-3.5" aria-hidden="true" />
-            Refresh
-          </Button>
-        </div>
-      </div>
-
-      <Card size="sm">
-        <CardContent className="space-y-3">
-          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-            <Input
-              type="search"
-              placeholder="Search order #, customer, product, artwork..."
-              aria-label="Search orders"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-            />
-
-            <Select
-              value={status ?? 'all'}
-              onValueChange={(val) =>
-                updateParam('status', !val || val === 'all' ? undefined : val)
-              }
-            >
-              <SelectTrigger className="w-full" aria-label="Filter by order status">
-                <SelectValue>{selectedStatusLabel}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All statuses</SelectItem>
-                {FULFILLMENT_STATUSES.map((st) => (
-                  <SelectItem key={st} value={st}>
-                    {getOrderWorkflowMeta(st).label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <Select
-              value={categorySlug ?? 'all'}
-              onValueChange={(val) =>
-                updateParam('categorySlug', !val || val === 'all' ? undefined : val)
-              }
-            >
-              <SelectTrigger className="w-full" aria-label="Filter by product category">
-                <SelectValue>{selectedCategoryLabel}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All categories</SelectItem>
-                {(categoriesData?.items ?? []).map((cat) => (
-                  <SelectItem key={cat.slug} value={cat.slug}>
-                    {cat.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <div className="flex items-center gap-2">
-              <Select
-                value={sortBy}
-                onValueChange={(val) => {
-                  if (val) updateParam('sortBy', val);
-                }}
+    <TooltipProvider>
+      <Section>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            <Heading title="Orders" badge={data?.total} />
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    className="inline-flex items-center text-muted-foreground hover:text-foreground transition-colors"
+                    aria-label="About orders and production queue"
+                  />
+                }
               >
-                <SelectTrigger className="w-full flex-1" aria-label="Sort orders by">
-                  <SelectValue>{selectedSortLabel}</SelectValue>
+                <Info className="size-4" aria-hidden="true" />
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                Search, filter, and manage customer orders across payment and production stages.
+              </TooltipContent>
+            </Tooltip>
+          </div>
+          <div className="flex items-center gap-2">
+            {hasActiveFilters && (
+              <Button type="button" variant="ghost" size="sm" onClick={clearAllFilters}>
+                Clear filters
+              </Button>
+            )}
+            <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
+              <RefreshCw className="size-3.5" aria-hidden="true" />
+              Refresh
+            </Button>
+          </div>
+        </div>
+
+        <Card size="sm">
+          <CardContent className="space-y-3">
+            <p className="text-xs text-muted-foreground">
+              Search by order #, customer, product, or artwork
+            </p>
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+              <Input
+                type="search"
+                placeholder="Search orders..."
+                aria-label="Search orders"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+              />
+
+              <Select
+                value={status ?? 'all'}
+                onValueChange={(val) =>
+                  updateParam('status', !val || val === 'all' ? undefined : val)
+                }
+              >
+                <SelectTrigger className="w-full" aria-label="Filter by order status">
+                  <SelectValue>{selectedStatusLabel}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {SORT_OPTIONS.map((opt) => (
-                    <SelectItem key={opt.value} value={opt.value}>
-                      Sort: {opt.label}
+                  <SelectItem value="all">All statuses</SelectItem>
+                  {FULFILLMENT_STATUSES.map((st) => (
+                    <SelectItem key={st} value={st}>
+                      {getOrderWorkflowMeta(st).label}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="h-10 shrink-0 px-3"
-                onClick={() => updateParam('sortOrder', sortOrder === 'desc' ? 'asc' : 'desc')}
-              >
-                <ArrowDownUp className="size-3.5" aria-hidden="true" />
-                {sortOrder === 'desc' ? 'Newest' : 'Oldest'}
-              </Button>
-            </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <Popover>
-              <PopoverTrigger
-                render={
+              <Select
+                value={categorySlug ?? 'all'}
+                onValueChange={(val) =>
+                  updateParam('categorySlug', !val || val === 'all' ? undefined : val)
+                }
+              >
+                <SelectTrigger className="w-full" aria-label="Filter by product category">
+                  <SelectValue>{selectedCategoryLabel}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All categories</SelectItem>
+                  {(categoriesData?.items ?? []).map((cat) => (
+                    <SelectItem key={cat.slug} value={cat.slug}>
+                      {cat.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <div className="flex items-center gap-2">
+                <Select
+                  value={sortBy}
+                  onValueChange={(val) => {
+                    if (val) updateParam('sortBy', val);
+                  }}
+                >
+                  <SelectTrigger className="w-full flex-1" aria-label="Sort orders by">
+                    <SelectValue>{selectedSortLabel}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SORT_OPTIONS.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        Sort: {opt.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-10 shrink-0 px-3"
+                  onClick={() => updateParam('sortOrder', sortOrder === 'desc' ? 'asc' : 'desc')}
+                >
+                  <ArrowDownUp className="size-3.5" aria-hidden="true" />
+                  {sortOrder === 'desc' ? 'Newest' : 'Oldest'}
+                </Button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <Popover>
+                <PopoverTrigger
+                  render={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-9 gap-2 font-normal"
+                    >
+                      <CalendarIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                      <span>
+                        {selectedDateRange.from && selectedDateRange.to
+                          ? `${formatDisplayDate(selectedDateRange.from)} – ${formatDisplayDate(selectedDateRange.to)}`
+                          : selectedDateRange.from
+                            ? `From ${formatDisplayDate(selectedDateRange.from)}`
+                            : 'Filter by date range'}
+                      </span>
+                    </Button>
+                  }
+                />
+                <PopoverContent align="start" className="w-auto p-3">
+                  <Calendar
+                    mode="range"
+                    value={selectedDateRange}
+                    onChange={handleDateRangeChange}
+                  />
+                  {(dateFrom || dateTo) && (
+                    <div className="flex justify-end pt-1">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDateRangeChange({ from: null, to: null })}
+                      >
+                        Clear dates
+                      </Button>
+                    </div>
+                  )}
+                </PopoverContent>
+              </Popover>
+
+              {customerId && (
+                <Badge
+                  variant="outline"
+                  className="gap-1.5 border-primary/25 bg-primary/10 text-primary"
+                >
+                  <span>Filtered to customer</span>
+                  <Link to={`/dashboard/customers/${customerId}`} className="underline">
+                    View profile
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => updateParam('customerId', undefined)}
+                    className="ml-0.5 rounded-full hover:text-primary/70"
+                    aria-label="Clear customer filter"
+                  >
+                    <X className="size-3" />
+                  </button>
+                </Badge>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {isError ? (
+          <Alert variant="destructive">
+            <AlertCircle />
+            <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <span>{error instanceof Error ? error.message : 'Failed to load orders.'}</span>
+              <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
+                Retry
+              </Button>
+            </AlertDescription>
+          </Alert>
+        ) : (
+          <div className="space-y-4">
+            <DataTable
+              columns={columns}
+              data={data?.items ?? []}
+              getRowKey={(ord) => ord.id}
+              isLoading={isLoading}
+              onRowClick={(ord) => setDetailOrder(ord)}
+              emptyState={
+                <Empty className="border-0 py-6">
+                  <EmptyHeader>
+                    <EmptyMedia variant="icon">
+                      <Inbox />
+                    </EmptyMedia>
+                    <EmptyTitle>
+                      {hasActiveFilters ? 'No matching orders' : 'No customer orders yet'}
+                    </EmptyTitle>
+                    <EmptyDescription>
+                      {hasActiveFilters
+                        ? 'No orders match the current search or filter criteria.'
+                        : 'Orders will appear here once customers complete checkout.'}
+                    </EmptyDescription>
+                  </EmptyHeader>
+                  {hasActiveFilters && (
+                    <EmptyContent>
+                      <Button type="button" variant="outline" size="sm" onClick={clearAllFilters}>
+                        Clear filters
+                      </Button>
+                    </EmptyContent>
+                  )}
+                </Empty>
+              }
+            />
+
+            {data && data.items.length > 0 && (
+              <div className="flex items-center justify-between text-sm text-muted-foreground">
+                <span>
+                  Page {data.page} of {totalPages} ({data.total}{' '}
+                  {data.total === 1 ? 'order' : 'orders'})
+                </span>
+                <div className="flex items-center gap-2">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="h-9 gap-2 font-normal"
+                    disabled={page <= 1}
+                    onClick={() => updateParam('page', String(Math.max(1, page - 1)))}
                   >
-                    <CalendarIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
-                    <span>
-                      {selectedDateRange.from && selectedDateRange.to
-                        ? `${formatDisplayDate(selectedDateRange.from)} – ${formatDisplayDate(selectedDateRange.to)}`
-                        : selectedDateRange.from
-                          ? `From ${formatDisplayDate(selectedDateRange.from)}`
-                          : 'Filter by date range'}
-                    </span>
+                    Previous
                   </Button>
-                }
-              />
-              <PopoverContent align="start" className="w-auto p-3">
-                <Calendar mode="range" value={selectedDateRange} onChange={handleDateRangeChange} />
-                {(dateFrom || dateTo) && (
-                  <div className="flex justify-end pt-1">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleDateRangeChange({ from: null, to: null })}
-                    >
-                      Clear dates
-                    </Button>
-                  </div>
-                )}
-              </PopoverContent>
-            </Popover>
-
-            {customerId && (
-              <Badge
-                variant="outline"
-                className="gap-1.5 border-primary/25 bg-primary/10 text-primary"
-              >
-                <span>Filtered to customer</span>
-                <Link to={`/dashboard/customers/${customerId}`} className="underline">
-                  View profile
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => updateParam('customerId', undefined)}
-                  className="ml-0.5 rounded-full hover:text-primary/70"
-                  aria-label="Clear customer filter"
-                >
-                  <X className="size-3" />
-                </button>
-              </Badge>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={page >= totalPages}
+                    onClick={() => updateParam('page', String(Math.min(totalPages, page + 1)))}
+                  >
+                    Next
+                  </Button>
+                </div>
+              </div>
             )}
           </div>
-        </CardContent>
-      </Card>
+        )}
 
-      {isError ? (
-        <Alert variant="destructive">
-          <AlertCircle />
-          <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <span>{error instanceof Error ? error.message : 'Failed to load orders.'}</span>
-            <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
-              Retry
-            </Button>
-          </AlertDescription>
-        </Alert>
-      ) : (
-        <div className="space-y-4">
-          <DataTable
-            columns={columns}
-            data={data?.items ?? []}
-            getRowKey={(ord) => ord.id}
-            isLoading={isLoading}
-            onRowClick={(ord) => setDetailOrder(ord)}
-            emptyState={
-              <Empty className="border-0 py-6">
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <Inbox />
-                  </EmptyMedia>
-                  <EmptyTitle>
-                    {hasActiveFilters ? 'No matching orders' : 'No customer orders yet'}
-                  </EmptyTitle>
-                  <EmptyDescription>
-                    {hasActiveFilters
-                      ? 'No orders match the current search or filter criteria.'
-                      : 'Orders will appear here once customers complete checkout.'}
-                  </EmptyDescription>
-                </EmptyHeader>
-                {hasActiveFilters && (
-                  <EmptyContent>
-                    <Button type="button" variant="outline" size="sm" onClick={clearAllFilters}>
-                      Clear filters
-                    </Button>
-                  </EmptyContent>
-                )}
-              </Empty>
-            }
-          />
+        <OrderDetailDialog
+          order={detailOrder}
+          open={Boolean(detailOrder)}
+          onOpenChange={(open) => {
+            if (!open) setDetailOrder(null);
+          }}
+          onUpdateStatus={(ord) => setStatusOrder(ord)}
+          onConfirmTestPayment={(ord) => setPaymentOrder(ord)}
+          onOpenProduction={(ord) => setProductionOrder(ord)}
+        />
 
-          {data && data.items.length > 0 && (
-            <div className="flex items-center justify-between text-sm text-muted-foreground">
-              <span>
-                Page {data.page} of {totalPages} ({data.total}{' '}
-                {data.total === 1 ? 'order' : 'orders'})
-              </span>
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={page <= 1}
-                  onClick={() => updateParam('page', String(Math.max(1, page - 1)))}
-                >
-                  Previous
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={page >= totalPages}
-                  onClick={() => updateParam('page', String(Math.min(totalPages, page + 1)))}
-                >
-                  Next
-                </Button>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+        <ProductionWorkspaceDialog
+          order={productionOrder}
+          open={Boolean(productionOrder)}
+          onOpenChange={(open) => {
+            if (!open) setProductionOrder(null);
+          }}
+        />
 
-      <OrderDetailDialog
-        order={detailOrder}
-        open={Boolean(detailOrder)}
-        onOpenChange={(open) => {
-          if (!open) setDetailOrder(null);
-        }}
-        onUpdateStatus={(ord) => setStatusOrder(ord)}
-        onConfirmTestPayment={(ord) => setPaymentOrder(ord)}
-        onOpenProduction={(ord) => setProductionOrder(ord)}
-      />
+        <UpdateOrderStatusDialog
+          order={statusOrder}
+          open={Boolean(statusOrder)}
+          onOpenChange={(open) => {
+            if (!open) setStatusOrder(null);
+          }}
+          onConfirm={handleStatusChange}
+          isSubmitting={updateStatusMutation.isPending}
+        />
 
-      <ProductionWorkspaceDialog
-        order={productionOrder}
-        open={Boolean(productionOrder)}
-        onOpenChange={(open) => {
-          if (!open) setProductionOrder(null);
-        }}
-      />
-
-      <UpdateOrderStatusDialog
-        order={statusOrder}
-        open={Boolean(statusOrder)}
-        onOpenChange={(open) => {
-          if (!open) setStatusOrder(null);
-        }}
-        onConfirm={handleStatusChange}
-        isSubmitting={updateStatusMutation.isPending}
-      />
-
-      <ConfirmTestPaymentDialog
-        order={paymentOrder}
-        open={Boolean(paymentOrder)}
-        onOpenChange={(open) => {
-          if (!open) setPaymentOrder(null);
-        }}
-        onConfirm={handleConfirmTestPayment}
-        isSubmitting={confirmPaymentMutation.isPending}
-      />
-    </Section>
+        <ConfirmTestPaymentDialog
+          order={paymentOrder}
+          open={Boolean(paymentOrder)}
+          onOpenChange={(open) => {
+            if (!open) setPaymentOrder(null);
+          }}
+          onConfirm={handleConfirmTestPayment}
+          isSubmitting={confirmPaymentMutation.isPending}
+        />
+      </Section>
+    </TooltipProvider>
   );
 }
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { orderService, type StartCheckoutPayload } from '@/services';
+import { orderService, type StartCheckoutPayload, type VerifyPaymentPayload } from '@/services';
 
 export const orderKeys = {
   all: ['orders'] as const,
@@ -16,6 +16,17 @@ export function useStartCheckout() {
     onSuccess: (session) => {
       queryClient.invalidateQueries({ queryKey: orderKeys.list() });
       queryClient.setQueryData(orderKeys.detail(session.order.id), session.order);
+    },
+  });
+}
+
+export function useVerifyOrderPayment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: VerifyPaymentPayload) => orderService.verifyPayment(payload),
+    onSuccess: (updatedOrder) => {
+      queryClient.invalidateQueries({ queryKey: orderKeys.list() });
+      queryClient.setQueryData(orderKeys.detail(updatedOrder.id), updatedOrder);
     },
   });
 }

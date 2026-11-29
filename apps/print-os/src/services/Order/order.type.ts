@@ -58,6 +58,13 @@ export interface CheckoutSession {
   razorpayKeyId: string | null;
 }
 
+export interface VerifyPaymentPayload {
+  orderId: string;
+  razorpayOrderId: string;
+  razorpayPaymentId: string;
+  razorpaySignature: string;
+}
+
 export interface ListOrdersResponse {
   items: OrderRecord[];
 }
