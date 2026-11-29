@@ -25,6 +25,7 @@ export {
 export { ErrorPage } from './ErrorPage/ErrorPage';
 export { FormInput, type FormInputProps } from './FormInput/FormInput';
 export { Heading, type HeadingProps } from './Heading/Heading';
+export { Loader, PageLoader, type PageLoaderProps, type SharedLoaderProps } from './Loader/Loader';
 export { PageMeta, type PageMetaProps } from './PageMeta/PageMeta';
 export { RingFormInput } from './RingFormInput/RingFormInput';
 export { Section, type SectionProps } from './Section/Section';

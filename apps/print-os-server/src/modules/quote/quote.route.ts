@@ -9,6 +9,7 @@ import { ORPCError } from '@orpc/server';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import {
   catalogCategory,
+  catalogPricingRule,
   catalogProduct,
   catalogProductOptionGroup,
   catalogProductOptionValue,
@@ -61,11 +62,19 @@ const create = base
       });
     }
 
-    const groups = await context.db
-      .select()
-      .from(catalogProductOptionGroup)
-      .where(eq(catalogProductOptionGroup.productId, product.id))
-      .orderBy(asc(catalogProductOptionGroup.sortOrder));
+    const [groups, pricingRules] = await Promise.all([
+      context.db
+        .select()
+        .from(catalogProductOptionGroup)
+        .where(eq(catalogProductOptionGroup.productId, product.id))
+        .orderBy(asc(catalogProductOptionGroup.sortOrder)),
+      context.db
+        .select()
+        .from(catalogPricingRule)
+        .where(eq(catalogPricingRule.productId, product.id))
+        .limit(1),
+    ]);
+    const pricingRule = pricingRules[0] ?? null;
 
     const groupIds = groups.map((g) => g.id);
     const values =
@@ -104,6 +113,7 @@ const create = base
               label: v.label,
             })),
           })),
+          pricingRule,
         },
         input.selectedOptions,
         input.quantity,

@@ -14,6 +14,7 @@ import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import {
   artworkUpload,
   catalogCategory,
+  catalogPricingRule,
   catalogProduct,
   catalogProductOptionGroup,
   catalogProductOptionValue,
@@ -159,11 +160,19 @@ const startCheckout = authedBase
       });
     }
 
-    const groups = await context.db
-      .select()
-      .from(catalogProductOptionGroup)
-      .where(eq(catalogProductOptionGroup.productId, product.id))
-      .orderBy(asc(catalogProductOptionGroup.sortOrder));
+    const [groups, pricingRules] = await Promise.all([
+      context.db
+        .select()
+        .from(catalogProductOptionGroup)
+        .where(eq(catalogProductOptionGroup.productId, product.id))
+        .orderBy(asc(catalogProductOptionGroup.sortOrder)),
+      context.db
+        .select()
+        .from(catalogPricingRule)
+        .where(eq(catalogPricingRule.productId, product.id))
+        .limit(1),
+    ]);
+    const pricingRule = pricingRules[0] ?? null;
 
     const groupIds = groups.map((g) => g.id);
     const values =
@@ -197,6 +206,7 @@ const startCheckout = authedBase
               .filter((v) => v.groupId === g.id)
               .map((v) => ({ value: v.value, label: v.label })),
           })),
+          pricingRule,
         },
         selectedRecord,
         draft.quantity,
@@ -377,11 +387,19 @@ const reorder = authedBase
       });
     }
 
-    const groups = await context.db
-      .select()
-      .from(catalogProductOptionGroup)
-      .where(eq(catalogProductOptionGroup.productId, product.id))
-      .orderBy(asc(catalogProductOptionGroup.sortOrder));
+    const [groups, pricingRules] = await Promise.all([
+      context.db
+        .select()
+        .from(catalogProductOptionGroup)
+        .where(eq(catalogProductOptionGroup.productId, product.id))
+        .orderBy(asc(catalogProductOptionGroup.sortOrder)),
+      context.db
+        .select()
+        .from(catalogPricingRule)
+        .where(eq(catalogPricingRule.productId, product.id))
+        .limit(1),
+    ]);
+    const pricingRule = pricingRules[0] ?? null;
 
     const groupIds = groups.map((g) => g.id);
     const values =
@@ -416,6 +434,7 @@ const reorder = authedBase
               .filter((v) => v.groupId === g.id)
               .map((v) => ({ value: v.value, label: v.label })),
           })),
+          pricingRule,
         },
         selectedRecord,
         existingOrder.quantity,

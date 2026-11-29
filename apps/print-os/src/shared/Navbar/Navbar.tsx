@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, FileText, LogOut, User } from 'lucide-react';
+import { ChevronDown, LogOut, User } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 import { Logo } from '../Logo/Logo';
@@ -88,7 +88,7 @@ export function Navbar() {
             </Link>
           </div>
 
-          {/* Right: Account, Orders/Cart & Primary CTA */}
+          {/* Right: Account, Orders & Primary CTA */}
           <div className="flex items-center justify-end gap-2.5">
             {isAuthenticated ? (
               <>
@@ -108,24 +108,25 @@ export function Navbar() {
                   <LogOut className="size-3.5 shrink-0" />
                   <span>Sign out</span>
                 </button>
+                <Link
+                  href="/profile"
+                  aria-label="My Profile"
+                  title="My Profile"
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-background text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <User className="size-4" />
+                </Link>
               </>
             ) : (
               <Link
                 href="/sign-in"
                 aria-label="Sign in"
+                title="Sign in"
                 className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-background text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <User className="size-4" />
               </Link>
             )}
-            <Link
-              href="/orders"
-              aria-label="Drafts and Orders"
-              title="Drafts & Orders"
-              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-background text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <FileText className="size-4" />
-            </Link>
             <Link
               href="/#products"
               className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-neutral-950 px-4 text-xs sm:text-sm font-medium text-white hover:bg-neutral-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -148,12 +149,12 @@ export function Navbar() {
 
           <div className="flex items-center gap-2">
             <Link
-              href="/orders"
-              aria-label="Drafts and Orders"
-              title="Drafts & Orders"
+              href={isAuthenticated ? '/profile' : '/sign-in'}
+              aria-label={isAuthenticated ? 'My Profile' : 'Sign in'}
+              title={isAuthenticated ? 'My Profile' : 'Sign in'}
               className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-background text-foreground hover:bg-accent transition-colors"
             >
-              <FileText className="size-4" />
+              <User className="size-4" />
             </Link>
 
             <button
@@ -225,11 +226,11 @@ export function Navbar() {
               </Link>
 
               <Link
-                href="/sign-in"
+                href={isAuthenticated ? '/profile' : '/sign-in'}
                 onClick={() => setMobileMenuOpen(false)}
                 className="px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
               >
-                Account / Sign In
+                {isAuthenticated ? 'My Profile' : 'Account / Sign In'}
               </Link>
 
               <div className="pt-3">

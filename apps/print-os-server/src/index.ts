@@ -7,6 +7,7 @@ import cors from 'cors';
 import express from 'express';
 import { db, pool } from './db/index.js';
 import { handlePaymentWebhook } from './modules/orders/payment-webhook.js';
+import { startProductionWorker } from './modules/production-files/index.js';
 import { router } from './router.js';
 
 const trustedOrigins = (process.env.CORS_ORIGINS ?? 'http://localhost:5173')
@@ -110,12 +111,15 @@ app.get('/', (_req, res) => {
   });
 });
 
+const productionWorker = startProductionWorker(db);
+
 const server = app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);
 });
 
 const shutdown = async () => {
   server.close();
+  await productionWorker.close();
   await pool.end();
 };
 

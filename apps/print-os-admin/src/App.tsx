@@ -3,6 +3,8 @@ import AppProvider from '@/components/Provider';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { CatalogManager } from '@/modules/Catalog/CatalogManager';
+import { ProductEditor } from '@/modules/Catalog/ProductEditor';
 import { CustomersList } from '@/modules/Customers/CustomersList';
 import { CustomerDetail } from '@/modules/Customers/CustomerDetail';
 import { AdminOrdersList } from '@/modules/Orders/AdminOrdersList';
@@ -57,6 +59,14 @@ const router = createBrowserRouter([
           {
             path: 'orders',
             element: <AdminOrdersList />,
+          },
+          {
+            path: 'catalog',
+            element: <CatalogManager />,
+          },
+          {
+            path: 'catalog/products/:productId',
+            element: <ProductEditor />,
           },
           {
             path: 'profiles',

@@ -1,4 +1,18 @@
-import type { QuoteBreakdownDTO, SelectedOptionSnapshotDTO } from '@print-os/api-contract';
+import type {
+  PricingOptionAdjustmentDTO,
+  PricingQuantityBreakDTO,
+  QuoteBreakdownDTO,
+  SelectedOptionSnapshotDTO,
+} from '@print-os/api-contract';
+
+export interface PricingRuleForCalculation {
+  currency: string;
+  taxRate: number;
+  baseUnitPrice: number;
+  optionAdjustments: PricingOptionAdjustmentDTO[];
+  quantityBreaks: PricingQuantityBreakDTO[];
+  isSamplePricing: boolean;
+}
 
 export interface OptionGroupForPricing {
   key: string;
@@ -19,6 +33,7 @@ export interface ProductForPricing {
   minQuantity: number;
   maxQuantity: number;
   optionGroups: OptionGroupForPricing[];
+  pricingRule?: PricingRuleForCalculation | null;
 }
 
 export class QuoteValidationError extends Error {
@@ -175,15 +190,55 @@ function computeUnitPriceForProduct(slug: string, resolved: Map<string, string>)
   }
 }
 
+function computeUnitPriceFromRule(
+  rule: PricingRuleForCalculation,
+  resolved: Map<string, string>,
+): number {
+  let price = rule.baseUnitPrice;
+
+  for (const adj of rule.optionAdjustments) {
+    if (adj.type === 'multiplier' && resolved.get(adj.groupKey) === adj.optionValue) {
+      price *= adj.amount;
+    }
+  }
+
+  for (const adj of rule.optionAdjustments) {
+    if (adj.type === 'fixed' && resolved.get(adj.groupKey) === adj.optionValue) {
+      price += adj.amount;
+    }
+  }
+
+  const rounded = roundCurrency(price);
+  if (!Number.isFinite(rounded) || rounded <= 0) {
+    throw new QuoteValidationError(
+      'Configured pricing rule produces an invalid or non-positive unit price.',
+    );
+  }
+  return rounded;
+}
+
+function getDiscountFromRule(
+  breaks: PricingQuantityBreakDTO[],
+  quantity: number,
+): { percent: number; label: string | null } {
+  const sorted = [...breaks].sort((a, b) => b.minQuantity - a.minQuantity);
+  const matched = sorted.find((b) => quantity >= b.minQuantity);
+  if (!matched || matched.discountPercent <= 0) {
+    return { percent: 0, label: null };
+  }
+  return { percent: matched.discountPercent, label: matched.label };
+}
+
 export function validateAndComputeQuote(
   product: ProductForPricing,
   selectedOptionsInput: Record<string, string>,
   quantity: number,
+  options?: { allowInactivePreview?: boolean },
 ): {
   selectedOptions: SelectedOptionSnapshotDTO[];
   breakdown: QuoteBreakdownDTO;
 } {
-  if (product.status !== 'active') {
+  if (!options?.allowInactivePreview && product.status !== 'active') {
     throw new QuoteValidationError(
       `Product "${product.name}" is not currently available for quoting.`,
     );
@@ -238,12 +293,18 @@ export function validateAndComputeQuote(
     });
   }
 
-  const unitPrice = computeUnitPriceForProduct(product.slug, resolvedValues);
+  const rule = product.pricingRule;
+  const unitPrice = rule
+    ? computeUnitPriceFromRule(rule, resolvedValues)
+    : computeUnitPriceForProduct(product.slug, resolvedValues);
   const subtotal = roundCurrency(unitPrice * quantity);
-  const discount = getVolumeDiscount(quantity);
+  const discount = rule
+    ? getDiscountFromRule(rule.quantityBreaks, quantity)
+    : getVolumeDiscount(quantity);
   const discountAmount = roundCurrency((subtotal * discount.percent) / 100);
   const taxableAmount = roundCurrency(subtotal - discountAmount);
-  const taxAmount = roundCurrency(taxableAmount * TAX_RATE);
+  const taxRate = rule ? rule.taxRate : TAX_RATE;
+  const taxAmount = roundCurrency(taxableAmount * taxRate);
   const total = roundCurrency(taxableAmount + taxAmount);
 
   return {
@@ -255,11 +316,11 @@ export function validateAndComputeQuote(
       discountAmount,
       discountLabel: discount.label,
       taxableAmount,
-      taxRate: TAX_RATE,
+      taxRate,
       taxAmount,
       total,
-      currency: 'INR',
-      isSamplePricing: product.isSampleData,
+      currency: rule ? rule.currency : 'INR',
+      isSamplePricing: rule ? rule.isSamplePricing || product.isSampleData : product.isSampleData,
     },
   };
 }

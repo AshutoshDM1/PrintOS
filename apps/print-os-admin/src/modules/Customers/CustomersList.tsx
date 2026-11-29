@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import type { CustomerSummaryDTO } from '@print-os/api-contract';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { DataTable, type DataTableColumn } from '@/shared';
+import { DataTable, type DataTableColumn, Heading, Section } from '@/shared';
 import { useCustomersQuery } from './hooks/useCustomers';
 
 const CUSTOMER_COLUMNS: DataTableColumn<CustomerSummaryDTO>[] = [
@@ -55,14 +55,13 @@ export function CustomersList() {
   const totalPages = data ? Math.max(1, Math.ceil(data.total / limit)) : 1;
 
   return (
-    <div className="space-y-6 p-6">
+    <Section>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-medium tracking-tight text-foreground">Customers</h1>
-          <p className="text-sm text-muted-foreground">
-            Search and manage PrintOS customer profiles, addresses, and staff notes.
-          </p>
-        </div>
+        <Heading
+          title="Customers"
+          description="Search and manage PrintOS customer profiles, addresses, and staff notes."
+          badge={data?.total}
+        />
         <div className="w-full sm:w-72">
           <Input
             type="search"
@@ -119,7 +118,7 @@ export function CustomersList() {
           )}
         </div>
       )}
-    </div>
+    </Section>
   );
 }
 

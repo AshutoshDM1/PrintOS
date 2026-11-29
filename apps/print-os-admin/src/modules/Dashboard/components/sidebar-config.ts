@@ -65,6 +65,12 @@ export const CRM_NAV_ITEMS: NavMainItem[] = [
     exact: false,
   },
   {
+    title: 'Catalog & Pricing',
+    url: '/dashboard/catalog',
+    icon: Widget,
+    exact: false,
+  },
+  {
     title: 'Leads',
     url: '#',
     icon: Envelope,

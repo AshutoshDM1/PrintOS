@@ -2,21 +2,25 @@ import { randomUUID } from 'node:crypto';
 import {
   adminArtworkSignedUrlOutputSchema,
   type AdminDraftSummaryDTO,
+  adminListDraftsInputSchema,
   adminListDraftsOutputSchema,
+  adminListOrdersInputSchema,
+  adminListOrdersOutputSchema,
+  type AdminOrderSummaryDTO,
   adminPublishProofInputSchema,
   adminUpdateOrderStatusInputSchema,
   draftIdInputSchema,
   draftOrderSchema,
-  listOrdersOutputSchema,
   type OrderDTO,
   orderIdInputSchema,
   orderSchema,
 } from '@print-os/api-contract';
 import { openapi } from '@orpc/openapi';
 import { ORPCError } from '@orpc/server';
-import { desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, ilike, inArray, lte, or, type SQL, sql } from 'drizzle-orm';
 import {
   artworkUpload,
+  customerProfile,
   draftOrder,
   order,
   paymentTransaction,
@@ -51,6 +55,19 @@ function mapOrderRow(row: typeof order.$inferSelect): OrderDTO {
   };
 }
 
+function parseFilterDate(value: string, bound: 'start' | 'end'): Date {
+  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? `${value}T${bound === 'start' ? '00:00:00.000' : '23:59:59.999'}Z`
+    : value;
+  const parsed = new Date(normalized);
+  if (Number.isNaN(parsed.getTime())) {
+    throw new ORPCError('BAD_REQUEST', {
+      message: `Invalid ${bound === 'start' ? 'dateFrom' : 'dateTo'} filter value.`,
+    });
+  }
+  return parsed;
+}
+
 const listDrafts = adminBase
   .meta(
     openapi({
@@ -60,25 +77,41 @@ const listDrafts = adminBase
       summary: 'List all customer draft orders for prepress review',
     }),
   )
+  .input(adminListDraftsInputSchema)
   .output(adminListDraftsOutputSchema)
-  .handler(async ({ context }) => {
-    const drafts = await context.db.select().from(draftOrder).orderBy(desc(draftOrder.createdAt));
+  .handler(async ({ context, input }) => {
+    const whereClause = input.customerId ? eq(draftOrder.userId, input.customerId) : undefined;
+    const drafts = await context.db
+      .select()
+      .from(draftOrder)
+      .where(whereClause)
+      .orderBy(desc(draftOrder.createdAt));
 
     if (drafts.length === 0) return { items: [] };
 
     const artworkIds = [...new Set(drafts.map((d) => d.artworkId))];
+    const userIds = [...new Set(drafts.map((d) => d.userId))];
     const draftIds = drafts.map((d) => d.id);
 
-    const [artworks, proofs] = await Promise.all([
+    const [artworks, proofs, profiles] = await Promise.all([
       context.db.select().from(artworkUpload).where(inArray(artworkUpload.id, artworkIds)),
       context.db
         .select()
         .from(proofVersion)
         .where(inArray(proofVersion.draftOrderId, draftIds))
         .orderBy(desc(proofVersion.versionNumber)),
+      context.db
+        .select({
+          userId: customerProfile.userId,
+          fullName: customerProfile.fullName,
+          email: customerProfile.email,
+        })
+        .from(customerProfile)
+        .where(inArray(customerProfile.userId, userIds)),
     ]);
 
     const artworkMap = new Map(artworks.map((a) => [a.id, a]));
+    const profileMap = new Map(profiles.map((p) => [p.userId, p]));
     const proofMap = new Map<string, typeof proofs>();
     for (const p of proofs) {
       const list = proofMap.get(p.draftOrderId) ?? [];
@@ -88,6 +121,7 @@ const listDrafts = adminBase
 
     const items: AdminDraftSummaryDTO[] = drafts.map((draft) => {
       const art = artworkMap.get(draft.artworkId);
+      const profile = profileMap.get(draft.userId);
       const draftProofs = (proofMap.get(draft.id) ?? []).map((p) => ({
         id: p.id,
         draftOrderId: p.draftOrderId,
@@ -95,6 +129,9 @@ const listDrafts = adminBase
         status: p.status,
         previewNote: p.previewNote,
         hasProofFile: Boolean(p.storagePath),
+        fileName: p.fileName ?? null,
+        mimeType: p.mimeType ?? null,
+        sizeBytes: p.sizeBytes ?? null,
         actedByUserId: p.actedByUserId,
         actedAt: p.actedAt ? p.actedAt.toISOString() : null,
         changeRequestNote: p.changeRequestNote,
@@ -105,6 +142,8 @@ const listDrafts = adminBase
       return {
         id: draft.id,
         userId: draft.userId,
+        customerName: profile?.fullName ?? null,
+        customerEmail: profile?.email ?? null,
         quoteId: draft.quoteId,
         artworkId: draft.artworkId,
         artworkFileName: art?.fileName ?? 'artwork',
@@ -299,13 +338,109 @@ const listOrders = adminBase
       method: 'GET',
       path: '/admin/orders',
       tags: ['Admin Orders'],
-      summary: 'List all customer orders',
+      summary: 'Search, filter, and paginate customer orders',
     }),
   )
-  .output(listOrdersOutputSchema)
-  .handler(async ({ context }) => {
-    const rows = await context.db.select().from(order).orderBy(desc(order.createdAt));
-    return { items: rows.map(mapOrderRow) };
+  .input(adminListOrdersInputSchema)
+  .output(adminListOrdersOutputSchema)
+  .handler(async ({ context, input }) => {
+    const conditions: SQL[] = [];
+
+    if (input.status) {
+      conditions.push(eq(order.status, input.status));
+    }
+
+    if (input.customerId) {
+      conditions.push(eq(order.userId, input.customerId));
+    }
+
+    if (input.categorySlug) {
+      conditions.push(eq(order.categorySlug, input.categorySlug));
+    }
+
+    if (input.productSlug) {
+      conditions.push(eq(order.productSlug, input.productSlug));
+    }
+
+    if (input.dateFrom) {
+      conditions.push(gte(order.createdAt, parseFilterDate(input.dateFrom, 'start')));
+    }
+
+    if (input.dateTo) {
+      conditions.push(lte(order.createdAt, parseFilterDate(input.dateTo, 'end')));
+    }
+
+    if (input.search) {
+      const pattern = `%${input.search}%`;
+      const searchCondition = or(
+        ilike(order.orderNumber, pattern),
+        ilike(order.productName, pattern),
+        ilike(order.categorySlug, pattern),
+        ilike(order.productSlug, pattern),
+        ilike(order.artworkFileName, pattern),
+        ilike(customerProfile.fullName, pattern),
+        ilike(customerProfile.email, pattern),
+        sql`${order.shippingAddress}->>'fullName' ilike ${pattern}`,
+        sql`${order.shippingAddress}->>'email' ilike ${pattern}`,
+      );
+      if (searchCondition) {
+        conditions.push(searchCondition);
+      }
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+    const offset = (input.page - 1) * input.limit;
+    const dir = input.sortOrder === 'asc' ? asc : desc;
+
+    const totalExpr = sql<number>`(${order.breakdown}->>'total')::numeric`;
+    const primarySort = (() => {
+      switch (input.sortBy) {
+        case 'updatedAt':
+          return dir(order.updatedAt);
+        case 'orderNumber':
+          return dir(order.orderNumber);
+        case 'total':
+          return dir(totalExpr);
+        case 'status':
+          return dir(order.status);
+        default:
+          return dir(order.createdAt);
+      }
+    })();
+
+    const [rows, countResult] = await Promise.all([
+      context.db
+        .select({
+          order,
+          customerName: customerProfile.fullName,
+          customerEmail: customerProfile.email,
+        })
+        .from(order)
+        .leftJoin(customerProfile, eq(customerProfile.userId, order.userId))
+        .where(whereClause)
+        .orderBy(primarySort, dir(order.id))
+        .limit(input.limit)
+        .offset(offset),
+      context.db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(order)
+        .leftJoin(customerProfile, eq(customerProfile.userId, order.userId))
+        .where(whereClause),
+    ]);
+
+    const items: AdminOrderSummaryDTO[] = rows.map((row) => ({
+      ...mapOrderRow(row.order),
+      userId: row.order.userId,
+      customerName: row.customerName ?? null,
+      customerEmail: row.customerEmail ?? null,
+    }));
+
+    return {
+      items,
+      total: countResult[0]?.count ?? 0,
+      page: input.page,
+      limit: input.limit,
+    };
   });
 
 const updateOrderStatus = adminBase
