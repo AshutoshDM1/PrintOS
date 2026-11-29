@@ -1,3 +1,4 @@
+import { adminOrders } from './modules/admin-orders/index.js';
 import { api } from './modules/api/index.js';
 import { catalog } from './modules/catalog/index.js';
 import { customers } from './modules/customers/index.js';
@@ -14,6 +15,7 @@ export const router = {
   quote,
   draft,
   orders,
+  adminOrders,
   customers,
   users,
 };

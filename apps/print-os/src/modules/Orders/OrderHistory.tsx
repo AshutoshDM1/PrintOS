@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRight, Loader2, Package, RefreshCw, RotateCcw } from 'lucide-react';
+import { ArrowUpRight, FileText, Loader2, Package, RefreshCw, RotateCcw } from 'lucide-react';
+import { useDraftsList } from '@/hooks/useDraft';
 import { useOrdersList, useReorder } from '@/hooks/useOrders';
 import { Breadcrumb, Heading, PageHeader, Section } from '@/shared';
 
@@ -17,9 +18,10 @@ function formatMoney(amount: number, currency: string) {
 export function OrderHistory() {
   const router = useRouter();
   const { data, isLoading, isError, error, refetch } = useOrdersList();
+  const { data: draftsData, isLoading: draftsLoading } = useDraftsList();
   const reorderMutation = useReorder();
 
-  if (isLoading) {
+  if (isLoading || draftsLoading) {
     return (
       <Section height="page">
         <div className="space-y-4 animate-pulse">
@@ -56,6 +58,8 @@ export function OrderHistory() {
     );
   }
 
+  const drafts = draftsData?.items ?? [];
+
   const handleReorder = async (orderId: string) => {
     const draft = await reorderMutation.mutateAsync(orderId);
     router.push(`/orders/drafts/${encodeURIComponent(draft.id)}`);
@@ -63,85 +67,137 @@ export function OrderHistory() {
 
   return (
     <Section height="page">
-      <div className="space-y-8">
+      <div className="space-y-10">
         <div>
           <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'My Orders' }]} />
           <PageHeader
-            title="My Orders"
-            description="Track production status, inspect past order snapshots, and reorder in one click."
+            title="My Drafts & Orders"
+            description="Review in-progress drafts and proofs, track placed orders, and reorder in one click."
             badge={
               <span className="inline-flex items-center rounded-full border border-border bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
-                {data.items.length} {data.items.length === 1 ? 'Order' : 'Orders'}
+                {drafts.length} {drafts.length === 1 ? 'Draft' : 'Drafts'} · {data.items.length}{' '}
+                {data.items.length === 1 ? 'Order' : 'Orders'}
               </span>
             }
           />
         </div>
 
-        {data.items.length === 0 ? (
-          <div className="rounded-3xl border border-border bg-card p-10 text-center space-y-4">
-            <Package className="size-8 mx-auto text-muted-foreground" />
-            <h2 className="font-heading text-xl font-medium text-foreground">No orders yet</h2>
-            <p className="text-sm text-muted-foreground">
-              Configure a product, upload your artwork, and place your first print order.
-            </p>
-            <Link
-              href="/products"
-              className="inline-flex h-10 items-center rounded-full bg-neutral-950 px-6 text-xs sm:text-sm font-medium text-white hover:bg-neutral-800 transition-colors"
-            >
-              Browse Products
-            </Link>
-          </div>
-        ) : (
+        {/* Active Drafts & Proofs */}
+        {drafts.length > 0 && (
           <div className="space-y-4">
-            {data.items.map((ord) => (
-              <div
-                key={ord.id}
-                className="rounded-3xl border border-border bg-card p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-sm"
-              >
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="font-heading text-base sm:text-lg font-medium text-foreground">
-                      {ord.orderNumber}
-                    </span>
-                    <span className="rounded-full border border-border bg-secondary px-2.5 py-0.5 text-[11px] font-medium text-secondary-foreground capitalize">
-                      {ord.status.replaceAll('_', ' ')}
-                    </span>
+            <h2 className="font-heading text-lg font-medium text-foreground">
+              In-Progress Drafts &amp; Proofs
+            </h2>
+            <div className="space-y-3">
+              {drafts.map((drf) => (
+                <div
+                  key={drf.id}
+                  className="rounded-3xl border border-border bg-card p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-sm"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="inline-flex items-center gap-1.5 font-heading text-base sm:text-lg font-medium text-foreground">
+                        <FileText className="size-4 text-muted-foreground" />
+                        <span>{drf.productName}</span>
+                      </span>
+                      <span className="rounded-full border border-border bg-secondary px-2.5 py-0.5 text-[11px] font-medium text-secondary-foreground capitalize">
+                        {drf.status.replaceAll('_', ' ')}
+                      </span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-muted-foreground">
+                      {drf.quantity.toLocaleString()} pcs ·{' '}
+                      {formatMoney(drf.breakdown.total, drf.breakdown.currency)} · Artwork:{' '}
+                      {drf.artworkFileName}
+                    </p>
                   </div>
-                  <p className="text-xs sm:text-sm text-muted-foreground">
-                    {ord.productName} · {ord.quantity.toLocaleString()} pcs ·{' '}
-                    {formatMoney(ord.breakdown.total, ord.breakdown.currency)}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Placed on {new Date(ord.createdAt).toLocaleDateString()}
-                  </p>
-                </div>
 
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <button
-                    type="button"
-                    disabled={reorderMutation.isPending}
-                    onClick={() => handleReorder(ord.id)}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-background px-4 text-xs font-medium text-foreground hover:bg-accent transition-colors disabled:opacity-50 cursor-pointer"
-                  >
-                    {reorderMutation.isPending ? (
-                      <Loader2 className="size-3.5 animate-spin" />
-                    ) : (
-                      <RotateCcw className="size-3.5" />
-                    )}
-                    <span>Reorder</span>
-                  </button>
-                  <Link
-                    href={`/orders/${encodeURIComponent(ord.id)}`}
-                    className="inline-flex h-9 items-center gap-1 rounded-full bg-neutral-950 px-4 text-xs font-medium text-white hover:bg-neutral-800 transition-colors"
-                  >
-                    <span>View Order</span>
-                    <ArrowUpRight className="size-3.5" />
-                  </Link>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <Link
+                      href={`/orders/drafts/${encodeURIComponent(drf.id)}`}
+                      className="inline-flex h-9 items-center gap-1 rounded-full bg-neutral-950 px-4 text-xs font-medium text-white hover:bg-neutral-800 transition-colors"
+                    >
+                      <span>{drf.checkoutAllowed ? 'Proceed to Checkout' : 'Review Proof'}</span>
+                      <ArrowUpRight className="size-3.5" />
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         )}
+
+        {/* Placed Orders */}
+        <div className="space-y-4">
+          <h2 className="font-heading text-lg font-medium text-foreground">Placed Orders</h2>
+
+          {data.items.length === 0 ? (
+            <div className="rounded-3xl border border-border bg-card p-10 text-center space-y-4">
+              <Package className="size-8 mx-auto text-muted-foreground" />
+              <h3 className="font-heading text-xl font-medium text-foreground">
+                No placed orders yet
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                Configure a product, approve your proof, and place your first print order.
+              </p>
+              <Link
+                href="/products"
+                className="inline-flex h-10 items-center rounded-full bg-neutral-950 px-6 text-xs sm:text-sm font-medium text-white hover:bg-neutral-800 transition-colors"
+              >
+                Browse Products
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {data.items.map((ord) => (
+                <div
+                  key={ord.id}
+                  className="rounded-3xl border border-border bg-card p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-sm"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="font-heading text-base sm:text-lg font-medium text-foreground">
+                        {ord.orderNumber}
+                      </span>
+                      <span className="rounded-full border border-border bg-secondary px-2.5 py-0.5 text-[11px] font-medium text-secondary-foreground capitalize">
+                        {ord.status.replaceAll('_', ' ')}
+                      </span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-muted-foreground">
+                      {ord.productName} · {ord.quantity.toLocaleString()} pcs ·{' '}
+                      {formatMoney(ord.breakdown.total, ord.breakdown.currency)}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Placed on {new Date(ord.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      disabled={reorderMutation.isPending}
+                      onClick={() => handleReorder(ord.id)}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-background px-4 text-xs font-medium text-foreground hover:bg-accent transition-colors disabled:opacity-50 cursor-pointer"
+                    >
+                      {reorderMutation.isPending ? (
+                        <Loader2 className="size-3.5 animate-spin" />
+                      ) : (
+                        <RotateCcw className="size-3.5" />
+                      )}
+                      <span>Reorder</span>
+                    </button>
+                    <Link
+                      href={`/orders/${encodeURIComponent(ord.id)}`}
+                      className="inline-flex h-9 items-center gap-1 rounded-full bg-neutral-950 px-4 text-xs font-medium text-white hover:bg-neutral-800 transition-colors"
+                    >
+                      <span>View Order</span>
+                      <ArrowUpRight className="size-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </Section>
   );

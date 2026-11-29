@@ -5,8 +5,17 @@ import { type ArtworkUploadPayload, type CreateDraftPayload, draftService } from
 
 export const draftKeys = {
   all: ['drafts'] as const,
+  list: () => [...draftKeys.all, 'list'] as const,
   detail: (draftId: string) => [...draftKeys.all, draftId] as const,
 };
+
+export function useDraftsList() {
+  return useQuery({
+    queryKey: draftKeys.list(),
+    queryFn: () => draftService.listDrafts(),
+    retry: false,
+  });
+}
 
 export function useUploadArtwork() {
   return useMutation({

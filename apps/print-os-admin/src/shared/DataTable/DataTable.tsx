@@ -40,12 +40,15 @@ export function DataTable<T>({
   className,
 }: DataTableProps<T>) {
   return (
-    <div className={cn('rounded-2xl border border-border bg-card', className)}>
+    <div className={cn('overflow-hidden rounded-2xl border border-border bg-card', className)}>
       <Table>
-        <TableHeader>
-          <TableRow className="hover:bg-transparent">
+        <TableHeader className="bg-primary p-2">
+          <TableRow className="border-b-0 hover:bg-transparent p-1">
             {columns.map((column) => (
-              <TableHead key={column.key} className={cn('h-11 py-3', column.headerClassName)}>
+              <TableHead
+                key={column.key}
+                className={cn('h-12 px-5 py-3.5 text-primary-foreground', column.headerClassName)}
+              >
                 {column.header}
               </TableHead>
             ))}
@@ -58,7 +61,7 @@ export function DataTable<T>({
                 {columns.map((column) => (
                   <TableCell
                     key={`${column.key}-${rowIndex}`}
-                    className={cn('h-14 py-3.5', column.cellClassName)}
+                    className={cn('h-14 px-5 py-4', column.cellClassName)}
                   >
                     <Skeleton className="h-5 w-full max-w-[180px]" />
                   </TableCell>
@@ -79,7 +82,10 @@ export function DataTable<T>({
                 className={cn(onRowClick && 'cursor-pointer')}
               >
                 {columns.map((column) => (
-                  <TableCell key={column.key} className={cn('h-14 py-3.5', column.cellClassName)}>
+                  <TableCell
+                    key={column.key}
+                    className={cn('h-14 px-5 py-4', column.cellClassName)}
+                  >
                     {column.cell(row)}
                   </TableCell>
                 ))}

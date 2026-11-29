@@ -62,6 +62,11 @@ export const draftService = {
     return response.data;
   },
 
+  async listDrafts(): Promise<{ items: DraftOrder[] }> {
+    const response = await draftClient.get<{ items: DraftOrder[] }>('/drafts');
+    return response.data;
+  },
+
   async getDraft(draftId: string): Promise<DraftOrder> {
     const response = await draftClient.get<DraftOrder>(`/drafts/${encodeURIComponent(draftId)}`);
     return response.data;

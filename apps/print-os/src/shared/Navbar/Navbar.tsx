@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, LogOut, ShoppingBag, User } from 'lucide-react';
+import { ChevronDown, FileText, LogOut, User } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 import { Logo } from '../Logo/Logo';
@@ -43,13 +43,13 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full bg-background/85 backdrop-blur-md transition-colors duration-200">
       <Section className="py-4">
-        <div className="hidden lg:grid lg:grid-cols-3 items-center">
+        <div className="hidden lg:grid lg:grid-cols-[1fr_auto_1fr] items-center gap-4">
           {/* Left: Navigation Links + Products Dropdown */}
           <nav className="flex items-center gap-7 justify-start">
             <DropdownMenu>
-              <DropdownMenuTrigger className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md">
+              <DropdownMenuTrigger className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md">
                 <span>Products</span>
-                <ChevronDown className="size-3.5" aria-hidden="true" />
+                <ChevronDown className="size-3.5 shrink-0" aria-hidden="true" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" sideOffset={10} className="w-64 rounded-2xl p-2">
                 {PRODUCT_LINKS.map((category) => (
@@ -69,7 +69,7 @@ export function Navbar() {
               <Link
                 key={item.label}
                 href={item.href}
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-200 py-1"
+                className="whitespace-nowrap text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-200 py-1"
               >
                 {item.label}
               </Link>
@@ -81,9 +81,9 @@ export function Navbar() {
             <Link
               href="/"
               aria-label="Print OS Home"
-              className="inline-flex items-center gap-2.5 select-none group"
+              className="inline-flex items-center gap-2.5 whitespace-nowrap select-none group"
             >
-              <Logo className="size-8" />
+              <Logo className="size-8 shrink-0" />
               <span className="font-heading text-2xl tracking-tight text-foreground">Print OS</span>
             </Link>
           </div>
@@ -94,7 +94,7 @@ export function Navbar() {
               <>
                 <Link
                   href="/orders"
-                  className="inline-flex h-9 items-center rounded-full border border-border bg-background px-3.5 text-xs font-medium text-foreground hover:bg-accent transition-colors"
+                  className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-border bg-background px-3.5 text-xs font-medium text-foreground hover:bg-accent transition-colors"
                 >
                   My Orders
                 </Link>
@@ -103,9 +103,9 @@ export function Navbar() {
                   onClick={signOut}
                   title={user?.email ?? 'Sign out'}
                   aria-label="Sign out"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-accent transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-accent transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <LogOut className="size-3.5" />
+                  <LogOut className="size-3.5 shrink-0" />
                   <span>Sign out</span>
                 </button>
               </>
@@ -113,21 +113,22 @@ export function Navbar() {
               <Link
                 href="/sign-in"
                 aria-label="Sign in"
-                className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-background text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-background text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <User className="size-4" />
               </Link>
             )}
             <Link
-              href="/cart"
-              aria-label="Shopping cart"
-              className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-background text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              href="/orders"
+              aria-label="Drafts and Orders"
+              title="Drafts & Orders"
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-background text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <ShoppingBag className="size-4" />
+              <FileText className="size-4" />
             </Link>
             <Link
               href="/#products"
-              className="inline-flex h-9 items-center justify-center rounded-full bg-neutral-950 px-4 text-xs sm:text-sm font-medium text-white hover:bg-neutral-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-neutral-950 px-4 text-xs sm:text-sm font-medium text-white hover:bg-neutral-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Explore Products
             </Link>
@@ -147,11 +148,12 @@ export function Navbar() {
 
           <div className="flex items-center gap-2">
             <Link
-              href="/cart"
-              aria-label="Shopping cart"
+              href="/orders"
+              aria-label="Drafts and Orders"
+              title="Drafts & Orders"
               className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-background text-foreground hover:bg-accent transition-colors"
             >
-              <ShoppingBag className="size-4" />
+              <FileText className="size-4" />
             </Link>
 
             <button
@@ -213,6 +215,14 @@ export function Navbar() {
                   {item.label}
                 </Link>
               ))}
+
+              <Link
+                href="/orders"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+              >
+                Drafts &amp; Orders
+              </Link>
 
               <Link
                 href="/sign-in"

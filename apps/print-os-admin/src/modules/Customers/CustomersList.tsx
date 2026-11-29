@@ -1,8 +1,44 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import type { CustomerSummaryDTO } from '@print-os/api-contract';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DataTable, type DataTableColumn } from '@/shared';
 import { useCustomersQuery } from './hooks/useCustomers';
+
+const CUSTOMER_COLUMNS: DataTableColumn<CustomerSummaryDTO>[] = [
+  {
+    key: 'customer',
+    header: 'Customer',
+    cell: (customer) => <span className="font-medium text-foreground">{customer.fullName}</span>,
+  },
+  {
+    key: 'email',
+    header: 'Email',
+    cell: (customer) => <span className="text-muted-foreground">{customer.email}</span>,
+  },
+  {
+    key: 'company',
+    header: 'Company',
+    cell: (customer) => (
+      <span className="text-muted-foreground">{customer.companyName ?? '—'}</span>
+    ),
+  },
+  {
+    key: 'phone',
+    header: 'Phone',
+    cell: (customer) => <span className="text-muted-foreground">{customer.phone ?? '—'}</span>,
+  },
+  {
+    key: 'joined',
+    header: 'Joined',
+    cell: (customer) => (
+      <span className="text-muted-foreground">
+        {new Date(customer.createdAt).toLocaleDateString()}
+      </span>
+    ),
+  },
+];
 
 export function CustomersList() {
   const navigate = useNavigate();
@@ -41,78 +77,50 @@ export function CustomersList() {
         </div>
       </div>
 
-      {isLoading ? (
-        <div className="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-          Loading customers...
-        </div>
-      ) : isError ? (
+      {isError ? (
         <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-6 text-sm text-destructive">
           {error instanceof Error ? error.message : 'Failed to load customers.'}
         </div>
-      ) : !data || data.items.length === 0 ? (
-        <div className="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-          No customers found.
-        </div>
       ) : (
         <div className="space-y-4">
-          <div className="overflow-x-auto rounded-lg border border-border bg-card">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Customer</th>
-                  <th className="px-4 py-3 font-medium">Email</th>
-                  <th className="px-4 py-3 font-medium">Company</th>
-                  <th className="px-4 py-3 font-medium">Phone</th>
-                  <th className="px-4 py-3 font-medium">Joined</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {data.items.map((customer) => (
-                  <tr
-                    key={customer.userId}
-                    onClick={() => navigate(`/dashboard/customers/${customer.userId}`)}
-                    className="cursor-pointer transition-colors hover:bg-muted/30"
-                  >
-                    <td className="px-4 py-3 font-medium text-foreground">{customer.fullName}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{customer.email}</td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {customer.companyName ?? '—'}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">{customer.phone ?? '—'}</td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {new Date(customer.createdAt).toLocaleDateString()}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            columns={CUSTOMER_COLUMNS}
+            data={data?.items ?? []}
+            getRowKey={(customer) => customer.userId}
+            isLoading={isLoading}
+            onRowClick={(customer) => navigate(`/dashboard/customers/${customer.userId}`)}
+            emptyState={<p className="text-sm text-muted-foreground">No customers found.</p>}
+          />
 
-          <div className="flex items-center justify-between text-sm text-muted-foreground">
-            <span>
-              Page {data.page} of {totalPages} ({data.total} total)
-            </span>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-              >
-                Previous
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page >= totalPages}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                Next
-              </Button>
+          {data && (
+            <div className="flex items-center justify-between text-sm text-muted-foreground">
+              <span>
+                Page {data.page} of {totalPages} ({data.total} total)
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                >
+                  Previous
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                >
+                  Next
+                </Button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
     </div>
   );
 }
+
+export default CustomersList;

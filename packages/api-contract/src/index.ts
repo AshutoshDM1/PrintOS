@@ -1,5 +1,6 @@
 import { oc } from '@orpc/contract';
 import * as z from 'zod';
+import { adminOrdersContract } from './admin-orders.contract.js';
 import { catalogContract } from './catalog.contract.js';
 import { customersContract } from './customers.contract.js';
 import { draftContract } from './draft.contract.js';
@@ -20,12 +21,14 @@ export const appContract = {
   quote: quoteContract,
   draft: draftContract,
   orders: orderContract,
+  adminOrders: adminOrdersContract,
   customers: customersContract,
   users: usersContract,
 };
 
 export type AppContract = typeof appContract;
 
+export * from './admin-orders.contract.js';
 export * from './catalog.contract.js';
 export * from './customers.contract.js';
 export * from './draft.contract.js';

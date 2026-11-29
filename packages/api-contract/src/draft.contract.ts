@@ -109,9 +109,14 @@ export const requestProofChangesInputSchema = z.object({
     .max(1000, 'Change request note cannot exceed 1,000 characters.'),
 });
 
+export const listDraftsOutputSchema = z.object({
+  items: z.array(draftOrderSchema),
+});
+
 export const draftContract = {
   uploadArtwork: oc.input(artworkUploadInputSchema).output(artworkUploadSchema),
   createDraft: oc.input(createDraftOrderInputSchema).output(draftOrderSchema),
+  listDrafts: oc.output(listDraftsOutputSchema),
   getDraft: oc.input(draftIdInputSchema).output(draftOrderSchema),
   approveProof: oc.input(approveProofInputSchema).output(draftOrderSchema),
   requestProofChanges: oc.input(requestProofChangesInputSchema).output(draftOrderSchema),
@@ -124,5 +129,6 @@ export type ProofVersionStatus = z.infer<typeof proofVersionStatusSchema>;
 export type DraftOrderStatus = z.infer<typeof draftOrderStatusSchema>;
 export type ProofVersionDTO = z.infer<typeof proofVersionSchema>;
 export type DraftOrderDTO = z.infer<typeof draftOrderSchema>;
+export type ListDraftsOutput = z.infer<typeof listDraftsOutputSchema>;
 export type ApproveProofInput = z.infer<typeof approveProofInputSchema>;
 export type RequestProofChangesInput = z.infer<typeof requestProofChangesInputSchema>;

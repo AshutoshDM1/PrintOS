@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { analytics } from '@/lib/analytics';
 import { useEffect } from 'react';
 
@@ -20,9 +21,9 @@ export default function GlobalError({
         <main>
           <h1>Something went wrong</h1>
           <p>Please try again.</p>
-          <button type="button" onClick={reset}>
+          <Button type="button" onClick={reset}>
             Try again
-          </button>
+          </Button>
         </main>
       </body>
     </html>

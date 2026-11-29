@@ -5,6 +5,8 @@ import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { CustomersList } from '@/modules/Customers/CustomersList';
 import { CustomerDetail } from '@/modules/Customers/CustomerDetail';
+import { AdminOrdersList } from '@/modules/Orders/AdminOrdersList';
+import { DraftsList } from '@/modules/Orders/DraftsList';
 import { Dashboard } from '@/modules/Dashboard/Dashboard';
 import { Overview } from '@/modules/Overview/Overview';
 import { Profiles } from '@/modules/Profiles/Profiles';
@@ -47,6 +49,14 @@ const router = createBrowserRouter([
           {
             path: 'customers/:id',
             element: <CustomerDetail />,
+          },
+          {
+            path: 'drafts',
+            element: <DraftsList />,
+          },
+          {
+            path: 'orders',
+            element: <AdminOrdersList />,
           },
           {
             path: 'profiles',

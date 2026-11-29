@@ -53,6 +53,18 @@ export const CRM_NAV_ITEMS: NavMainItem[] = [
     exact: false,
   },
   {
+    title: 'Drafts & Proofs',
+    url: '/dashboard/drafts',
+    icon: Briefcase,
+    exact: false,
+  },
+  {
+    title: 'Orders',
+    url: '/dashboard/orders',
+    icon: Envelope,
+    exact: false,
+  },
+  {
     title: 'Leads',
     url: '#',
     icon: Envelope,

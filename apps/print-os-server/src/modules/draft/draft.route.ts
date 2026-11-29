@@ -8,12 +8,13 @@ import {
   type DraftOrderDTO,
   draftIdInputSchema,
   draftOrderSchema,
+  listDraftsOutputSchema,
   MAX_ARTWORK_SIZE_BYTES,
   requestProofChangesInputSchema,
 } from '@print-os/api-contract';
 import { openapi } from '@orpc/openapi';
 import { ORPCError } from '@orpc/server';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, ne } from 'drizzle-orm';
 import type { Database } from '../../db/index.js';
 import { artworkUpload, draftOrder, proofVersion, quoteSnapshot } from '../../db/schema.js';
 import { supabaseAdmin } from '../../lib/supabase.js';
@@ -275,6 +276,30 @@ const createDraft = authedBase
     return loadOwnedDraft(context.db, draftId, context.user.id);
   });
 
+const listDrafts = authedBase
+  .meta(
+    openapi({
+      method: 'GET',
+      path: '/drafts',
+      tags: ['Drafts'],
+      summary: 'List active draft orders for signed-in customer',
+    }),
+  )
+  .output(listDraftsOutputSchema)
+  .handler(async ({ context }) => {
+    const drafts = await context.db
+      .select({ id: draftOrder.id })
+      .from(draftOrder)
+      .where(and(eq(draftOrder.userId, context.user.id), ne(draftOrder.status, 'paid')))
+      .orderBy(desc(draftOrder.createdAt));
+
+    const items = await Promise.all(
+      drafts.map((d) => loadOwnedDraft(context.db, d.id, context.user.id)),
+    );
+
+    return { items };
+  });
+
 const getDraft = authedBase
   .meta(
     openapi({
@@ -388,6 +413,7 @@ const requestProofChanges = authedBase
 export const draft = {
   uploadArtwork,
   createDraft,
+  listDrafts,
   getDraft,
   approveProof,
   requestProofChanges,
