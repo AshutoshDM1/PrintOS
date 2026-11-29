@@ -24,23 +24,6 @@ Configure custom print products, upload artwork, review proofs, process payments
 
 **PrintOS** is a full-stack, production-ready print-on-demand platform composed of three coordinated applications: a customer-facing **Storefront** (`Next.js`), an internal **Admin CRM** (`React + Vite`), and a **Backend API Server** (`Express 5 + oRPC + PostgreSQL`). It covers the complete lifecycle from custom product configuration and artwork proof approvals to checkout, production tracking, and transactional email notifications.
 
-## Demo Accounts
-
-| Role            | App                                             | Email                    | Password       |
-| --------------- | ----------------------------------------------- | ------------------------ | -------------- |
-| **Customer**    | [Storefront](https://print-os-prod.vercel.app/) | `aarav@vertexprints.com` | `Password123!` |
-| **Admin Staff** | [Admin CRM](https://print-os-admin.vercel.app/) | `staff@printos.local`    | `Password123!` |
-
-### Test Payment (Razorpay Test Mode)
-
-Use this **Visa test card** during checkout (no real money is charged):
-
-- **Card Number:** `4100 2800 0000 1007`
-- **Expiry:** `12/30` (or any future month/year)
-- **CVV:** `123`
-- **Cardholder Name:** `Test User` (if asked)
-- **OTP / Bank Screen:** Click **Success** (or enter `123456` if prompted for a test OTP)
-
 ## Features
 
 - **Unified Authentication** — Powered by [Supabase Auth](https://supabase.com/) (Email/Password & Google OAuth) across both the Storefront and Admin CRM.
