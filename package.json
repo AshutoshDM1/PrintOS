@@ -35,7 +35,10 @@
   },
   "pnpm": {
     "onlyBuiltDependencies": [
-      "esbuild"
+      "core-js",
+      "esbuild",
+      "msgpackr-extract",
+      "sharp"
     ]
   }
 }

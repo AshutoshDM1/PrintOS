@@ -72,6 +72,20 @@ export const draftService = {
     return response.data;
   },
 
+  async getArtworkSignedUrl(draftId: string) {
+    const response = await draftClient.get<{ url: string; fileName: string; mimeType: string }>(
+      `/drafts/${encodeURIComponent(draftId)}/artwork-url`,
+    );
+    return response.data;
+  },
+
+  async getProofSignedUrl(draftId: string, proofVersionId: string) {
+    const response = await draftClient.get<{ url: string; fileName: string; mimeType: string }>(
+      `/drafts/${encodeURIComponent(draftId)}/proofs/${encodeURIComponent(proofVersionId)}/signed-url`,
+    );
+    return response.data;
+  },
+
   async approveProof(draftId: string, proofVersionId: string): Promise<DraftOrder> {
     const response = await draftClient.post<DraftOrder>(
       `/drafts/${encodeURIComponent(draftId)}/proofs/approve`,

@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -23,6 +22,7 @@ export function CompleteProfileDialog() {
 
   const [companyName, setCompanyName] = useState('');
   const [phone, setPhone] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
 
   const needsProfileCompletion =
     Boolean(isAuthenticated && !authLoading && !profileLoading && profile) &&
@@ -31,17 +31,18 @@ export function CompleteProfileDialog() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!profile) return;
+    setFormError(null);
 
     const trimmedCompany = (companyName || profile.companyName || '').trim();
     const trimmedPhone = (phone || profile.phone || '').trim();
 
     if (trimmedCompany.length < 2) {
-      toast.error('Please enter your company or organization name.');
+      setFormError('Please enter your company or organization name.');
       return;
     }
 
     if (trimmedPhone.length < 7) {
-      toast.error('Please enter a valid phone number.');
+      setFormError('Please enter a valid phone number.');
       return;
     }
 
@@ -51,9 +52,8 @@ export function CompleteProfileDialog() {
         companyName: trimmedCompany,
         phone: trimmedPhone,
       });
-      toast.success('Profile updated! You can now place orders.');
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update profile.');
+      setFormError(err instanceof Error ? err.message : 'Failed to update profile.');
     }
   };
 
@@ -69,6 +69,11 @@ export function CompleteProfileDialog() {
           </DialogHeader>
 
           <div className="space-y-3">
+            {formError && (
+              <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {formError}
+              </p>
+            )}
             <div className="space-y-1.5">
               <Label htmlFor="complete-company" className="text-xs text-muted-foreground">
                 Company Name

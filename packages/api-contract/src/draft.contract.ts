@@ -97,6 +97,17 @@ export const draftIdInputSchema = z.object({
   draftId: z.string().trim().min(1, 'Draft ID is required'),
 });
 
+export const draftProofSignedUrlInputSchema = z.object({
+  draftId: z.string().trim().min(1, 'Draft ID is required'),
+  proofVersionId: z.string().trim().min(1, 'Proof version ID is required'),
+});
+
+export const signedFileUrlOutputSchema = z.object({
+  url: z.string(),
+  fileName: z.string(),
+  mimeType: z.string(),
+});
+
 export const approveProofInputSchema = z.object({
   draftId: z.string().trim().min(1, 'Draft ID is required'),
   proofVersionId: z.string().trim().min(1, 'Proof version ID is required'),
@@ -121,6 +132,8 @@ export const draftContract = {
   createDraft: oc.input(createDraftOrderInputSchema).output(draftOrderSchema),
   listDrafts: oc.output(listDraftsOutputSchema),
   getDraft: oc.input(draftIdInputSchema).output(draftOrderSchema),
+  getArtworkSignedUrl: oc.input(draftIdInputSchema).output(signedFileUrlOutputSchema),
+  getProofSignedUrl: oc.input(draftProofSignedUrlInputSchema).output(signedFileUrlOutputSchema),
   approveProof: oc.input(approveProofInputSchema).output(draftOrderSchema),
   requestProofChanges: oc.input(requestProofChangesInputSchema).output(draftOrderSchema),
 };

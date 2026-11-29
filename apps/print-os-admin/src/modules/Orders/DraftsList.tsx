@@ -32,7 +32,14 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
-import { DataTable, type DataTableColumn, Heading, Section } from '@/shared';
+import {
+  DataTable,
+  type DataTableColumn,
+  FilePreviewDialog,
+  Heading,
+  type PreviewFileData,
+  Section,
+} from '@/shared';
 import { DraftDetailDialog } from './dialogs/DraftDetailDialog';
 import { PublishProofDialog } from './dialogs/PublishProofDialog';
 import {
@@ -59,11 +66,12 @@ export function DraftsList() {
 
   const [detailDraft, setDetailDraft] = useState<AdminDraftSummaryDTO | null>(null);
   const [publishDraft, setPublishDraft] = useState<AdminDraftSummaryDTO | null>(null);
+  const [previewFile, setPreviewFile] = useState<PreviewFileData | null>(null);
 
   const handleViewArtwork = async (draftId: string) => {
     try {
       const res = await signedUrlMutation.mutateAsync(draftId);
-      window.open(res.url, '_blank', 'noopener,noreferrer');
+      setPreviewFile({ ...res, title: 'Customer Artwork Preview' });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Unable to open artwork.');
     }
@@ -72,7 +80,7 @@ export function DraftsList() {
   const handleViewProofFile = async (draftId: string, proofVersionId: string) => {
     try {
       const res = await proofSignedUrlMutation.mutateAsync({ draftId, proofVersionId });
-      window.open(res.url, '_blank', 'noopener,noreferrer');
+      setPreviewFile({ ...res, title: 'Prepress Proof Preview' });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Unable to open proof file.');
     }
@@ -327,6 +335,14 @@ export function DraftsList() {
         onConfirmStatusOnly={handlePublishStatusOnly}
         onConfirmWithFile={handleUploadAndPublishProof}
         isSubmitting={publishMutation.isPending || uploadProofMutation.isPending}
+      />
+
+      <FilePreviewDialog
+        file={previewFile}
+        open={Boolean(previewFile)}
+        onOpenChange={(open) => {
+          if (!open) setPreviewFile(null);
+        }}
       />
     </Section>
   );

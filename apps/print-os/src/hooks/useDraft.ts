@@ -58,3 +58,16 @@ export function useRequestProofChanges(draftId: string) {
     },
   });
 }
+
+export function useDraftArtworkUrl() {
+  return useMutation({
+    mutationFn: (draftId: string) => draftService.getArtworkSignedUrl(draftId),
+  });
+}
+
+export function useDraftProofUrl() {
+  return useMutation({
+    mutationFn: ({ draftId, proofVersionId }: { draftId: string; proofVersionId: string }) =>
+      draftService.getProofSignedUrl(draftId, proofVersionId),
+  });
+}

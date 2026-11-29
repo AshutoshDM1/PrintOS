@@ -1,5 +1,3 @@
-import posthog from 'posthog-js';
-
 export interface AnalyticsEvents {
   brand_asset_downloaded: {
     asset_category: 'atmosphere' | 'logo' | 'guideline' | 'typography' | string;
@@ -13,7 +11,7 @@ export interface AnalyticsEvents {
 
 export const analytics = {
   /**
-   * Type-safe generic event tracking
+   * Type-safe generic event tracking (no-op in production; dev console logging only).
    */
   track<E extends keyof AnalyticsEvents>(
     event: E,
@@ -24,18 +22,11 @@ export const analytics = {
     if (typeof window === 'undefined') return;
     const [properties] = args;
 
-    // In development mode, log events to browser console without sending to PostHog
     if (process.env.NODE_ENV === 'development') {
-      console.log(`[Analytics Dev] 📊 ${String(event)}`, properties ?? {});
-      return;
+      console.log(`[Analytics Dev] ${String(event)}`, properties ?? {});
     }
-
-    posthog.capture(event, properties);
   },
 
-  /**
-   * Helper methods for semantic event tracking
-   */
   trackBrandAssetDownloaded(
     assetCategory: 'atmosphere' | 'logo' | 'guideline' | 'typography' | string,
   ) {
@@ -58,9 +49,7 @@ export const analytics = {
     if (typeof window === 'undefined') return;
     if (process.env.NODE_ENV === 'development') {
       console.error('[Analytics Dev Exception]', error);
-      return;
     }
-    posthog.captureException(error);
   },
 };
 

@@ -6,14 +6,22 @@ import {
   AlertCircle,
   CheckCircle2,
   Clock,
+  Eye,
   FileText,
   Lock,
   MessageSquareWarning,
   RefreshCw,
 } from 'lucide-react';
-import { useApproveProof, useDraftDetail, useRequestProofChanges } from '@/hooks/useDraft';
+import {
+  useApproveProof,
+  useDraftArtworkUrl,
+  useDraftDetail,
+  useDraftProofUrl,
+  useRequestProofChanges,
+} from '@/hooks/useDraft';
 import { DraftRequestError } from '@/services';
 import { Breadcrumb, Heading, PageHeader, Section } from '@/shared';
+import { FilePreviewDialog, type StorefrontPreviewFile } from './dialogs/FilePreviewDialog';
 
 interface ProofReviewProps {
   draftId: string;
@@ -31,7 +39,31 @@ export function ProofReview({ draftId }: ProofReviewProps) {
   const { data: draft, isLoading, isError, error, refetch } = useDraftDetail(draftId);
   const approveMutation = useApproveProof(draftId);
   const changesMutation = useRequestProofChanges(draftId);
+  const artworkUrlMutation = useDraftArtworkUrl();
+  const proofUrlMutation = useDraftProofUrl();
   const [changeNote, setChangeNote] = useState('');
+  const [previewFile, setPreviewFile] = useState<StorefrontPreviewFile | null>(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+
+  const handlePreviewArtwork = async () => {
+    setPreviewError(null);
+    try {
+      const res = await artworkUrlMutation.mutateAsync(draftId);
+      setPreviewFile({ ...res, title: 'Your Uploaded Artwork' });
+    } catch (err) {
+      setPreviewError(err instanceof Error ? err.message : 'Unable to preview artwork.');
+    }
+  };
+
+  const handlePreviewProof = async (proofVersionId: string, versionNumber: number) => {
+    setPreviewError(null);
+    try {
+      const res = await proofUrlMutation.mutateAsync({ draftId, proofVersionId });
+      setPreviewFile({ ...res, title: `Prepress Proof v${versionNumber}` });
+    } catch (err) {
+      setPreviewError(err instanceof Error ? err.message : 'Unable to preview proof.');
+    }
+  };
 
   if (isLoading) {
     return (
@@ -117,11 +149,31 @@ export function ProofReview({ draftId }: ProofReviewProps) {
                   {latest ? `Proof Version v${latest.versionNumber}` : 'No proof generated yet'}
                 </h2>
                 {latest && (
-                  <span className="rounded-full border border-border bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground capitalize">
-                    {latest.status.replaceAll('_', ' ')}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    {latest.hasProofFile && (
+                      <button
+                        type="button"
+                        disabled={proofUrlMutation.isPending}
+                        onClick={() => void handlePreviewProof(latest.id, latest.versionNumber)}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-accent transition-colors cursor-pointer"
+                      >
+                        <Eye className="size-3.5" />
+                        <span>Preview Proof</span>
+                      </button>
+                    )}
+                    <span className="rounded-full border border-border bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground capitalize">
+                      {latest.status.replaceAll('_', ' ')}
+                    </span>
+                  </div>
                 )}
               </div>
+
+              {previewError && (
+                <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive flex items-center gap-2">
+                  <AlertCircle className="size-4 shrink-0" />
+                  <span>{previewError}</span>
+                </div>
+              )}
 
               {latest?.status === 'pending' && (
                 <div className="rounded-2xl border border-border bg-[#C9DDFF]/35 p-5 flex items-start gap-3">
@@ -259,10 +311,58 @@ export function ProofReview({ draftId }: ProofReviewProps) {
             <p className="text-xs text-muted-foreground">
               {draft.productName} · {draft.quantity.toLocaleString()} pcs
             </p>
-            <div className="rounded-xl border border-border bg-background p-3 flex items-center gap-2.5 text-xs">
-              <FileText className="size-4 shrink-0 text-foreground" />
-              <span className="truncate font-medium text-foreground">{draft.artworkFileName}</span>
+            <div className="rounded-xl border border-border bg-background p-3 flex items-center justify-between gap-2.5 text-xs">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <FileText className="size-4 shrink-0 text-foreground" />
+                <span className="truncate font-medium text-foreground">
+                  {draft.artworkFileName}
+                </span>
+              </div>
+              <button
+                type="button"
+                disabled={artworkUrlMutation.isPending}
+                onClick={() => void handlePreviewArtwork()}
+                className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-border bg-card px-2.5 text-xs font-medium text-foreground hover:bg-accent transition-colors cursor-pointer"
+              >
+                <Eye className="size-3" />
+                <span>Preview</span>
+              </button>
             </div>
+            {draft.proofHistory.length > 0 && (
+              <div className="space-y-2 pt-2 border-t border-border">
+                <p className="text-xs font-medium text-foreground">
+                  Proof Versions ({draft.proofHistory.length})
+                </p>
+                <div className="space-y-1.5">
+                  {draft.proofHistory.map((p) => (
+                    <div
+                      key={p.id}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-border/70 bg-background px-3 py-2 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-medium text-foreground">
+                          v{p.versionNumber} · {p.status.replaceAll('_', ' ')}
+                        </p>
+                        {p.previewNote && (
+                          <p className="truncate text-muted-foreground">{p.previewNote}</p>
+                        )}
+                      </div>
+                      {p.hasProofFile && (
+                        <button
+                          type="button"
+                          disabled={proofUrlMutation.isPending}
+                          onClick={() => void handlePreviewProof(p.id, p.versionNumber)}
+                          className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-border bg-card px-2.5 text-xs font-medium text-foreground hover:bg-accent transition-colors cursor-pointer"
+                        >
+                          <Eye className="size-3" />
+                          <span>View</span>
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
             <ul className="space-y-2 text-xs sm:text-sm">
               {draft.selectedOptions.map((opt) => (
                 <li key={opt.groupKey} className="flex justify-between gap-2">
@@ -282,6 +382,14 @@ export function ProofReview({ draftId }: ProofReviewProps) {
           </div>
         </div>
       </div>
+
+      <FilePreviewDialog
+        file={previewFile}
+        open={Boolean(previewFile)}
+        onOpenChange={(open) => {
+          if (!open) setPreviewFile(null);
+        }}
+      />
     </Section>
   );
 }
