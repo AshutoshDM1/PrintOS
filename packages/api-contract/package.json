@@ -1,5 +1,5 @@
 {
-  "name": "@opnixlabs/api-contract",
+  "name": "@print-os/api-contract",
   "version": "1.0.0",
   "private": true,
   "type": "module",

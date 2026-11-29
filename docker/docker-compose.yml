@@ -1,29 +1,9 @@
-name: opnixlabs-infra
+name: print-os-infra
 
 services:
-  postgres:
-    image: postgres:17-alpine
-    container_name: opnixlabs-postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
-      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
-    ports:
-      - '${POSTGRES_PORT:?POSTGRES_PORT is required}:5432'
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    networks:
-      - infra
-    healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
   redis:
     image: redis:7-alpine
-    container_name: opnixlabs-redis
+    container_name: print-os-redis
     restart: unless-stopped
     command: ['redis-server', '--appendonly', 'yes']
     ports:
@@ -39,10 +19,9 @@ services:
       retries: 5
 
 volumes:
-  postgres_data:
   redis_data:
 
 networks:
   infra:
-    name: opnixlabs-infra
+    name: print-os-infra
     driver: bridge

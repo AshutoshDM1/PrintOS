@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/webp" href="/favicon.webp" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PrintOS CRM</title>
+    <meta
+      name="description"
+      content="Internal command center for managing PrintOS blogs, scheduled publishing, MCP server integrations, and studio operations."
+    />
+    <meta name="author" content="PrintOS" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#09090b" />
+    <link rel="canonical" href="https://app.PrintOS.com/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://app.PrintOS.com/" />
+    <meta property="og:site_name" content="PrintOS CRM" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="PrintOS CRM" />
+    <meta
+      property="og:description"
+      content="Internal command center for managing PrintOS blogs, scheduled publishing, MCP server integrations, and studio operations."
+    />
+    <meta property="og:image" content="/og-image.webp" />
+    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PrintOS CRM — Studio & Blog Command Center" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@PrintOS" />
+    <meta name="twitter:creator" content="@PrintOS" />
+    <meta name="twitter:title" content="PrintOS CRM" />
+    <meta
+      name="twitter:description"
+      content="Internal command center for managing PrintOS blogs, scheduled publishing, MCP server integrations, and studio operations."
+    />
+    <meta name="twitter:image" content="/og-image.webp" />
+    <meta name="twitter:image:alt" content="PrintOS CRM — Studio & Blog Command Center" />
+    <script>
+      (() => {
+        try {
+          const stored = localStorage.getItem('vite-ui-theme');
+          const theme =
+            stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'dark';
+          const resolved =
+            theme === 'system'
+              ? window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+              : theme;
+          const root = document.documentElement;
+          root.classList.remove('light', 'dark');
+          root.classList.add(resolved);
+          root.style.colorScheme = resolved;
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

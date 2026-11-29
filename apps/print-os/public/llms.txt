@@ -1,0 +1,17 @@
+# PrintOS
+
+> PrintOS is a forward-thinking digital engineering studio specializing in high-performance web applications, scalable cloud solutions, and full-stack software development.
+
+## Core Capabilities
+- **Full-Stack Engineering**: Next.js, React, Node.js, TypeScript, Tailwind CSS, high-performance architecture.
+- **Modern UI/UX Design**: Bespoke design systems, micro-interactions, responsive and accessible interfaces.
+- **Cloud & DevOps**: Scalable infrastructure, serverless deployments, CI/CD automation, and performance tuning.
+- **Custom AI Workflows**: AI agent integrations, LLM workflows, automated business processes.
+
+## Key Pages & Links
+- [Home](https://PrintOS.com/): Overview of services, tech stack, case studies, and engineering philosophy.
+- [Contact](https://PrintOS.com/contact): Inquire about a project, hire our team, or book a discovery consultation.
+
+## Contact & Inquiries
+- Website: https://PrintOS.com
+- Contact Email: shivam@PrintOS.com / contact@contact.PrintOS.com

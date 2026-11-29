@@ -42,3 +42,9 @@
 ## 8. Changelogs
 
 - Always record changelogs inside `changelog/<app-name>/<YYYY-MM-DD>.md` (e.g. `changelog/opnix-labs/`, `changelog/opnix-labs-crm/`, `changelog/server/`) rather than creating a root `CHANGELOG.md`.
+
+## 9. Admin CRM UI Conventions (`apps/print-os-admin`)
+
+- **Tables & Dialogs for Collections**: Use `DataTable` (`@/shared`) for list/collection views (customers, drafts, orders, products, etc.), paired with `DropdownMenu` row action popups and dedicated `dialogs/` for inspecting details, updating statuses, or confirming actions.
+- **Shared & Shadcn Components Only**: Always use the project's shadcn and custom components (`Section`, `Heading`, `PageLoader` / `Loader`, `Select` with explicit capitalized labels in `SelectValue`, `Badge`, `Card`, `Calendar`, `Empty`, `Alert`, `Dialog`) instead of native `<select>`, `<input type="date">`, or plain `"Loading..."` text.
+- **Layout & Navigation**: Do not add outer `p-6` padding on pages inside `Dashboard` (use `<Section>` since `Dashboard.tsx` already provides container padding), and update the global breadcrumb in `Dashboard.tsx` instead of adding inline `← Back to ...` links.
