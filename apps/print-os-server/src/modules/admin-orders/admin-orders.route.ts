@@ -29,6 +29,8 @@ import {
 } from '../../db/schema.js';
 import { supabaseAdmin } from '../../lib/supabase.js';
 import { adminBase } from '../../orpc.js';
+import { dispatchNotification } from '../notifications/index.js';
+import { ALLOWED_ORDER_TRANSITIONS, isOrderTransitionAllowed } from './order-transitions.js';
 
 function mapOrderRow(row: typeof order.$inferSelect): OrderDTO {
   return {
@@ -465,6 +467,20 @@ const updateOrderStatus = adminBase
       throw new ORPCError('NOT_FOUND', { message: `Order "${input.orderId}" was not found.` });
     }
 
+    if (!isOrderTransitionAllowed(existing.status, input.status)) {
+      const allowed = ALLOWED_ORDER_TRANSITIONS[existing.status];
+      throw new ORPCError('BAD_REQUEST', {
+        message:
+          allowed.length > 0
+            ? `Cannot transition order from "${existing.status}" to "${input.status}". Allowed next statuses: ${allowed.join(', ')}.`
+            : `Order in "${existing.status}" state cannot be transitioned further.`,
+      });
+    }
+
+    if (existing.status === input.status) {
+      return mapOrderRow(existing);
+    }
+
     const [updated] = await context.db
       .update(order)
       .set({ status: input.status })
@@ -474,6 +490,16 @@ const updateOrderStatus = adminBase
     if (!updated) {
       throw new ORPCError('INTERNAL_SERVER_ERROR', { message: 'Failed to update order status.' });
     }
+
+    await dispatchNotification(context.db, {
+      eventKey: `order_status:${updated.id}:${updated.status}`,
+      eventType: `order.${updated.status}`,
+      recipientEmail: updated.shippingAddress.email,
+      subject: `PrintOS Order ${updated.orderNumber} — ${updated.status.replaceAll('_', ' ')}`,
+      body: `Hello ${updated.shippingAddress.fullName},\n\nYour order ${updated.orderNumber} (${updated.productName}) is now "${updated.status.replaceAll('_', ' ')}".\n\nThank you,\nPrintOS`,
+      orderId: updated.id,
+      draftOrderId: updated.draftOrderId,
+    });
 
     return mapOrderRow(updated);
   });
@@ -549,6 +575,16 @@ const confirmTestPayment = adminBase
     if (!updated) {
       throw new ORPCError('INTERNAL_SERVER_ERROR', { message: 'Failed to confirm test payment.' });
     }
+
+    await dispatchNotification(context.db, {
+      eventKey: `order_paid:${updated.id}`,
+      eventType: 'order.paid',
+      recipientEmail: updated.shippingAddress.email,
+      subject: `Payment confirmed for PrintOS Order ${updated.orderNumber}`,
+      body: `Hello ${updated.shippingAddress.fullName},\n\nWe have confirmed your payment for order ${updated.orderNumber} (${updated.productName}). Your job is ready for production.\n\nThank you,\nPrintOS`,
+      orderId: updated.id,
+      draftOrderId: updated.draftOrderId,
+    });
 
     return mapOrderRow(updated);
   });

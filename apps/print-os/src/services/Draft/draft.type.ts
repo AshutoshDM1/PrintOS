@@ -33,6 +33,7 @@ export interface ProofVersion {
   status: ProofVersionStatus;
   previewNote: string | null;
   hasProofFile: boolean;
+  fileName?: string | null;
   actedByUserId: string | null;
   actedAt: string | null;
   changeRequestNote: string | null;
@@ -59,4 +60,10 @@ export interface DraftOrder {
   checkoutAllowed: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface SignedFileUrlResult {
+  url: string;
+  fileName: string;
+  mimeType: string;
 }

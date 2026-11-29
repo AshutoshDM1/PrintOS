@@ -14,7 +14,7 @@ export function RequireAuth() {
     );
   }
 
-  if (!session?.user) {
+  if (!session?.user || session.user.role === 'customer') {
     return <Navigate to="/" replace state={{ from: location }} />;
   }
 

@@ -3,16 +3,18 @@ import AppProvider from '@/components/Provider';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { ArchiveList } from '@/modules/Archive/ArchiveList';
 import { CatalogManager } from '@/modules/Catalog/CatalogManager';
 import { ProductEditor } from '@/modules/Catalog/ProductEditor';
 import { CustomersList } from '@/modules/Customers/CustomersList';
 import { CustomerDetail } from '@/modules/Customers/CustomerDetail';
+import { NotificationsList } from '@/modules/Notifications/NotificationsList';
 import { AdminOrdersList } from '@/modules/Orders/AdminOrdersList';
 import { DraftsList } from '@/modules/Orders/DraftsList';
 import { Dashboard } from '@/modules/Dashboard/Dashboard';
 import { Overview } from '@/modules/Overview/Overview';
 import { Profiles } from '@/modules/Profiles/Profiles';
-import { Settings } from '@/modules/Settings/Settings';
+import { UsersList } from '@/modules/Users/UsersList';
 import { SignIn } from '@/modules/Auth/SignIn/SignIn';
 import { SignUp } from '@/modules/Auth/SignUp/SignUp';
 import { AuthLayout, ErrorPage, RequireAuth } from '@/shared';
@@ -69,12 +71,20 @@ const router = createBrowserRouter([
             element: <ProductEditor />,
           },
           {
-            path: 'profiles',
-            element: <Profiles />,
+            path: 'archive',
+            element: <ArchiveList />,
           },
           {
-            path: 'settings',
-            element: <Settings />,
+            path: 'notifications',
+            element: <NotificationsList />,
+          },
+          {
+            path: 'users',
+            element: <UsersList />,
+          },
+          {
+            path: 'profiles',
+            element: <Profiles />,
           },
         ],
       },

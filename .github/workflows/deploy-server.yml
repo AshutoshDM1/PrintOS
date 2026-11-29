@@ -3,7 +3,7 @@ name: Deploy Backend Server
 on:
   push:
     branches:
-      - main
+      - test
     paths:
       - 'apps/server/**'
       - 'packages/api-contract/**'

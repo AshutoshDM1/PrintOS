@@ -10,7 +10,6 @@ import { openapi } from '@orpc/openapi';
 import { ORPCError } from '@orpc/server';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
-import { z } from 'zod';
 import { customerAddress, customerProfile, draftOrder, order } from '../../db/schema.js';
 import { supabaseAdmin } from '../../lib/supabase.js';
 import { authedBase } from '../../orpc.js';
@@ -111,7 +110,6 @@ const getMe = authedBase
       description: 'Get the authenticated customer profile, addresses, and order/draft counts.',
     }),
   )
-  .input(z.void())
   .output(customerProfileMeSchema)
   .handler(async ({ context }) => {
     return buildProfileResponse(context.db, context.user.id, context.user.email, context.user.name);

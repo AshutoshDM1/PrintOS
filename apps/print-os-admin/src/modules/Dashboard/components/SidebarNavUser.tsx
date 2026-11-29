@@ -1,9 +1,6 @@
 import {
-  CheckmarkBadge01Icon,
-  Home01Icon,
   Logout01Icon,
   Notification01Icon,
-  Settings01Icon,
   UnfoldMoreIcon,
   UserCircleIcon,
 } from '@hugeicons/core-free-icons';
@@ -27,7 +24,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { authClient } from '@/lib/auth-client';
-import { DEFAULT_AVATAR_URL, type SidebarUser, showComingSoonToast } from './sidebar-config';
+import { DEFAULT_AVATAR_URL, type SidebarUser } from './sidebar-config';
 
 function UserIdentity({ user }: { user: SidebarUser }) {
   return (
@@ -93,35 +90,13 @@ export function SidebarNavUser({ user }: { user: SidebarUser }) {
                 <HugeiconsIcon icon={UserCircleIcon} strokeWidth={2} />
                 <span>Profile</span>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => showComingSoonToast('Account')}>
-                <HugeiconsIcon icon={CheckmarkBadge01Icon} strokeWidth={2} />
-                <span>Account</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => showComingSoonToast('Notifications')}>
+              <DropdownMenuItem render={<Link to="/dashboard/notifications" />}>
                 <HugeiconsIcon icon={Notification01Icon} strokeWidth={2} />
                 <span>Notifications</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                render={
-                  <Link
-                    to="#"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      showComingSoonToast('Settings');
-                    }}
-                  />
-                }
-              >
-                <HugeiconsIcon icon={Settings01Icon} strokeWidth={2} />
-                <span>Settings</span>
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem render={<Link to="/" />}>
-                <HugeiconsIcon icon={Home01Icon} strokeWidth={2} />
-                <span>Sign In Page</span>
-              </DropdownMenuItem>
               <DropdownMenuItem variant="destructive" onClick={handleSignOut}>
                 <HugeiconsIcon icon={Logout01Icon} strokeWidth={2} />
                 <span>Log out</span>

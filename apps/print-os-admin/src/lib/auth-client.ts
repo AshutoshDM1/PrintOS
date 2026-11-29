@@ -9,7 +9,7 @@ export interface AuthSessionData {
     email: string;
     name: string;
     image?: string | null;
-    role: 'admin' | 'member';
+    role: 'admin' | 'member' | 'customer';
     emailVerified: boolean;
     createdAt: Date;
   };
@@ -19,7 +19,17 @@ function mapSession(session: Session | null): AuthSessionData | null {
   if (!session) return null;
   const u = session.user;
   const meta = u.user_metadata ?? {};
-  const role = u.app_metadata?.role === 'admin' ? 'admin' : 'member';
+  const appRole = u.app_metadata?.role;
+  const role: 'admin' | 'member' | 'customer' =
+    appRole === 'admin'
+      ? 'admin'
+      : appRole === 'member'
+        ? 'member'
+        : appRole === 'customer'
+          ? 'customer'
+          : meta.signup_source === 'crm' || meta.role === 'member'
+            ? 'member'
+            : 'customer';
   return {
     session: {
       ...session,

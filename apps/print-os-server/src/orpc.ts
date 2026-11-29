@@ -7,7 +7,7 @@ export interface AuthUser {
   id: string;
   email: string;
   name: string;
-  role: 'admin' | 'member';
+  role: 'admin' | 'member' | 'customer';
 }
 
 export interface Context {
@@ -36,12 +36,22 @@ export const requireAuth = base.middleware(async ({ context, next }) => {
 
   const meta = data.user.user_metadata ?? {};
   const appRole = data.user.app_metadata?.role;
+  const resolvedRole: AuthUser['role'] =
+    appRole === 'admin'
+      ? 'admin'
+      : appRole === 'member'
+        ? 'member'
+        : appRole === 'customer'
+          ? 'customer'
+          : meta.signup_source === 'crm' || meta.role === 'member'
+            ? 'member'
+            : 'customer';
 
   const authUser: AuthUser = {
     id: data.user.id,
     email: data.user.email ?? '',
     name: (meta.full_name as string) || (meta.name as string) || data.user.email || 'User',
-    role: appRole === 'admin' ? 'admin' : 'member',
+    role: resolvedRole,
   };
 
   return next({

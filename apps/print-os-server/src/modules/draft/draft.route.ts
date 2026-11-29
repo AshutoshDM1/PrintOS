@@ -8,15 +8,23 @@ import {
   type DraftOrderDTO,
   draftIdInputSchema,
   draftOrderSchema,
+  draftProofSignedUrlInputSchema,
   listDraftsOutputSchema,
   MAX_ARTWORK_SIZE_BYTES,
   requestProofChangesInputSchema,
+  signedFileUrlOutputSchema,
 } from '@print-os/api-contract';
 import { openapi } from '@orpc/openapi';
 import { ORPCError } from '@orpc/server';
 import { and, desc, eq, ne } from 'drizzle-orm';
 import type { Database } from '../../db/index.js';
-import { artworkUpload, draftOrder, proofVersion, quoteSnapshot } from '../../db/schema.js';
+import {
+  artworkUpload,
+  customerProfile,
+  draftOrder,
+  proofVersion,
+  quoteSnapshot,
+} from '../../db/schema.js';
 import { supabaseAdmin } from '../../lib/supabase.js';
 import { authedBase } from '../../orpc.js';
 
@@ -221,6 +229,22 @@ const createDraft = authedBase
   .input(createDraftOrderInputSchema)
   .output(draftOrderSchema)
   .handler(async ({ context, input }) => {
+    const [profile] = await context.db
+      .select({
+        companyName: customerProfile.companyName,
+        phone: customerProfile.phone,
+      })
+      .from(customerProfile)
+      .where(eq(customerProfile.userId, context.user.id))
+      .limit(1);
+
+    if (!profile?.companyName?.trim() || !profile?.phone?.trim()) {
+      throw new ORPCError('BAD_REQUEST', {
+        message:
+          'Please complete your profile with your Company Name and Phone Number before creating an order.',
+      });
+    }
+
     const [quote] = await context.db
       .select()
       .from(quoteSnapshot)
@@ -413,11 +437,101 @@ const requestProofChanges = authedBase
     return loadOwnedDraft(context.db, draft.id, context.user.id);
   });
 
+const getArtworkSignedUrl = authedBase
+  .meta(
+    openapi({
+      method: 'GET',
+      path: '/drafts/{draftId}/artwork-url',
+      tags: ['Drafts'],
+      summary: 'Generate a short-lived signed URL for the customer’s own uploaded artwork',
+    }),
+  )
+  .input(draftIdInputSchema)
+  .output(signedFileUrlOutputSchema)
+  .handler(async ({ context, input }) => {
+    const owned = await loadOwnedDraft(context.db, input.draftId, context.user.id);
+    const [artwork] = await context.db
+      .select()
+      .from(artworkUpload)
+      .where(and(eq(artworkUpload.id, owned.artworkId), eq(artworkUpload.userId, context.user.id)))
+      .limit(1);
+
+    if (!artwork) {
+      throw new ORPCError('NOT_FOUND', { message: 'Artwork upload record not found.' });
+    }
+
+    const { data, error } = await supabaseAdmin.storage
+      .from(artwork.storageBucket)
+      .createSignedUrl(artwork.storagePath, 300);
+
+    if (error || !data?.signedUrl) {
+      throw new ORPCError('INTERNAL_SERVER_ERROR', {
+        message: error?.message ?? 'Failed to create signed artwork URL.',
+      });
+    }
+
+    return {
+      url: data.signedUrl,
+      fileName: artwork.fileName,
+      mimeType: artwork.mimeType,
+    };
+  });
+
+const getProofSignedUrl = authedBase
+  .meta(
+    openapi({
+      method: 'GET',
+      path: '/drafts/{draftId}/proofs/{proofVersionId}/signed-url',
+      tags: ['Drafts'],
+      summary: 'Generate a short-lived signed URL for an attached proof version on an owned draft',
+    }),
+  )
+  .input(draftProofSignedUrlInputSchema)
+  .output(signedFileUrlOutputSchema)
+  .handler(async ({ context, input }) => {
+    const owned = await loadOwnedDraft(context.db, input.draftId, context.user.id);
+    const [proof] = await context.db
+      .select()
+      .from(proofVersion)
+      .where(
+        and(eq(proofVersion.id, input.proofVersionId), eq(proofVersion.draftOrderId, owned.id)),
+      )
+      .limit(1);
+
+    if (!proof) {
+      throw new ORPCError('NOT_FOUND', { message: 'Proof version not found for this draft.' });
+    }
+
+    if (!proof.storageBucket || !proof.storagePath) {
+      throw new ORPCError('BAD_REQUEST', {
+        message: 'This proof version does not have an attached proof file.',
+      });
+    }
+
+    const { data, error } = await supabaseAdmin.storage
+      .from(proof.storageBucket)
+      .createSignedUrl(proof.storagePath, 300);
+
+    if (error || !data?.signedUrl) {
+      throw new ORPCError('INTERNAL_SERVER_ERROR', {
+        message: error?.message ?? 'Failed to create signed proof URL.',
+      });
+    }
+
+    return {
+      url: data.signedUrl,
+      fileName: proof.fileName ?? `proof-v${proof.versionNumber}`,
+      mimeType: proof.mimeType ?? 'application/octet-stream',
+    };
+  });
+
 export const draft = {
   uploadArtwork,
   createDraft,
   listDrafts,
   getDraft,
+  getArtworkSignedUrl,
+  getProofSignedUrl,
   approveProof,
   requestProofChanges,
 };

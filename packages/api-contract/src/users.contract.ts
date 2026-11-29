@@ -1,7 +1,7 @@
 import { oc } from '@orpc/contract';
 import * as z from 'zod';
 
-export const userRoleSchema = z.enum(['member', 'admin']);
+export const userRoleSchema = z.enum(['customer', 'member', 'admin']);
 
 export const workspaceUserSchema = z.object({
   id: z.string(),

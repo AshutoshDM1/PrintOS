@@ -23,6 +23,11 @@ export {
   type TimeParts,
 } from './DateTimePicker/DateTimePicker';
 export { ErrorPage } from './ErrorPage/ErrorPage';
+export {
+  FilePreviewDialog,
+  type FilePreviewDialogProps,
+  type PreviewFileData,
+} from './FilePreviewDialog/FilePreviewDialog';
 export { FormInput, type FormInputProps } from './FormInput/FormInput';
 export { Heading, type HeadingProps } from './Heading/Heading';
 export { Loader, PageLoader, type PageLoaderProps, type SharedLoaderProps } from './Loader/Loader';

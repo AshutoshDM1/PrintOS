@@ -10,9 +10,10 @@ import {
 import { openapi } from '@orpc/openapi';
 import { ORPCError } from '@orpc/server';
 import { and, desc, eq } from 'drizzle-orm';
-import { artworkUpload, draftOrder, proofVersion } from '../../db/schema.js';
+import { artworkUpload, customerProfile, draftOrder, proofVersion } from '../../db/schema.js';
 import { supabaseAdmin } from '../../lib/supabase.js';
 import { adminBase } from '../../orpc.js';
+import { dispatchNotification } from '../notifications/index.js';
 
 const PRIVATE_PROOF_BUCKET = 'printos-proofs-private';
 
@@ -190,6 +191,26 @@ const uploadAndPublish = adminBase
       .from(proofVersion)
       .where(eq(proofVersion.draftOrderId, draft.id))
       .orderBy(desc(proofVersion.versionNumber));
+
+    const latestProofRow = updatedProofs[0];
+    if (latestProofRow) {
+      const [cust] = await context.db
+        .select({ email: customerProfile.email, fullName: customerProfile.fullName })
+        .from(customerProfile)
+        .where(eq(customerProfile.userId, draft.userId))
+        .limit(1);
+
+      if (cust?.email) {
+        await dispatchNotification(context.db, {
+          eventKey: `proof_ready:${latestProofRow.id}`,
+          eventType: 'proof.ready',
+          recipientEmail: cust.email,
+          subject: `Proof v${latestProofRow.versionNumber} ready for ${draft.productName}`,
+          body: `Hello ${cust.fullName},\n\nPrepress proof v${latestProofRow.versionNumber} for ${draft.productName} is ready for your review and approval.\n\nThank you,\nPrintOS`,
+          draftOrderId: draft.id,
+        });
+      }
+    }
 
     const formatted = updatedProofs.map((p) => ({
       id: p.id,

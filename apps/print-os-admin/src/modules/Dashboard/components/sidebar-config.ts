@@ -1,5 +1,5 @@
 import type * as React from 'react';
-import { BookOpen, Briefcase, Envelope, Gear, Users, Widget } from 'reicon-react';
+import { BookOpen, Briefcase, Envelope, Users, Widget } from 'reicon-react';
 import { toast } from 'sonner';
 
 export type NavIconComponent = React.ComponentType<{
@@ -53,7 +53,7 @@ export const CRM_NAV_ITEMS: NavMainItem[] = [
     exact: false,
   },
   {
-    title: 'Drafts & Proofs',
+    title: 'Drafts',
     url: '/dashboard/drafts',
     icon: Briefcase,
     exact: false,
@@ -65,41 +65,33 @@ export const CRM_NAV_ITEMS: NavMainItem[] = [
     exact: false,
   },
   {
-    title: 'Catalog & Pricing',
+    title: 'Catalog',
     url: '/dashboard/catalog',
     icon: Widget,
     exact: false,
   },
   {
-    title: 'Leads',
-    url: '#',
-    icon: Envelope,
-    comingSoon: true,
-    items: [
-      { title: 'All Leads', url: '#', comingSoon: true },
-      { title: 'New Inquiries', url: '#', comingSoon: true },
-      { title: 'Follow-ups', url: '#', comingSoon: true },
-    ],
+    title: 'Archive',
+    url: '/dashboard/archive',
+    icon: Briefcase,
+    exact: false,
   },
   {
-    title: 'Case Studies',
-    url: '#',
-    icon: Briefcase,
-    comingSoon: true,
-    items: [
-      { title: 'All Studies', url: '#', comingSoon: true },
-      { title: 'New Case Study', url: '#', comingSoon: true },
-    ],
+    title: 'Notifications',
+    url: '/dashboard/notifications',
+    icon: Envelope,
+    exact: false,
+  },
+  {
+    title: 'Users',
+    url: '/dashboard/users',
+    icon: Users,
+    exact: false,
   },
   {
     title: 'Profiles',
     url: '/dashboard/profiles',
     icon: Users,
-  },
-  {
-    title: 'Settings',
-    url: '/dashboard/settings',
-    icon: Gear,
   },
 ];
 

@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { AuthLayout } from '@/modules/Auth/components/AuthLayout';
 import { SignIn } from '@/modules/Auth/SignIn/SignIn';
+import { PageLoader } from '@/shared';
 
 export const metadata: Metadata = {
   title: 'Sign In',
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 export default function SignInPage() {
   return (
     <AuthLayout>
-      <Suspense fallback={<div className="h-72 animate-pulse rounded-2xl bg-muted" />}>
+      <Suspense fallback={<PageLoader />}>
         <SignIn />
       </Suspense>
     </AuthLayout>

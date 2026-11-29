@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import type { AdminOrderSummaryDTO, ProductionOutputFormat } from '@print-os/api-contract';
-import { AlertCircle, Download, FileCog, Lock, RefreshCw } from 'lucide-react';
+import { AlertCircle, Download, Eye, FileCog, Lock, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -23,7 +23,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { PageLoader } from '@/shared';
+import { FilePreviewDialog, PageLoader, type PreviewFileData } from '@/shared';
 import {
   useGenerateProductionFilesMutation,
   useProductionArtifactSignedUrlMutation,
@@ -49,6 +49,7 @@ export function ProductionWorkspaceDialog({
 }: ProductionWorkspaceDialogProps) {
   const [outputFormat, setOutputFormat] = useState<ProductionOutputFormat>('both');
   const [csvText, setCsvText] = useState('');
+  const [previewFile, setPreviewFile] = useState<PreviewFileData | null>(null);
 
   const { data, isLoading, isError, error, refetch } = useProductionWorkspaceQuery(
     order?.id ?? '',
@@ -85,12 +86,16 @@ export function ProductionWorkspaceDialog({
     }
   };
 
-  const handleDownloadArtifact = async (artifactId: string) => {
+  const handleDownloadArtifact = async (artifactId: string, preview = false) => {
     try {
       const res = await signedUrlMutation.mutateAsync({ orderId: order.id, artifactId });
-      window.open(res.url, '_blank', 'noopener,noreferrer');
+      if (preview) {
+        setPreviewFile({ ...res, title: `Production Output · ${order.orderNumber}` });
+      } else {
+        window.open(res.url, '_blank', 'noopener,noreferrer');
+      }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Unable to download production artifact.');
+      toast.error(err instanceof Error ? err.message : 'Unable to access production artifact.');
     }
   };
 
@@ -272,16 +277,28 @@ export function ProductionWorkspaceDialog({
                                   {art.dpi} DPI · {(art.sizeBytes / 1024).toFixed(1)} KB
                                 </p>
                               </div>
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                disabled={!data.downloadsUnlocked || signedUrlMutation.isPending}
-                                onClick={() => void handleDownloadArtifact(art.id)}
-                              >
-                                <Download className="size-3.5" aria-hidden="true" />
-                                Download
-                              </Button>
+                              <div className="flex items-center gap-1.5">
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  disabled={!data.downloadsUnlocked || signedUrlMutation.isPending}
+                                  onClick={() => void handleDownloadArtifact(art.id, true)}
+                                >
+                                  <Eye className="size-3.5" aria-hidden="true" />
+                                  Preview
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  disabled={!data.downloadsUnlocked || signedUrlMutation.isPending}
+                                  onClick={() => void handleDownloadArtifact(art.id, false)}
+                                >
+                                  <Download className="size-3.5" aria-hidden="true" />
+                                  Download
+                                </Button>
+                              </div>
                             </div>
                           ))}
                         </div>
@@ -300,6 +317,14 @@ export function ProductionWorkspaceDialog({
           </Button>
         </DialogFooter>
       </DialogContent>
+
+      <FilePreviewDialog
+        file={previewFile}
+        open={Boolean(previewFile)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setPreviewFile(null);
+        }}
+      />
     </Dialog>
   );
 }

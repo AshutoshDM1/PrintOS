@@ -8,6 +8,7 @@ import { FontChanger, FontInitializer } from '@/components/font-changer';
 import { Providers } from '@/components/providers';
 import { SmoothScroll } from '@/components/smooth-scroll';
 import { CookieConsent, Footer, Navbar } from '@/shared';
+import { CompleteProfileDialog } from '@/modules/Profile/dialogs/CompleteProfileDialog';
 import ThemeToggleBtn from '@/components/theme-toggle-btn';
 
 export function AppProvider({ children }: { children: ReactNode }) {
@@ -25,6 +26,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           <Footer />
         </SmoothScroll>
         <CookieConsent />
+        <CompleteProfileDialog />
       </Providers>
       <Analytics />
       <SpeedInsights />

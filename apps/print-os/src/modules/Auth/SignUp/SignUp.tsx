@@ -54,9 +54,12 @@ export function SignUp() {
         email: validation.data.email,
         password: validation.data.password,
         options: {
+          emailRedirectTo: `${window.location.origin}${redirectTo}`,
           data: {
             full_name: validation.data.name,
             avatar_url: DEFAULT_SIGNUP_AVATAR_URL,
+            signup_source: 'storefront',
+            role: 'customer',
           },
         },
       });
