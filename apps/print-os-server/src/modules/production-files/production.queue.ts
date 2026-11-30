@@ -12,6 +12,7 @@ import {
 } from '../../db/schema.js';
 import { createRedisConnection } from '../../lib/redis.js';
 import { supabaseAdmin } from '../../lib/supabase.js';
+import { SEED_PRODUCT_TEMPLATES } from '../catalog/seed/catalog.seed.js';
 import { generateProductionOutputs } from './generator.js';
 import { parseVariableDataCsv } from './variable-data.js';
 
@@ -74,11 +75,23 @@ export async function executeProductionJob(database: Database, jobId: string): P
       );
     }
 
-    const [template] = await database
+    let [template] = await database
       .select()
       .from(catalogProductTemplate)
       .where(eq(catalogProductTemplate.productId, ord.productId))
       .limit(1);
+
+    if (!template) {
+      const seedTpl = SEED_PRODUCT_TEMPLATES.find((t) => t.productId === ord.productId);
+      if (seedTpl) {
+        await database.insert(catalogProductTemplate).values(seedTpl).onConflictDoNothing();
+        [template] = await database
+          .select()
+          .from(catalogProductTemplate)
+          .where(eq(catalogProductTemplate.productId, ord.productId))
+          .limit(1);
+      }
+    }
 
     if (!template) {
       throw new Error(

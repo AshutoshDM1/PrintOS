@@ -9,7 +9,6 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -103,8 +102,10 @@ export function ProductionWorkspaceDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <div className="flex flex-wrap items-center gap-2 pr-8">
-            <DialogTitle>Production Files · {order.orderNumber}</DialogTitle>
+          <div className="flex flex-wrap items-center gap-2.5 pr-8">
+            <DialogTitle className="font-medium">
+              Production Files · {order.orderNumber}
+            </DialogTitle>
             {data?.downloadsUnlocked ? (
               <Badge
                 variant="outline"
@@ -123,8 +124,7 @@ export function ProductionWorkspaceDialog({
             )}
           </div>
           <DialogDescription>
-            {order.productName} · Generate and download printer-ready PDF/PNG artifacts for the
-            approved proof version.
+            {order.productName} · Printer-ready PDF/PNG artifacts
           </DialogDescription>
         </DialogHeader>
 
@@ -158,18 +158,21 @@ export function ProductionWorkspaceDialog({
 
             <form
               onSubmit={handleGenerate}
-              className="space-y-3 rounded-2xl border border-border p-4"
+              className="space-y-3 rounded-2xl border border-border bg-muted/20 p-4"
             >
-              <div className="flex flex-wrap items-end gap-3">
-                <div className="min-w-52 flex-1 space-y-1.5">
-                  <Label className="text-xs text-muted-foreground">Output format</Label>
+              <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+                <div className="flex-1">
+                  <Label className="text-xs text-muted-foreground mb-2">Output format</Label>
                   <Select
                     value={outputFormat}
                     onValueChange={(val) => {
                       if (val) setOutputFormat(val as ProductionOutputFormat);
                     }}
                   >
-                    <SelectTrigger className="w-full" aria-label="Output format">
+                    <SelectTrigger
+                      className="w-full border-border bg-background"
+                      aria-label="Output format"
+                    >
                       <SelectValue>{FORMAT_LABELS[outputFormat]}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
@@ -182,12 +185,12 @@ export function ProductionWorkspaceDialog({
 
                 <Button
                   type="submit"
-                  size="sm"
+                  className="h-10 shrink-0 px-4"
                   disabled={
                     !data.hasConfirmedSpec || !data.downloadsUnlocked || generateMutation.isPending
                   }
                 >
-                  <FileCog className="size-3.5" aria-hidden="true" />
+                  <FileCog className="size-4" aria-hidden="true" />
                   {generateMutation.isPending ? 'Queuing...' : 'Generate Production Files'}
                 </Button>
               </div>
@@ -216,21 +219,21 @@ export function ProductionWorkspaceDialog({
               )}
             </form>
 
-            <div className="space-y-2">
+            <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-medium text-foreground">
                   Generation Jobs ({data.jobs.length})
                 </p>
-                <Button type="button" variant="ghost" size="sm" onClick={() => refetch()}>
-                  <RefreshCw className="size-3.5" aria-hidden="true" />
+                <Button type="button" variant="outline" size="xs" onClick={() => refetch()}>
+                  <RefreshCw className="size-3" aria-hidden="true" />
                   Refresh
                 </Button>
               </div>
 
               {data.jobs.length === 0 ? (
-                <p className="text-xs text-muted-foreground">
+                <div className="rounded-xl border border-dashed border-border bg-muted/20 py-6 text-center text-xs text-muted-foreground">
                   No production files generated for this order yet.
-                </p>
+                </div>
               ) : (
                 <div className="space-y-2.5">
                   {data.jobs.map((job) => (
@@ -310,12 +313,6 @@ export function ProductionWorkspaceDialog({
             </div>
           </div>
         )}
-
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            Close
-          </Button>
-        </DialogFooter>
       </DialogContent>
 
       <FilePreviewDialog

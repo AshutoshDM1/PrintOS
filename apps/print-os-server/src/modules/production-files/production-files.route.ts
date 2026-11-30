@@ -21,6 +21,7 @@ import {
 } from '../../db/schema.js';
 import { supabaseAdmin } from '../../lib/supabase.js';
 import { adminBase } from '../../orpc.js';
+import { SEED_PRODUCT_TEMPLATES } from '../catalog/seed/catalog.seed.js';
 import { enqueueProductionJob } from './production.queue.js';
 import { parseVariableDataCsv } from './variable-data.js';
 
@@ -67,11 +68,23 @@ function mapJobRow(
 }
 
 async function getSpecValidation(database: Database, productId: string) {
-  const [template] = await database
+  let [template] = await database
     .select()
     .from(catalogProductTemplate)
     .where(eq(catalogProductTemplate.productId, productId))
     .limit(1);
+
+  if (!template) {
+    const seedTpl = SEED_PRODUCT_TEMPLATES.find((t) => t.productId === productId);
+    if (seedTpl) {
+      await database.insert(catalogProductTemplate).values(seedTpl).onConflictDoNothing();
+      [template] = await database
+        .select()
+        .from(catalogProductTemplate)
+        .where(eq(catalogProductTemplate.productId, productId))
+        .limit(1);
+    }
+  }
 
   if (!template) {
     return {
