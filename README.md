@@ -24,6 +24,31 @@ Configure custom print products, upload artwork, review proofs, process payments
 
 **PrintOS** is a full-stack, production-ready print-on-demand platform composed of three coordinated applications: a customer-facing **Storefront** (`Next.js`), an internal **Admin CRM** (`React + Vite`), and a **Backend API Server** (`Express 5 + oRPC + PostgreSQL`). It covers the complete lifecycle from custom product configuration and artwork proof approvals to checkout, production tracking, and transactional email notifications.
 
+## Reviewer Test Credentials
+
+Use the following demo accounts and Razorpay Test Mode card details to test the complete end-to-end flow (Storefront → Design Studio → Draft & Proof Approval → Admin CRM → Checkout & Payment):
+
+### 1. Storefront (`apps/print-os`)
+
+- **URL:** [https://print-os-prod.vercel.app/](https://print-os-prod.vercel.app/) (Local: `http://localhost:3000`)
+- **Email:** `customer@printos.demo`
+- **Password:** `PrintOS@1234`
+
+### 2. Admin CRM (`apps/print-os-admin`)
+
+- **URL:** [https://print-os-admin.vercel.app/](https://print-os-admin.vercel.app/) (Local: `http://localhost:5173`)
+- **Email:** `admin@printos.demo`
+- **Password:** `PrintOS@1234`
+
+### 3. Razorpay Test Mode Card (Checkout)
+
+- **Card Number (Visa Test):** `4100 2800 0000 1007`
+- **Expiry Date:** Any future date (e.g. `12/28`)
+- **CVV:** `123`
+- **Mock Bank OTP (Success):** Any 4–10 digits (e.g. `1234`)
+
+> **Note:** Seeded credentials are created automatically when running `pnpm --filter print-os-server db:seed`. Razorpay test cards require Test Mode API keys (`rzp_test_...`).
+
 ## Features
 
 - **Unified Authentication** — Powered by [Supabase Auth](https://supabase.com/) (Email/Password & Google OAuth) across both the Storefront and Admin CRM.
