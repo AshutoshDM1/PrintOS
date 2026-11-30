@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { RefreshCw } from 'lucide-react';
 import type { CustomerSummaryDTO } from '@print-os/api-contract';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -46,7 +47,7 @@ export function CustomersList() {
   const [page, setPage] = useState(1);
   const limit = 20;
 
-  const { data, isLoading, isError, error } = useCustomersQuery({
+  const { data, isLoading, isError, error, refetch } = useCustomersQuery({
     search: search.trim() || undefined,
     page,
     limit,
@@ -62,18 +63,26 @@ export function CustomersList() {
           description="Search and manage PrintOS customer profiles, addresses, and staff notes."
           badge={data?.total}
         />
-        <div className="w-full space-y-1 sm:w-72">
-          <p className="text-xs text-muted-foreground">Search by name, email, company, or phone</p>
-          <Input
-            type="search"
-            placeholder="Search customers..."
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            aria-label="Search customers"
-          />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="w-full space-y-1 sm:w-72">
+            <p className="text-xs text-muted-foreground">
+              Search by name, email, company, or phone
+            </p>
+            <Input
+              type="search"
+              placeholder="Search customers..."
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              aria-label="Search customers"
+            />
+          </div>
+          <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
+            <RefreshCw className="size-3.5" aria-hidden="true" />
+            Refresh
+          </Button>
         </div>
       </div>
 

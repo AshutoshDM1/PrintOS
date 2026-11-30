@@ -45,7 +45,7 @@ export const Loader: React.FC<LoaderProps> = ({
         >
           <svg
             className={cn('w-full h-full', !reduceMotion && 'animate-spin')}
-            style={{ animationDuration: '2.5s' }}
+            style={{ animationDuration: '0.85s' }}
             viewBox="0 0 40 40"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"

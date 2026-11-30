@@ -12,8 +12,8 @@ import { GoogleIcon } from '@/shared/Icons/Icons';
 import { type SignInValues, signInSchema } from '../components/auth.schema';
 
 const INITIAL_VALUES: SignInValues = {
-  email: '',
-  password: '',
+  email: 'customer@printos.demo',
+  password: 'PrintOS@1234',
 };
 
 export function SignIn() {

@@ -18,3 +18,13 @@ export function useSaveDesign() {
     },
   });
 }
+
+export function useDeleteDesign() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (designId: string) => designService.deleteDesign(designId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['designs'] });
+    },
+  });
+}

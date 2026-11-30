@@ -490,7 +490,7 @@ export function ProductDetail({ categorySlug, productSlug }: ProductDetailProps)
                     </div>
 
                     {useCustomSize && (
-                      <div className="grid grid-cols-3 gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <div>
                           <label
                             htmlFor="custom-width"

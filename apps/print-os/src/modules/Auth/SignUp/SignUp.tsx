@@ -4,6 +4,14 @@ import { type FormEvent, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
 import { useZodForm } from '@/hooks/useZodForm';
 import { getSupabaseClient } from '@/lib/supabase';
@@ -15,10 +23,13 @@ import {
   signUpSchema,
 } from '../components/auth.schema';
 
+const DEMO_CUSTOMER_EMAIL = 'customer@printos.demo';
+const DEMO_CUSTOMER_PASSWORD = 'PrintOS@1234';
+
 const INITIAL_VALUES: SignUpValues = {
-  name: '',
-  email: '',
-  password: '',
+  name: 'Demo Customer',
+  email: DEMO_CUSTOMER_EMAIL,
+  password: DEMO_CUSTOMER_PASSWORD,
 };
 
 export function SignUp() {
@@ -30,6 +41,7 @@ export function SignUp() {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmationSent, setConfirmationSent] = useState(false);
+  const [showDemoDialog, setShowDemoDialog] = useState(true);
 
   const { values, errors, setFieldValue, handleBlur, validate } = useZodForm({
     schema: signUpSchema,
@@ -228,6 +240,47 @@ export function SignUp() {
           Sign in
         </Link>
       </p>
+
+      <Dialog open={showDemoDialog} onOpenChange={setShowDemoDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="font-heading font-medium">
+              Reviewer Demo Credentials
+            </DialogTitle>
+            <DialogDescription>
+              Use the pre-filled customer account on Sign In to test ordering, proofing, and
+              checkout immediately, or continue creating a new account.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="rounded-xl border border-border bg-secondary/40 p-3.5 text-xs space-y-1">
+            <p>
+              <span className="text-muted-foreground">Customer Email:</span>{' '}
+              <span className="font-medium text-foreground">{DEMO_CUSTOMER_EMAIL}</span>
+            </p>
+            <p>
+              <span className="text-muted-foreground">Password:</span>{' '}
+              <span className="font-medium text-foreground">{DEMO_CUSTOMER_PASSWORD}</span>
+            </p>
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setShowDemoDialog(false)}>
+              Continue Sign Up
+            </Button>
+            <Button
+              type="button"
+              onClick={() =>
+                router.push(
+                  redirectTo !== '/'
+                    ? `/sign-in?redirect=${encodeURIComponent(redirectTo)}`
+                    : '/sign-in',
+                )
+              }
+            >
+              Go to Sign In
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

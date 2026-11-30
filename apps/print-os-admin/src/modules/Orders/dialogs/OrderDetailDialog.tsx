@@ -58,7 +58,7 @@ export function OrderDetailDialog({
               <p className="text-muted-foreground">Customer</p>
               <Link
                 to={`/dashboard/customers/${order.userId}`}
-                className="font-medium text-primary hover:underline"
+                className="inline-block font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
               >
                 {displayCustomerName}
               </Link>
@@ -92,7 +92,13 @@ export function OrderDetailDialog({
             </div>
           )}
 
-          <div className="rounded-xl border border-border p-3.5 space-y-1.5 text-xs">
+          <div className="rounded-xl border border-border p-3.5 space-y-1.5 text-xs tabular-nums">
+            <div className="flex items-center justify-between pb-1.5 border-b border-border/60">
+              <span className="font-medium text-foreground">Payment &amp; Breakdown</span>
+              <Badge variant="outline" className="capitalize">
+                {order.paymentProvider.replaceAll('_', ' ')}
+              </Badge>
+            </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">
                 {order.quantity.toLocaleString()} pcs ×{' '}

@@ -193,7 +193,9 @@ export function AdminOrdersList() {
   const handleStatusChange = async (orderId: string, nextStatus: OrderStatus) => {
     try {
       await updateStatusMutation.mutateAsync({ orderId, status: nextStatus });
-      toast.success(`Order updated to "${getOrderWorkflowMeta(nextStatus).label}"`);
+      toast.success(`Order updated to "${getOrderWorkflowMeta(nextStatus).label}"`, {
+        description: `Workflow status synced for order ${orderId}.`,
+      });
       setStatusOrder(null);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to update status.');
@@ -203,7 +205,9 @@ export function AdminOrdersList() {
   const handleConfirmTestPayment = async (orderId: string) => {
     try {
       await confirmPaymentMutation.mutateAsync(orderId);
-      toast.success('Test payment confirmed via idempotent webhook.');
+      toast.success('Test payment confirmed', {
+        description: 'Payment captured via idempotent webhook. Order is ready for production.',
+      });
       setPaymentOrder(null);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to confirm test payment.');

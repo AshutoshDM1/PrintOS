@@ -99,3 +99,49 @@ Skip these production-grade items to avoid unnecessary work:
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------- |
 | **Phase 1** | Activate Trophies & Laser-cut Work, fix proof-matched print output, payment retry & quote refresh, printable invoice, role verification script | Low    | 01, 03, 04, 05       |
 | **Phase 2** | Custom W×H & orientation pricing, lightweight canvas designer, minimal `saved_designs` CRUD                                                    | Medium | 01, 02, 04           |
+| **Phase 3** | Designer safe-margin guides, `.ai` upload support, Saved Designs library in `/orders`, invoice quick-link                                      | Low    | 06, 09, 10           |
+| **Phase 4** | Division-filterable Print Work Gallery, mobile (`375px`) ordering flow check & responsive fixes                                                | Low    | 12                   |
+
+---
+
+## Phase 3: Designer Safe-Margins, `.ai` Support & Saved-Design Management
+
+**Goal:** Close the remaining gaps in PRD sections **06, 09, and 10** with minimal, assignment-sized additions.
+
+### 3.1 Print-Area Safe-Margin Guide in `SimpleDesigner.tsx` (PRD 06)
+
+- **What to do:**
+  - Draw a dashed safe-margin boundary inside `SimpleDesigner.tsx` canvas preview (excluded from the exported PNG) and clamp text X/Y sliders within safe bounds so artwork stays inside the printable area.
+- **Outcome:** Satisfies "print-area limits" in the customer editor.
+
+### 3.2 Adobe Illustrator (`.ai`) File Support (PRD 06)
+
+- **What to do:**
+  - Add `.ai` (`application/postscript`, `application/illustrator`, or `.ai` file extension fallback when browsers report `application/octet-stream`) to `ALLOWED_TYPES` in `ArtworkDraftFlow.tsx`, `packages/api-contract/src/draft.contract.ts`, and `apps/print-os-server/src/modules/draft/draft.route.ts`.
+  - Display a clear note that `.ai` files are accepted for staff prepress proofing.
+- **Outcome:** Confirms Adobe Illustrator file support end-to-end.
+
+### 3.3 Saved Designs Library & Management in `/orders` (PRD 09 & 10)
+
+- **What to do:**
+  - Add `design.delete` endpoint in `packages/api-contract/src/design.contract.ts` and `apps/print-os-server/src/modules/design/design.route.ts` (scoped to `context.user.id`).
+  - Add a **"My Saved Designs"** section on `apps/print-os/src/modules/Orders/OrderHistory.tsx` listing each saved design with **Edit / Reopen**, **Delete**, and **Start New Order** actions, plus a quick **Invoice** link on placed orders.
+- **Outcome:** Customers can manage, reopen, edit, delete, and reorder from their saved designs directly from their dashboard.
+
+---
+
+## Phase 4: Print Work Gallery & Mobile Ordering Check
+
+**Goal:** Close PRD section **12 (UI and UX)** cleanly.
+
+### 4.1 Division-Filterable Print Work Gallery (PRD 12)
+
+- **What to do:**
+  - Add a clean **Print Work Gallery** section (on `/products` or `/gallery`) with filter tabs for all 6 divisions (`Labels & Stickers`, `Race & Event Numbers`, `MTB Boards`, `Stamps`, `Trophies`, `Laser-cut Work`) showcasing sample print specs, material finishes, and `<ProductWireframe />` previews with direct links to configure.
+- **Outcome:** Demonstrates real print work across all 6 divisions without needing external photo hosting.
+
+### 4.2 Mobile (`375px`) Ordering Flow Check (PRD 12)
+
+- **What to do:**
+  - Verify `ProductDetail`, `ArtworkDraftFlow` (`SimpleDesigner`), `ProofReview`, `CheckoutFlow`, and `OrderDetail` at `375px` mobile width and fix any horizontal overflow, cramped buttons, or dialog clipping.
+- **Outcome:** Smooth end-to-end ordering on mobile viewports.

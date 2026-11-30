@@ -6,8 +6,65 @@ import type {
   ShippingAddressDTO,
 } from '@print-os/api-contract';
 import { inArray } from 'drizzle-orm';
-import { artworkUpload, draftOrder, order } from '../../../db/schema.js';
+import sharp from 'sharp';
+import { artworkUpload, draftOrder, order, proofVersion } from '../../../db/schema.js';
+import { supabaseAdmin } from '../../../lib/supabase.js';
 import type { ModuleSeed } from '../../../seed/index.js';
+
+const ARTWORK_BUCKET = 'printos-artwork-private';
+const PROOF_BUCKET = 'printos-proofs-private';
+const SEED_ARTWORK_PATH = 'seed/sample-artwork.png';
+const SEED_PROOF_PATH = 'seed/sample-proof.png';
+
+async function ensureSeedStorageFiles() {
+  const { data: buckets } = await supabaseAdmin.storage.listBuckets();
+  const names = new Set((buckets ?? []).map((b) => b.name));
+
+  for (const bucket of [ARTWORK_BUCKET, PROOF_BUCKET]) {
+    if (!names.has(bucket)) {
+      await supabaseAdmin.storage.createBucket(bucket, {
+        public: false,
+        fileSizeLimit: 15 * 1024 * 1024,
+      });
+    }
+  }
+
+  const samplePng = await sharp({
+    create: {
+      width: 800,
+      height: 600,
+      channels: 4,
+      background: { r: 255, g: 232, b: 117, alpha: 1 },
+    },
+  })
+    .composite([
+      {
+        input: Buffer.from(
+          `<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
+            <rect x="40" y="40" width="720" height="520" rx="28" fill="#FFFFFF" stroke="#171717" stroke-width="6"/>
+            <rect x="72" y="72" width="656" height="456" rx="16" fill="none" stroke="#171717" stroke-width="2" stroke-dasharray="10 8" stroke-opacity="0.45"/>
+            <text x="400" y="280" text-anchor="middle" font-family="Arial, sans-serif" font-size="44" font-weight="bold" fill="#171717">PrintOS Sample Proof</text>
+            <text x="400" y="335" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" fill="#525252">Prepress verified · Safe bleed &amp; trim</text>
+          </svg>`,
+        ),
+        top: 0,
+        left: 0,
+      },
+    ])
+    .png()
+    .toBuffer();
+
+  await Promise.all([
+    supabaseAdmin.storage.from(ARTWORK_BUCKET).upload(SEED_ARTWORK_PATH, samplePng, {
+      contentType: 'image/png',
+      upsert: true,
+    }),
+    supabaseAdmin.storage.from(PROOF_BUCKET).upload(SEED_PROOF_PATH, samplePng, {
+      contentType: 'image/png',
+      upsert: true,
+    }),
+  ]);
+}
 
 interface SeedOrderSpec {
   id: string;
@@ -305,18 +362,21 @@ export const orderSeed: ModuleSeed = {
     const artworkIds = SEED_ORDERS.map((o) => o.artworkId);
 
     await database.delete(order).where(inArray(order.id, orderIds));
+    await database.delete(proofVersion).where(inArray(proofVersion.draftOrderId, draftIds));
     await database.delete(draftOrder).where(inArray(draftOrder.id, draftIds));
     await database.delete(artworkUpload).where(inArray(artworkUpload.id, artworkIds));
   },
   async run(database) {
+    await ensureSeedStorageFiles();
+
     const artworks = SEED_ORDERS.map((o) => ({
       id: o.artworkId,
       userId: o.userId,
       fileName: o.artworkFileName,
-      mimeType: o.artworkFileName.endsWith('.pdf') ? 'application/pdf' : 'image/png',
+      mimeType: 'image/png',
       sizeBytes: 248_000,
-      storageBucket: 'artworks',
-      storagePath: `seed/${o.artworkFileName}`,
+      storageBucket: ARTWORK_BUCKET,
+      storagePath: SEED_ARTWORK_PATH,
       createdAt: daysAgoDate(o.daysAgo),
     }));
 
@@ -365,8 +425,72 @@ export const orderSeed: ModuleSeed = {
       };
     });
 
+    const proofVersions = SEED_ORDERS.flatMap((o, idx) => {
+      const baseTime = daysAgoDate(o.daysAgo);
+      const mimeType = 'image/png';
+      const hasMultiVersion = idx % 2 === 0;
+
+      if (hasMultiVersion) {
+        const v1Time = new Date(baseTime.getTime() - 4 * 60 * 60 * 1000);
+        return [
+          {
+            id: `seed-prf-${o.id}-v1`,
+            draftOrderId: o.draftOrderId,
+            versionNumber: 1,
+            status: 'changes_requested' as const,
+            storageBucket: PROOF_BUCKET,
+            storagePath: SEED_PROOF_PATH,
+            fileName: `v1-${o.artworkFileName}`,
+            mimeType,
+            sizeBytes: 248_000,
+            previewNote: 'Initial prepress proof generated from customer artwork.',
+            actedByUserId: o.userId,
+            actedAt: v1Time,
+            changeRequestNote: 'Please widen safe bleed margin by 2mm and boost contrast.',
+            createdAt: v1Time,
+          },
+          {
+            id: `seed-prf-${o.id}-v2`,
+            draftOrderId: o.draftOrderId,
+            versionNumber: 2,
+            status: 'approved' as const,
+            storageBucket: PROOF_BUCKET,
+            storagePath: SEED_PROOF_PATH,
+            fileName: `v2-${o.artworkFileName}`,
+            mimeType,
+            sizeBytes: 252_000,
+            previewNote: 'Updated bleed margin (+2mm) and verified print contrast.',
+            actedByUserId: o.userId,
+            actedAt: baseTime,
+            changeRequestNote: null,
+            createdAt: baseTime,
+          },
+        ];
+      }
+
+      return [
+        {
+          id: `seed-prf-${o.id}-v1`,
+          draftOrderId: o.draftOrderId,
+          versionNumber: 1,
+          status: 'approved' as const,
+          storageBucket: PROOF_BUCKET,
+          storagePath: SEED_PROOF_PATH,
+          fileName: o.artworkFileName,
+          mimeType,
+          sizeBytes: 248_000,
+          previewNote: 'Prepress proof verified and approved for production.',
+          actedByUserId: o.userId,
+          actedAt: baseTime,
+          changeRequestNote: null,
+          createdAt: baseTime,
+        },
+      ];
+    });
+
     await database.insert(artworkUpload).values(artworks).onConflictDoNothing();
     await database.insert(draftOrder).values(drafts).onConflictDoNothing();
+    await database.insert(proofVersion).values(proofVersions).onConflictDoNothing();
     await database.insert(order).values(orders).onConflictDoNothing();
   },
 };

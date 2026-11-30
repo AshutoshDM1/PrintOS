@@ -124,8 +124,31 @@ const getById = authedBase
     return toDesignDTO(row);
   });
 
+const remove = authedBase
+  .meta(
+    openapi({
+      method: 'DELETE',
+      path: '/designs/{designId}',
+      tags: ['Designs'],
+      summary: 'Delete a saved design owned by the current customer',
+    }),
+  )
+  .input(designIdInputSchema)
+  .handler(async ({ context, input }) => {
+    const deleted = await context.db
+      .delete(savedDesign)
+      .where(and(eq(savedDesign.id, input.designId), eq(savedDesign.userId, context.user.id)))
+      .returning({ id: savedDesign.id });
+
+    if (deleted.length === 0) {
+      throw new ORPCError('NOT_FOUND', { message: 'Saved design not found.' });
+    }
+    return { deleted: true };
+  });
+
 export const design = {
   save,
   list,
   getById,
+  delete: remove,
 };

@@ -2,16 +2,27 @@ import { type FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
 import { useZodForm } from '@/hooks/useZodForm';
 import { supabase } from '@/lib/supabase';
 import { DEFAULT_SIGNUP_AVATAR_URL, FormInput, type SignUpValues, signUpSchema } from '@/shared';
 import { GoogleIcon } from '@/shared/Icons/Icons';
 
+const DEMO_ADMIN_EMAIL = 'admin@printos.demo';
+const DEMO_ADMIN_PASSWORD = 'PrintOS@1234';
+
 const INITIAL_VALUES: SignUpValues = {
-  name: '',
-  email: '',
-  password: '',
+  name: 'Demo Admin',
+  email: DEMO_ADMIN_EMAIL,
+  password: DEMO_ADMIN_PASSWORD,
 };
 
 export function SignUp() {
@@ -19,6 +30,7 @@ export function SignUp() {
   const [isEmailLoading, setIsEmailLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [showDemoDialog, setShowDemoDialog] = useState(true);
 
   const { values, errors, setFieldValue, handleBlur, validate } = useZodForm({
     schema: signUpSchema,
@@ -182,6 +194,38 @@ export function SignUp() {
           Sign in
         </Link>
       </p>
+
+      <Dialog open={showDemoDialog} onOpenChange={setShowDemoDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="font-heading font-medium">
+              Reviewer CRM Admin Credentials
+            </DialogTitle>
+            <DialogDescription>
+              New CRM sign-ups start with member status. Use the pre-filled admin account on Sign In
+              to test full CRM order, proof, and catalog management.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="rounded-xl border border-border bg-secondary/40 p-3.5 text-xs space-y-1">
+            <p>
+              <span className="text-muted-foreground">Admin Email:</span>{' '}
+              <span className="font-medium text-foreground">{DEMO_ADMIN_EMAIL}</span>
+            </p>
+            <p>
+              <span className="text-muted-foreground">Password:</span>{' '}
+              <span className="font-medium text-foreground">{DEMO_ADMIN_PASSWORD}</span>
+            </p>
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setShowDemoDialog(false)}>
+              Continue Sign Up
+            </Button>
+            <Button type="button" onClick={() => navigate('/')}>
+              Go to Sign In
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -28,8 +28,20 @@ const ALLOWED_TYPES = new Set([
   'image/webp',
   'image/svg+xml',
   'application/pdf',
+  'application/postscript',
+  'application/illustrator',
 ]);
 const MAX_BYTES = 10 * 1024 * 1024;
+
+function resolveArtworkMimeType(file: File): ArtworkUploadPayload['mimeType'] | null {
+  if (ALLOWED_TYPES.has(file.type)) {
+    return file.type as ArtworkUploadPayload['mimeType'];
+  }
+  if (file.name.toLowerCase().endsWith('.ai')) {
+    return 'application/illustrator';
+  }
+  return null;
+}
 
 interface ArtworkDraftFlowProps {
   quoteId?: string;
@@ -98,10 +110,11 @@ export function ArtworkDraftFlow({ quoteId }: ArtworkDraftFlowProps) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!ALLOWED_TYPES.has(file.type)) {
+    const resolvedMime = resolveArtworkMimeType(file);
+    if (!resolvedMime) {
       setSelectedFile(null);
       setPreviewUrl(null);
-      setFileError('Unsupported format. Please upload PNG, JPG, WebP, SVG, or PDF.');
+      setFileError('Unsupported format. Please upload PNG, JPG, WebP, SVG, PDF, or AI.');
       return;
     }
 
@@ -154,9 +167,12 @@ export function ArtworkDraftFlow({ quoteId }: ArtworkDraftFlowProps) {
       reader.readAsDataURL(selectedFile);
     });
 
+    const resolvedMime = resolveArtworkMimeType(selectedFile);
+    if (!resolvedMime) return;
+
     const uploadResult = await uploadMutation.mutateAsync({
       fileName: selectedFile.name,
-      mimeType: selectedFile.type as ArtworkUploadPayload['mimeType'],
+      mimeType: resolvedMime,
       sizeBytes: selectedFile.size,
       contentBase64: base64,
     });
@@ -311,12 +327,12 @@ export function ArtworkDraftFlow({ quoteId }: ArtworkDraftFlowProps) {
                   Click to select artwork file
                 </span>
                 <span className="mt-1 text-xs text-muted-foreground">
-                  PNG, JPG, WebP, SVG, or PDF · Max 10 MB (sample limit)
+                  PNG, JPG, WebP, SVG, PDF, or AI (Adobe Illustrator) · Max 10 MB
                 </span>
                 <input
                   id="artwork-file"
                   type="file"
-                  accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,image/png,image/jpeg,image/webp,image/svg+xml,application/pdf"
+                  accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.ai,image/png,image/jpeg,image/webp,image/svg+xml,application/pdf,application/postscript,application/illustrator"
                   onChange={handleFileChange}
                   className="sr-only"
                 />

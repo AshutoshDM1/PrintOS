@@ -2,7 +2,18 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRight, FileText, Loader2, Package, RefreshCw, RotateCcw } from 'lucide-react';
+import {
+  ArrowUpRight,
+  FileText,
+  Loader2,
+  Package,
+  Palette,
+  Printer,
+  RefreshCw,
+  RotateCcw,
+  Trash2,
+} from 'lucide-react';
+import { useDeleteDesign, useSavedDesigns } from '@/hooks/useDesigns';
 import { useDraftsList } from '@/hooks/useDraft';
 import { useOrdersList, useReorder } from '@/hooks/useOrders';
 import { Breadcrumb, Heading, PageHeader, Section } from '@/shared';
@@ -19,6 +30,8 @@ export function OrderHistory() {
   const router = useRouter();
   const { data, isLoading, isError, error, refetch } = useOrdersList();
   const { data: draftsData, isLoading: draftsLoading } = useDraftsList();
+  const { data: designsData } = useSavedDesigns();
+  const deleteDesignMutation = useDeleteDesign();
   const reorderMutation = useReorder();
 
   if (isLoading || draftsLoading) {
@@ -187,9 +200,87 @@ export function OrderHistory() {
                     </button>
                     <Link
                       href={`/orders/${encodeURIComponent(ord.id)}`}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-background px-4 text-xs font-medium text-foreground hover:bg-accent transition-colors"
+                    >
+                      <Printer className="size-3.5" />
+                      <span>Invoice</span>
+                    </Link>
+                    <Link
+                      href={`/orders/${encodeURIComponent(ord.id)}`}
                       className="inline-flex h-9 items-center gap-1 rounded-full bg-neutral-950 px-4 text-xs font-medium text-white hover:bg-neutral-800 transition-colors"
                     >
                       <span>View Order</span>
+                      <ArrowUpRight className="size-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* My Saved Designs Library */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-heading text-lg font-medium text-foreground">My Saved Designs</h2>
+            <Link
+              href="/products"
+              className="text-xs font-medium text-foreground underline underline-offset-4"
+            >
+              Create New Design
+            </Link>
+          </div>
+
+          {!designsData?.items.length ? (
+            <div className="rounded-3xl border border-border bg-card p-8 text-center space-y-2">
+              <Palette className="size-7 mx-auto text-muted-foreground" />
+              <p className="text-sm font-medium text-foreground">No saved designs yet</p>
+              <p className="text-xs text-muted-foreground">
+                Configure any product and use &ldquo;Design in Browser&rdquo; to save reusable
+                artwork.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {designsData.items.map((dsn) => (
+                <div
+                  key={dsn.id}
+                  className="rounded-3xl border border-border bg-card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-sm"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div
+                      className="size-12 shrink-0 rounded-xl border border-border flex items-center justify-center text-[10px] font-medium px-1 text-center overflow-hidden"
+                      style={{
+                        backgroundColor: dsn.designJson.backgroundColor,
+                        color: dsn.designJson.textColor,
+                      }}
+                    >
+                      <span className="truncate">{dsn.designJson.text || 'Design'}</span>
+                    </div>
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="text-sm font-medium text-foreground truncate">{dsn.name}</p>
+                      <p className="text-xs text-muted-foreground capitalize">
+                        {dsn.designJson.orientation} · Updated{' '}
+                        {new Date(dsn.updatedAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      disabled={deleteDesignMutation.isPending}
+                      onClick={() => deleteDesignMutation.mutate(dsn.id)}
+                      aria-label={`Delete ${dsn.name}`}
+                      className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-background text-muted-foreground hover:text-destructive hover:border-destructive/40 transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      <Trash2 className="size-3.5" />
+                    </button>
+                    <Link
+                      href="/products"
+                      className="inline-flex h-9 items-center gap-1 rounded-full bg-neutral-950 px-4 text-xs font-medium text-white hover:bg-neutral-800 transition-colors"
+                    >
+                      <span>Start Order</span>
                       <ArrowUpRight className="size-3.5" />
                     </Link>
                   </div>

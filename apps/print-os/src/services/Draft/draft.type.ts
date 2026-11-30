@@ -8,7 +8,14 @@ export type DraftOrderStatus =
 
 export interface ArtworkUploadPayload {
   fileName: string;
-  mimeType: 'image/png' | 'image/jpeg' | 'image/webp' | 'image/svg+xml' | 'application/pdf';
+  mimeType:
+    | 'image/png'
+    | 'image/jpeg'
+    | 'image/webp'
+    | 'image/svg+xml'
+    | 'application/pdf'
+    | 'application/postscript'
+    | 'application/illustrator';
   sizeBytes: number;
   contentBase64: string;
 }

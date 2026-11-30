@@ -55,20 +55,25 @@ export function DraftDetailDialog({
         </DialogHeader>
 
         <div className="space-y-4">
-          <div className="grid gap-3 rounded-xl border border-border bg-muted/30 p-3.5 text-xs sm:grid-cols-2">
+          <div className="grid gap-3 rounded-xl border border-border bg-muted/30 p-3.5 text-xs sm:grid-cols-3">
             <div>
               <p className="text-muted-foreground">Customer</p>
               <Link
                 to={`/dashboard/customers/${draft.userId}`}
-                className="font-medium text-primary hover:underline"
+                className="inline-block font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
               >
                 {draft.customerName ?? draft.customerEmail ?? 'View Customer'}
               </Link>
             </div>
             <div>
-              <p className="text-muted-foreground">Quantity &amp; Total</p>
-              <p className="font-medium text-foreground">
-                {draft.quantity.toLocaleString()} pcs ·{' '}
+              <p className="text-muted-foreground">Quantity</p>
+              <p className="font-medium text-foreground tabular-nums">
+                {draft.quantity.toLocaleString()} pcs
+              </p>
+            </div>
+            <div>
+              <p className="text-muted-foreground">Quote Total (incl. GST)</p>
+              <p className="font-medium text-foreground tabular-nums">
                 {formatMoney(draft.breakdown.total, draft.breakdown.currency)}
               </p>
             </div>
@@ -119,27 +124,44 @@ export function DraftDetailDialog({
             </div>
           )}
 
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-foreground">
-              Proof History ({draft.proofHistory.length})
-            </p>
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-medium text-foreground">
+                Proof Version Timeline ({draft.proofHistory.length})
+              </p>
+              <span className="text-[11px] text-muted-foreground">Latest shown first</span>
+            </div>
             {draft.proofHistory.length === 0 ? (
               <p className="text-xs text-muted-foreground">No proof versions published yet.</p>
             ) : (
-              <div className="space-y-2">
+              <div className="relative space-y-2.5 pl-4 before:absolute before:left-1.5 before:top-2 before:bottom-2 before:w-px before:bg-border">
                 {draft.proofHistory.map((p) => (
                   <div
                     key={p.id}
-                    className="rounded-lg border border-border/80 p-3 text-xs space-y-1.5"
+                    className="relative rounded-xl border border-border/80 bg-card p-3 text-xs space-y-1.5"
                   >
+                    <span
+                      className={`absolute -left-[13px] top-4 size-2 rounded-full ring-2 ring-background ${
+                        p.status === 'approved'
+                          ? 'bg-emerald-500'
+                          : p.status === 'changes_requested'
+                            ? 'bg-amber-500'
+                            : 'bg-primary'
+                      }`}
+                    />
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-foreground">
-                          Version {p.versionNumber} · {p.status.replaceAll('_', ' ')}
-                        </span>
-                        <Badge variant={p.hasProofFile ? 'secondary' : 'outline'}>
-                          {p.hasProofFile ? (p.fileName ?? 'Proof file attached') : 'Note only'}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge variant="outline" className="font-medium">
+                          v{p.versionNumber}
                         </Badge>
+                        <span className="font-medium capitalize text-foreground">
+                          {p.status.replaceAll('_', ' ')}
+                        </span>
+                        {p.hasProofFile && (
+                          <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+                            {p.fileName ?? 'Proof attached'}
+                          </span>
+                        )}
                       </div>
                       <div className="flex items-center gap-2">
                         {p.hasProofFile && (
@@ -155,12 +177,17 @@ export function DraftDetailDialog({
                             View Proof
                           </Button>
                         )}
-                        <span className="text-muted-foreground">
+                        <span className="text-[11px] text-muted-foreground">
                           {new Date(p.createdAt).toLocaleString()}
                         </span>
                       </div>
                     </div>
                     {p.previewNote && <p className="text-muted-foreground">{p.previewNote}</p>}
+                    {p.changeRequestNote && (
+                      <p className="rounded-md bg-amber-500/10 px-2.5 py-1.5 text-amber-800 dark:text-amber-300">
+                        Revision note: {p.changeRequestNote}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>

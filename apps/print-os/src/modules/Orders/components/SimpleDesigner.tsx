@@ -45,6 +45,57 @@ export function SimpleDesigner({
   const canvasWidth = design.orientation === 'landscape' ? 720 : 540;
   const canvasHeight = design.orientation === 'landscape' ? 540 : 720;
 
+  const drawCanvas = (
+    ctx: CanvasRenderingContext2D,
+    logoImg: HTMLImageElement | null,
+    showGuides: boolean,
+  ) => {
+    ctx.fillStyle = design.backgroundColor;
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+    if (logoImg) {
+      const scale = (design.logoScale ?? 35) / 100;
+      const targetW = canvasWidth * scale;
+      const ratio = logoImg.height / logoImg.width || 1;
+      const targetH = targetW * ratio;
+      ctx.drawImage(
+        logoImg,
+        (canvasWidth - targetW) / 2,
+        canvasHeight * 0.24 - targetH / 2,
+        targetW,
+        targetH,
+      );
+    }
+
+    if (design.text.trim()) {
+      ctx.fillStyle = design.textColor;
+      ctx.font = `600 ${design.fontSize}px Inter, system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(
+        design.text,
+        (design.textX / 100) * canvasWidth,
+        (design.textY / 100) * canvasHeight,
+      );
+    }
+
+    if (showGuides) {
+      const marginX = canvasWidth * 0.08;
+      const marginY = canvasHeight * 0.08;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(marginX, marginY, canvasWidth - marginX * 2, canvasHeight - marginY * 2);
+      ctx.font = '500 11px Inter, system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText('SAFE PRINT AREA', marginX + 6, marginY + 6);
+      ctx.restore();
+    }
+  };
+
   // Render canvas preview whenever design state changes
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -52,45 +103,14 @@ export function SimpleDesigner({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const draw = (logoImg: HTMLImageElement | null) => {
-      ctx.fillStyle = design.backgroundColor;
-      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-
-      if (logoImg) {
-        const scale = (design.logoScale ?? 35) / 100;
-        const targetW = canvasWidth * scale;
-        const ratio = logoImg.height / logoImg.width || 1;
-        const targetH = targetW * ratio;
-        ctx.drawImage(
-          logoImg,
-          (canvasWidth - targetW) / 2,
-          canvasHeight * 0.22 - targetH / 2,
-          targetW,
-          targetH,
-        );
-      }
-
-      if (design.text.trim()) {
-        ctx.fillStyle = design.textColor;
-        ctx.font = `600 ${design.fontSize}px Inter, system-ui, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(
-          design.text,
-          (design.textX / 100) * canvasWidth,
-          (design.textY / 100) * canvasHeight,
-        );
-      }
-    };
-
     if (design.logoDataUrl) {
       const img = new Image();
-      img.onload = () => draw(img);
+      img.onload = () => drawCanvas(ctx, img, true);
       img.src = design.logoDataUrl;
     } else {
-      draw(null);
+      drawCanvas(ctx, null, true);
     }
-  }, [canvasHeight, canvasWidth, design]);
+  });
 
   const handleLogoUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -122,16 +142,31 @@ export function SimpleDesigner({
   };
 
   const handleUseDesign = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    canvas.toBlob((blob) => {
-      if (!blob) return;
-      const safeName = (designName.trim() || 'custom-design')
-        .toLowerCase()
-        .replace(/[^a-z0-9-_]+/g, '-');
-      const file = new File([blob], `${safeName}.png`, { type: 'image/png' });
-      onExportPng(file);
-    }, 'image/png');
+    const exportCanvas = document.createElement('canvas');
+    exportCanvas.width = canvasWidth;
+    exportCanvas.height = canvasHeight;
+    const ctx = exportCanvas.getContext('2d');
+    if (!ctx) return;
+
+    const finishExport = (logoImg: HTMLImageElement | null) => {
+      drawCanvas(ctx, logoImg, false);
+      exportCanvas.toBlob((blob) => {
+        if (!blob) return;
+        const safeName = (designName.trim() || 'custom-design')
+          .toLowerCase()
+          .replace(/[^a-z0-9-_]+/g, '-');
+        const file = new File([blob], `${safeName}.png`, { type: 'image/png' });
+        onExportPng(file);
+      }, 'image/png');
+    };
+
+    if (design.logoDataUrl) {
+      const img = new Image();
+      img.onload = () => finishExport(img);
+      img.src = design.logoDataUrl;
+    } else {
+      finishExport(null);
+    }
   };
 
   const savedItems = savedDesignsData?.items ?? [];
@@ -144,7 +179,7 @@ export function SimpleDesigner({
             ref={canvasRef}
             width={canvasWidth}
             height={canvasHeight}
-            className="max-h-96 w-auto rounded-xl border border-border shadow-sm bg-white"
+            className="max-w-full max-h-80 sm:max-h-96 w-auto rounded-xl border border-border shadow-sm bg-white"
           />
         </div>
 

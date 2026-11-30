@@ -8,6 +8,8 @@ export const ALLOWED_ARTWORK_MIME_TYPES = [
   'image/webp',
   'image/svg+xml',
   'application/pdf',
+  'application/postscript',
+  'application/illustrator',
 ] as const;
 
 export const MAX_ARTWORK_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB (sample limit pending confirmation)
@@ -15,7 +17,7 @@ export const MAX_ARTWORK_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB (sample limit p
 export const artworkUploadInputSchema = z.object({
   fileName: z.string().trim().min(1, 'File name is required').max(255),
   mimeType: z.enum(ALLOWED_ARTWORK_MIME_TYPES, {
-    message: 'Unsupported file format. Allowed: PNG, JPG, WebP, SVG, or PDF.',
+    message: 'Unsupported file format. Allowed: PNG, JPG, WebP, SVG, PDF, or AI.',
   }),
   sizeBytes: z
     .number()

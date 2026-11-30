@@ -3,6 +3,31 @@ import { eq } from 'drizzle-orm';
 import type { Database } from '../../db/index.js';
 import { notificationEvent } from '../../db/schema.js';
 
+const DEMO_DOMAINS = new Set([
+  'printos.demo',
+  'printos.local',
+  'example.com',
+  'vertexprints.com',
+  'studiochroma.in',
+  'kapoorpackaging.co',
+]);
+
+export function isDeliverableCustomerEmail(email: string): boolean {
+  const normalized = email.trim().toLowerCase();
+  const atIndex = normalized.lastIndexOf('@');
+  if (atIndex <= 0) return false;
+  const domain = normalized.slice(atIndex + 1);
+  if (
+    DEMO_DOMAINS.has(domain) ||
+    domain.endsWith('.demo') ||
+    domain.endsWith('.local') ||
+    domain.endsWith('.test')
+  ) {
+    return false;
+  }
+  return domain === 'gmail.com';
+}
+
 export interface DispatchNotificationParams {
   eventKey: string;
   eventType: string;
@@ -25,6 +50,19 @@ export async function attemptSendNotification(
 
   if (!row) {
     throw new Error(`Notification "${eventId}" not found.`);
+  }
+
+  if (!isDeliverableCustomerEmail(row.recipientEmail)) {
+    const [skipped] = await database
+      .update(notificationEvent)
+      .set({
+        status: 'failed',
+        attempts: row.attempts + 1,
+        lastError: 'Skipped delivery: demo or non-Gmail recipient address.',
+      })
+      .where(eq(notificationEvent.id, row.id))
+      .returning();
+    return skipped ?? row;
   }
 
   const resendApiKey = process.env.RESEND_API_KEY;
@@ -105,7 +143,9 @@ export async function dispatchNotification(
   database: Database,
   params: DispatchNotificationParams,
 ): Promise<void> {
-  if (!params.recipientEmail) return;
+  if (!params.recipientEmail || !isDeliverableCustomerEmail(params.recipientEmail)) {
+    return;
+  }
 
   const id = `ntf_${randomUUID().replaceAll('-', '').slice(0, 16)}`;
   const inserted = await database

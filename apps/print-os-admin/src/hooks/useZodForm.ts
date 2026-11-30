@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { z } from 'zod';
 
 export type FieldErrors<TValues extends Record<string, unknown>> = Partial<
@@ -31,6 +31,7 @@ export function useZodForm<TValues extends Record<string, unknown>>({
   initialValues,
 }: UseZodFormOptions<TValues>) {
   const [values, setValues] = useState<TValues>(initialValues);
+  const valuesRef = useRef<TValues>(initialValues);
   const [errors, setErrors] = useState<FieldErrors<TValues>>({});
   const [touched, setTouched] = useState<Partial<Record<keyof TValues, boolean>>>({});
 
@@ -64,26 +65,28 @@ export function useZodForm<TValues extends Record<string, unknown>>({
 
   const setFieldValue = useCallback(
     <K extends keyof TValues>(field: K, value: TValues[K]) => {
-      const nextValues = { ...values, [field]: value };
+      const nextValues = { ...valuesRef.current, [field]: value };
+      valuesRef.current = nextValues;
       setValues(nextValues);
       if (touched[field] || errors[field]) {
         validateSingleField(field, nextValues);
       }
     },
-    [errors, touched, validateSingleField, values],
+    [errors, touched, validateSingleField],
   );
 
   const handleBlur = useCallback(
     (field: keyof TValues) => {
       setTouched((prev) => (prev[field] ? prev : { ...prev, [field]: true }));
-      validateSingleField(field, values);
+      validateSingleField(field, valuesRef.current);
     },
-    [validateSingleField, values],
+    [validateSingleField],
   );
 
   const validate = useCallback(():
     { success: true; data: TValues } | { success: false; errors: FieldErrors<TValues> } => {
-    const result = schema.safeParse(values);
+    const current = valuesRef.current;
+    const result = schema.safeParse(current);
     if (result.success) {
       setErrors({});
       return { success: true, data: result.data };
@@ -92,14 +95,15 @@ export function useZodForm<TValues extends Record<string, unknown>>({
     const mapped = mapZodIssues<TValues>(result.error.issues);
     setErrors(mapped);
     const allTouched: Partial<Record<keyof TValues, boolean>> = {};
-    for (const key of Object.keys(values) as Array<keyof TValues>) {
+    for (const key of Object.keys(current) as Array<keyof TValues>) {
       allTouched[key] = true;
     }
     setTouched(allTouched);
     return { success: false, errors: mapped };
-  }, [schema, values]);
+  }, [schema]);
 
   const reset = useCallback(() => {
+    valuesRef.current = initialValues;
     setValues(initialValues);
     setErrors({});
     setTouched({});

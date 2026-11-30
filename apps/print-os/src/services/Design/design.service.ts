@@ -35,6 +35,13 @@ export const designService = {
     const res = await designClient.post<SavedDesign>('/designs', payload);
     return res.data;
   },
+
+  async deleteDesign(designId: string): Promise<{ deleted: boolean }> {
+    const res = await designClient.delete<{ deleted: boolean }>(
+      `/designs/${encodeURIComponent(designId)}`,
+    );
+    return res.data;
+  },
 };
 
 export default designService;

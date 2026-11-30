@@ -42,6 +42,7 @@ export const designContract = {
   save: oc.input(saveDesignInputSchema).output(savedDesignSchema),
   list: oc.output(listDesignsOutputSchema),
   getById: oc.input(designIdInputSchema).output(savedDesignSchema),
+  delete: oc.input(designIdInputSchema).output(z.object({ deleted: z.boolean() })),
 };
 
 export type DesignJsonDTO = z.infer<typeof designJsonSchema>;

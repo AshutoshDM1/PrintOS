@@ -42,6 +42,24 @@ const SEED_USERS = [
     companyName: 'Kapoor Packaging Co.',
     phone: '+91 97654 33109',
   },
+  {
+    id: '00000000-0000-4000-8000-000000000005',
+    email: 'customer@printos.demo',
+    password: 'PrintOS@1234',
+    fullName: 'Demo Customer',
+    role: 'customer',
+    isCustomer: true,
+    companyName: 'Demo Print Studio',
+    phone: '+91 98000 00001',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000006',
+    email: 'admin@printos.demo',
+    password: 'PrintOS@1234',
+    fullName: 'Demo Admin',
+    role: 'admin',
+    isCustomer: false,
+  },
 ] as const;
 
 export const customerSeed: ModuleSeed = {
@@ -64,6 +82,9 @@ export const customerSeed: ModuleSeed = {
       });
       if (error) {
         await supabaseAdmin.auth.admin.updateUserById(u.id, {
+          email: u.email,
+          password: u.password,
+          email_confirm: true,
           app_metadata: { role: u.role },
           user_metadata: { full_name: u.fullName },
         });

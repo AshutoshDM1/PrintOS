@@ -9,8 +9,8 @@ import { FormInput, type SignInValues, signInSchema } from '@/shared';
 import { GoogleIcon } from '@/shared/Icons/Icons';
 
 const INITIAL_VALUES: SignInValues = {
-  email: '',
-  password: '',
+  email: 'admin@printos.demo',
+  password: 'PrintOS@1234',
 };
 
 export function SignIn() {

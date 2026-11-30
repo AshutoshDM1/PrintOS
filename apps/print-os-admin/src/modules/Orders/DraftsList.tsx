@@ -98,7 +98,9 @@ export function DraftsList() {
   const handlePublishStatusOnly = async (draftId: string, previewNote?: string) => {
     try {
       await publishMutation.mutateAsync({ draftId, previewNote });
-      toast.success('Uploaded artwork published as proof for customer approval.');
+      toast.success('Proof version published', {
+        description: 'Uploaded customer artwork published for approval.',
+      });
       setPublishDraft(null);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to publish proof.');
@@ -110,7 +112,9 @@ export function DraftsList() {
   ) => {
     try {
       await uploadProofMutation.mutateAsync(payload);
-      toast.success('Proof file uploaded and published for customer approval.');
+      toast.success('New proof version published', {
+        description: 'Revised prepress proof uploaded and customer notified to review.',
+      });
       setPublishDraft(null);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to upload proof file.');
