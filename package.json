@@ -7,6 +7,7 @@
     "web": "pnpm --filter print-os dev",
     "build": "pnpm --filter print-os-server build && pnpm --filter print-os build && pnpm --filter print-os-admin build",
     "start": "pnpm --filter print-os --filter print-os-server --filter print-os-admin --parallel start",
+    "build:server": "cd apps/print-os-server && pnpm build && cd ../..",
     "restart:server": "pm2 restart print-os-server",
     "format": "prettier --write .",
     "push": "cd apps/print-os-server && pnpm db:push && cd ../..",
