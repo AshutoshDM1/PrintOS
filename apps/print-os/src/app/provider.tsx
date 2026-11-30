@@ -2,6 +2,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { FontChanger, FontInitializer } from '@/components/font-changer';
@@ -12,18 +13,29 @@ import { CompleteProfileDialog } from '@/modules/Profile/dialogs/CompleteProfile
 import ThemeToggleBtn from '@/components/theme-toggle-btn';
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const isProductDetailPage = /^\/products\/[^/]+\/[^/]+$/.test(pathname ?? '');
+
   return (
     <>
       <FontInitializer />
       <FontChanger defaultFont="Space Grotesk" />
       <Providers>
         <SmoothScroll>
-          {/* <div className="fixed bottom-6 right-4">
-            <ThemeToggleBtn />
-          </div> */}
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
+          <div
+            className={isProductDetailPage ? 'lg:h-dvh lg:flex lg:flex-col lg:overflow-hidden' : ''}
+          >
+            {/* <div className="fixed bottom-6 right-4">
+              <ThemeToggleBtn />
+            </div> */}
+            <Navbar />
+            <main
+              className={`flex-1 ${isProductDetailPage ? 'lg:min-h-0 lg:overflow-hidden' : ''}`}
+            >
+              {children}
+            </main>
+            {!isProductDetailPage && <Footer />}
+          </div>
         </SmoothScroll>
         <CookieConsent />
         <CompleteProfileDialog />

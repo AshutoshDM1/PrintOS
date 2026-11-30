@@ -2,16 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import {
-  AlertCircle,
-  ArrowLeft,
-  Check,
-  Clock,
-  Info,
-  Loader2,
-  PackageX,
-  RefreshCw,
-} from 'lucide-react';
+import { AlertCircle, ArrowLeft, Clock, Info, Loader2, PackageX, RefreshCw } from 'lucide-react';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { useProductDetail } from '@/hooks/useCatalog';
 import { useCreateQuote } from '@/hooks/useQuote';
 import { CatalogRequestError, type QuoteSnapshot } from '@/services';
@@ -232,8 +224,8 @@ export function ProductDetail({ categorySlug, productSlug }: ProductDetailProps)
   }
 
   return (
-    <Section height="page">
-      <div>
+    <Section height="none" className="py-4 sm:py-6 lg:h-full lg:overflow-hidden">
+      <div className="lg:h-full lg:flex lg:flex-col lg:min-h-0">
         <Breadcrumb
           items={[
             { label: 'Home', href: '/' },
@@ -246,9 +238,9 @@ export function ProductDetail({ categorySlug, productSlug }: ProductDetailProps)
           ]}
         />
 
-        <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start lg:items-stretch lg:flex-1 lg:min-h-0">
           {/* Left Column: Visual Showcase + Authoritative Quote Summary */}
-          <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+          <div className="lg:col-span-5 space-y-6 lg:h-full lg:flex lg:flex-col lg:min-h-0">
             <div
               className={`rounded-3xl border border-border ${
                 PRODUCT_SHOWCASE_VISUALS[product.slug]?.cardBg ?? 'bg-[#FFE875]/55'
@@ -274,7 +266,7 @@ export function ProductDetail({ categorySlug, productSlug }: ProductDetailProps)
             </div>
 
             {/* Authoritative Server Quote Card */}
-            <div className="rounded-3xl border border-border bg-card p-6 shadow-sm space-y-4">
+            <div className="rounded-3xl border border-border bg-card p-6 shadow-sm space-y-4 lg:flex-1 flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-heading text-lg font-medium text-foreground">
                   Authoritative Quote
@@ -399,8 +391,8 @@ export function ProductDetail({ categorySlug, productSlug }: ProductDetailProps)
             </div>
           </div>
 
-          {/* Right Column: Product Header & Interactive Configurator */}
-          <div className="lg:col-span-7 space-y-6">
+          {/* Right Column: Product Header & Scrollable Interactive Configurator */}
+          <div className="lg:col-span-7 space-y-5 lg:h-full lg:flex lg:flex-col lg:min-h-0">
             <PageHeader
               title={product.name}
               description={product.description}
@@ -422,228 +414,231 @@ export function ProductDetail({ categorySlug, productSlug }: ProductDetailProps)
                 </p>
               </div>
             ) : (
-              <div className="space-y-4">
-                {configGroups.map((group) => {
-                  const currentValue = selectedOptions[group.key];
-                  return (
-                    <div
-                      key={group.id}
-                      className="rounded-2xl border border-border bg-card p-4 sm:p-5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <h2 className="font-heading text-sm sm:text-base font-medium text-foreground">
-                          {group.label}
-                        </h2>
-                        {group.required && (
-                          <span className="text-[11px] font-medium text-muted-foreground">
-                            Required
-                          </span>
+              <ScrollArea
+                data-lenis-prevent
+                className="lg:flex-1 lg:min-h-0 overflow-hidden lg:pr-4 **:data-[slot=scroll-area-viewport]:overscroll-contain bg-muted p-4 rounded-3xl "
+              >
+                <div className="space-y-2 pb-4">
+                  {configGroups.map((group) => {
+                    const currentValue = selectedOptions[group.key];
+                    return (
+                      <div
+                        key={group.id}
+                        className="rounded-2xl border border-border bg-card p-4 sm:p-5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <h2 className="font-heading text-sm sm:text-base font-medium text-foreground">
+                            {group.label}
+                          </h2>
+                          {group.required && (
+                            <span className="text-[11px] font-medium text-muted-foreground">
+                              Required
+                            </span>
+                          )}
+                        </div>
+                        {group.description && (
+                          <p className="mt-1 text-xs text-muted-foreground">{group.description}</p>
                         )}
-                      </div>
-                      {group.description && (
-                        <p className="mt-1 text-xs text-muted-foreground">{group.description}</p>
-                      )}
 
-                      <fieldset className="mt-3 flex flex-wrap gap-2 border-0 p-0 m-0">
-                        <legend className="sr-only">{group.label}</legend>
-                        {group.values.map((val) => {
-                          const isSelected = currentValue === val.value;
+                        <fieldset className="mt-3 flex flex-wrap gap-2 border-0 p-0 m-0">
+                          <legend className="sr-only">{group.label}</legend>
+                          {group.values.map((val) => {
+                            const isSelected = currentValue === val.value;
+                            return (
+                              <button
+                                key={val.id}
+                                type="button"
+                                aria-pressed={isSelected}
+                                onClick={() =>
+                                  setSelectedOptions((prev) => ({
+                                    ...prev,
+                                    [group.key]: val.value,
+                                  }))
+                                }
+                                className={`inline-flex items-center rounded-full border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                                  isSelected
+                                    ? 'border-neutral-950 bg-neutral-950 text-white'
+                                    : 'border-border bg-background text-foreground hover:bg-accent'
+                                }`}
+                              >
+                                <span>{val.label}</span>
+                              </button>
+                            );
+                          })}
+                        </fieldset>
+                      </div>
+                    );
+                  })}
+
+                  {/* Custom Dimensions & Orientation */}
+                  <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="font-heading text-sm sm:text-base font-medium text-foreground">
+                        Dimensions & Orientation
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => setUseCustomSize((prev) => !prev)}
+                        className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                          useCustomSize
+                            ? 'border-neutral-950 bg-neutral-950 text-white'
+                            : 'border-border bg-background text-foreground hover:bg-accent'
+                        }`}
+                      >
+                        {useCustomSize ? 'Using Custom Size' : '+ Custom Size'}
+                      </button>
+                    </div>
+
+                    {useCustomSize && (
+                      <div className="grid grid-cols-3 gap-2">
+                        <div>
+                          <label
+                            htmlFor="custom-width"
+                            className="block text-[11px] text-muted-foreground mb-1"
+                          >
+                            Width
+                          </label>
+                          <input
+                            id="custom-width"
+                            type="number"
+                            min={0.5}
+                            max={2000}
+                            step={0.1}
+                            value={customWidth}
+                            onChange={(e) => setCustomWidth(Number(e.target.value) || 1)}
+                            className="h-9 w-full rounded-lg border border-input bg-background px-2.5 text-xs sm:text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="custom-height"
+                            className="block text-[11px] text-muted-foreground mb-1"
+                          >
+                            Height
+                          </label>
+                          <input
+                            id="custom-height"
+                            type="number"
+                            min={0.5}
+                            max={2000}
+                            step={0.1}
+                            value={customHeight}
+                            onChange={(e) => setCustomHeight(Number(e.target.value) || 1)}
+                            className="h-9 w-full rounded-lg border border-input bg-background px-2.5 text-xs sm:text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="custom-unit"
+                            className="block text-[11px] text-muted-foreground mb-1"
+                          >
+                            Unit
+                          </label>
+                          <div className="flex gap-1">
+                            {(['in', 'mm'] as const).map((unit) => (
+                              <button
+                                key={unit}
+                                type="button"
+                                onClick={() => setCustomUnit(unit)}
+                                className={`h-9 flex-1 rounded-lg border text-xs font-medium cursor-pointer ${
+                                  customUnit === unit
+                                    ? 'border-neutral-950 bg-neutral-950 text-white'
+                                    : 'border-border bg-background text-foreground hover:bg-accent'
+                                }`}
+                              >
+                                {unit}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-muted-foreground mr-1">Orientation:</span>
+                      {(['portrait', 'landscape'] as const).map((dir) => (
+                        <button
+                          key={dir}
+                          type="button"
+                          onClick={() => setOrientation(dir)}
+                          className={`rounded-full border px-3.5 py-1.5 text-xs font-medium capitalize transition-colors cursor-pointer ${
+                            orientation === dir
+                              ? 'border-neutral-950 bg-neutral-950 text-white'
+                              : 'border-border bg-background text-foreground hover:bg-accent'
+                          }`}
+                        >
+                          {dir}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Quantity Selector */}
+                  <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="font-heading text-sm sm:text-base font-medium text-foreground">
+                        Quantity
+                      </h2>
+                      <span className="text-xs text-muted-foreground">
+                        Min {product.minQuantity.toLocaleString()} · Max{' '}
+                        {product.maxQuantity.toLocaleString()}
+                      </span>
+                    </div>
+
+                    {quantityGroup && (
+                      <fieldset className="flex flex-wrap gap-2 border-0 p-0 m-0">
+                        <legend className="sr-only">Quantity tiers</legend>
+                        {quantityGroup.values.map((tier) => {
+                          const tierQty = Number.parseInt(tier.value, 10);
+                          const isSelected = quantity === tierQty;
                           return (
                             <button
-                              key={val.id}
+                              key={tier.id}
                               type="button"
                               aria-pressed={isSelected}
-                              onClick={() =>
-                                setSelectedOptions((prev) => ({
-                                  ...prev,
-                                  [group.key]: val.value,
-                                }))
-                              }
-                              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                              onClick={() => setQuantity(tierQty)}
+                              className={`inline-flex items-center rounded-full border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
                                 isSelected
                                   ? 'border-neutral-950 bg-neutral-950 text-white'
                                   : 'border-border bg-background text-foreground hover:bg-accent'
                               }`}
                             >
-                              {isSelected && <Check className="size-3" />}
-                              <span>{val.label}</span>
+                              <span>{tier.label}</span>
                             </button>
                           );
                         })}
                       </fieldset>
-                    </div>
-                  );
-                })}
+                    )}
 
-                {/* Custom Dimensions & Orientation */}
-                <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="font-heading text-sm sm:text-base font-medium text-foreground">
-                      Dimensions & Orientation
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => setUseCustomSize((prev) => !prev)}
-                      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                        useCustomSize
-                          ? 'border-neutral-950 bg-neutral-950 text-white'
-                          : 'border-border bg-background text-foreground hover:bg-accent'
-                      }`}
-                    >
-                      {useCustomSize ? 'Using Custom Size' : '+ Custom Size'}
-                    </button>
-                  </div>
-
-                  {useCustomSize && (
-                    <div className="grid grid-cols-3 gap-2">
-                      <div>
-                        <label
-                          htmlFor="custom-width"
-                          className="block text-[11px] text-muted-foreground mb-1"
-                        >
-                          Width
-                        </label>
-                        <input
-                          id="custom-width"
-                          type="number"
-                          min={0.5}
-                          max={2000}
-                          step={0.1}
-                          value={customWidth}
-                          onChange={(e) => setCustomWidth(Number(e.target.value) || 1)}
-                          className="h-9 w-full rounded-lg border border-input bg-background px-2.5 text-xs sm:text-sm"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="custom-height"
-                          className="block text-[11px] text-muted-foreground mb-1"
-                        >
-                          Height
-                        </label>
-                        <input
-                          id="custom-height"
-                          type="number"
-                          min={0.5}
-                          max={2000}
-                          step={0.1}
-                          value={customHeight}
-                          onChange={(e) => setCustomHeight(Number(e.target.value) || 1)}
-                          className="h-9 w-full rounded-lg border border-input bg-background px-2.5 text-xs sm:text-sm"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="custom-unit"
-                          className="block text-[11px] text-muted-foreground mb-1"
-                        >
-                          Unit
-                        </label>
-                        <div className="flex gap-1">
-                          {(['in', 'mm'] as const).map((unit) => (
-                            <button
-                              key={unit}
-                              type="button"
-                              onClick={() => setCustomUnit(unit)}
-                              className={`h-9 flex-1 rounded-lg border text-xs font-medium cursor-pointer ${
-                                customUnit === unit
-                                  ? 'border-neutral-950 bg-neutral-950 text-white'
-                                  : 'border-border bg-background text-foreground hover:bg-accent'
-                              }`}
-                            >
-                              {unit}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground mr-1">Orientation:</span>
-                    {(['portrait', 'landscape'] as const).map((dir) => (
-                      <button
-                        key={dir}
-                        type="button"
-                        onClick={() => setOrientation(dir)}
-                        className={`rounded-full border px-3.5 py-1.5 text-xs font-medium capitalize transition-colors cursor-pointer ${
-                          orientation === dir
-                            ? 'border-neutral-950 bg-neutral-950 text-white'
-                            : 'border-border bg-background text-foreground hover:bg-accent'
-                        }`}
+                    <div className="pt-1 flex items-center gap-3">
+                      <label
+                        htmlFor="custom-quantity"
+                        className="text-xs font-medium text-muted-foreground"
                       >
-                        {dir}
-                      </button>
-                    ))}
+                        Custom quantity:
+                      </label>
+                      <input
+                        id="custom-quantity"
+                        type="number"
+                        min={product.minQuantity}
+                        max={product.maxQuantity}
+                        value={quantity}
+                        onChange={(e) => {
+                          const next = Number.parseInt(e.target.value, 10);
+                          setQuantity(Number.isFinite(next) ? next : product.minQuantity);
+                        }}
+                        className="w-28 rounded-xl border border-input bg-background px-3 py-1.5 text-xs sm:text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      />
+                    </div>
                   </div>
-                </div>
 
-                {/* Quantity Selector */}
-                <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="font-heading text-sm sm:text-base font-medium text-foreground">
-                      Quantity
-                    </h2>
-                    <span className="text-xs text-muted-foreground">
-                      Min {product.minQuantity.toLocaleString()} · Max{' '}
-                      {product.maxQuantity.toLocaleString()}
-                    </span>
-                  </div>
-
-                  {quantityGroup && (
-                    <fieldset className="flex flex-wrap gap-2 border-0 p-0 m-0">
-                      <legend className="sr-only">Quantity tiers</legend>
-                      {quantityGroup.values.map((tier) => {
-                        const tierQty = Number.parseInt(tier.value, 10);
-                        const isSelected = quantity === tierQty;
-                        return (
-                          <button
-                            key={tier.id}
-                            type="button"
-                            aria-pressed={isSelected}
-                            onClick={() => setQuantity(tierQty)}
-                            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
-                              isSelected
-                                ? 'border-neutral-950 bg-neutral-950 text-white'
-                                : 'border-border bg-background text-foreground hover:bg-accent'
-                            }`}
-                          >
-                            {isSelected && <Check className="size-3" />}
-                            <span>{tier.label}</span>
-                          </button>
-                        );
-                      })}
-                    </fieldset>
+                  {product.constraintsNote && (
+                    <p className="text-xs text-muted-foreground leading-relaxed px-1">
+                      {product.constraintsNote}
+                    </p>
                   )}
-
-                  <div className="pt-1 flex items-center gap-3">
-                    <label
-                      htmlFor="custom-quantity"
-                      className="text-xs font-medium text-muted-foreground"
-                    >
-                      Custom quantity:
-                    </label>
-                    <input
-                      id="custom-quantity"
-                      type="number"
-                      min={product.minQuantity}
-                      max={product.maxQuantity}
-                      value={quantity}
-                      onChange={(e) => {
-                        const next = Number.parseInt(e.target.value, 10);
-                        setQuantity(Number.isFinite(next) ? next : product.minQuantity);
-                      }}
-                      className="w-28 rounded-xl border border-input bg-background px-3 py-1.5 text-xs sm:text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    />
-                  </div>
                 </div>
-
-                {product.constraintsNote && (
-                  <p className="text-xs text-muted-foreground leading-relaxed px-1">
-                    {product.constraintsNote}
-                  </p>
-                )}
-              </div>
+              </ScrollArea>
             )}
           </div>
         </div>

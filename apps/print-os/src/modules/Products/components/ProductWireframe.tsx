@@ -61,269 +61,501 @@ export function ProductWireframe({
 
   // Core bounding box inside 240x180 viewBox
   const boxW = isLandscape ? 148 : 110;
-  const boxH = isLandscape ? 98 : 130;
+  const boxH = isLandscape ? 96 : 126;
   const boxX = (240 - boxW) / 2;
-  const boxY = (180 - boxH) / 2;
+  const boxY = (180 - boxH) / 2 - (compact ? 0 : 6);
 
   return (
     <div className="w-full flex flex-col items-center">
       <svg
         viewBox="0 0 240 180"
-        className={compact ? 'w-full max-w-[210px] h-auto' : 'w-full max-w-[300px] h-auto'}
+        className={compact ? 'w-full max-w-[205px] h-auto' : 'w-full max-w-[310px] h-auto'}
         role="img"
         aria-label={`${productSlug.replaceAll('-', ' ')} wireframe preview`}
       >
         <defs>
-          <pattern id="wf-grid" width="12" height="12" patternUnits="userSpaceOnUse">
-            <path
-              d="M 12 0 L 0 0 0 12"
-              fill="none"
-              stroke="currentColor"
-              strokeOpacity="0.08"
-              strokeWidth="0.75"
-            />
-          </pattern>
           <pattern id="wf-checker" width="10" height="10" patternUnits="userSpaceOnUse">
-            <rect width="5" height="5" fill="currentColor" fillOpacity="0.07" />
-            <rect x="5" y="5" width="5" height="5" fill="currentColor" fillOpacity="0.07" />
+            <rect width="5" height="5" fill="#171717" fillOpacity="0.09" />
+            <rect x="5" y="5" width="5" height="5" fill="#171717" fillOpacity="0.09" />
           </pattern>
         </defs>
 
+        {/* Crisp corner registration marks in full mode (no background grid) */}
         {!compact && (
-          <rect
-            x="6"
-            y="6"
-            width="228"
-            height="168"
-            rx="14"
-            fill="url(#wf-grid)"
-            stroke="currentColor"
-            strokeOpacity="0.16"
-            strokeWidth="1"
-          />
+          <g stroke="currentColor" strokeOpacity="0.28" strokeWidth="1.25" strokeLinecap="round">
+            <path d="M 18 26 L 18 16 L 28 16" fill="none" />
+            <path d="M 212 16 L 222 16 L 222 26" fill="none" />
+            <path d="M 18 142 L 18 152 L 28 152" fill="none" />
+            <path d="M 212 152 L 222 152 L 222 142" fill="none" />
+          </g>
         )}
 
-        {/* Render product-specific wireframe silhouette */}
+        {/* 1. Roll Packaging Labels */}
         {archetype === 'roll-label' && (
-          <g stroke="currentColor" strokeWidth="1.6" fill="none">
-            <ellipse cx="76" cy="90" rx="34" ry="44" fill="white" fillOpacity="0.6" />
-            <ellipse cx="76" cy="90" rx="14" ry="18" strokeDasharray="3 3" />
-            <path d="M 76 46 L 190 46 L 190 134 L 76 134" fill="white" fillOpacity="0.45" />
-            <rect x="118" y="60" width="28" height="60" rx="4" strokeDasharray="3 2" />
-            <rect x="154" y="60" width="28" height="60" rx="4" strokeDasharray="3 2" />
-            <line x1="124" y1="82" x2="140" y2="82" strokeOpacity="0.5" />
-            <line x1="160" y1="82" x2="176" y2="82" strokeOpacity="0.5" />
+          <g stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            {/* Tactile offset shadow */}
+            <path
+              d="M 80 48 L 198 48 L 198 134 L 80 134 Z"
+              fill="currentColor"
+              fillOpacity="0.12"
+              stroke="none"
+            />
+            <ellipse
+              cx="78"
+              cy="91"
+              rx="36"
+              ry="43"
+              fill="currentColor"
+              fillOpacity="0.12"
+              stroke="none"
+            />
+            {/* Unwinding backing strip */}
+            <path d="M 74 44 L 194 44 L 194 130 L 74 130 Z" fill="#FFFFFF" />
+            {/* Individual die-cut labels on strip */}
+            <rect
+              x="116"
+              y="56"
+              width="32"
+              height="62"
+              rx="5"
+              fill="#F8FAFC"
+              strokeDasharray="4 2.5"
+              strokeWidth="1.5"
+            />
+            <rect
+              x="156"
+              y="56"
+              width="30"
+              height="62"
+              rx="5"
+              fill="#F8FAFC"
+              strokeDasharray="4 2.5"
+              strokeWidth="1.5"
+            />
+            <line x1="123" y1="74" x2="141" y2="74" strokeWidth="1.75" />
+            <line x1="125" y1="84" x2="139" y2="84" strokeOpacity="0.45" strokeWidth="1.5" />
+            <line x1="163" y1="74" x2="179" y2="74" strokeWidth="1.75" />
+            <line x1="165" y1="84" x2="177" y2="84" strokeOpacity="0.45" strokeWidth="1.5" />
+            {/* 3D Roll cylinder drawn on top for clean seam */}
+            <ellipse cx="74" cy="87" rx="35" ry="43" fill="#FFFFFF" />
+            <ellipse
+              cx="74"
+              cy="87"
+              rx="26"
+              ry="33"
+              fill="none"
+              strokeOpacity="0.2"
+              strokeWidth="1.2"
+            />
+            <ellipse cx="74" cy="87" rx="14" ry="18" fill="#E5E7EB" />
+            <ellipse
+              cx="74"
+              cy="87"
+              rx="8"
+              ry="11"
+              fill="#FFFFFF"
+              strokeDasharray="3 2.5"
+              strokeWidth="1.4"
+            />
           </g>
         )}
 
+        {/* 2. Kiss-Cut Sticker Sheets */}
         {archetype === 'sticker-sheet' && (
-          <g stroke="currentColor" strokeWidth="1.6" fill="none">
-            <rect x="48" y="22" width="144" height="136" rx="8" fill="white" fillOpacity="0.55" />
-            <circle cx="88" cy="60" r="20" strokeDasharray="3 2" />
-            <rect x="122" y="40" width="46" height="40" rx="8" strokeDasharray="3 2" />
-            <rect x="68" y="96" width="52" height="40" rx="8" strokeDasharray="3 2" />
-            <polygon points="150,94 170,134 130,134" strokeDasharray="3 2" />
+          <g stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect
+              x="52"
+              y="24"
+              width="144"
+              height="132"
+              rx="10"
+              fill="currentColor"
+              fillOpacity="0.12"
+              stroke="none"
+            />
+            <rect x="48" y="20" width="144" height="132" rx="10" fill="#FFFFFF" />
+            <circle
+              cx="88"
+              cy="58"
+              r="21"
+              fill="#F8FAFC"
+              strokeDasharray="4 2.5"
+              strokeWidth="1.6"
+            />
+            <rect
+              x="122"
+              y="38"
+              width="48"
+              height="40"
+              rx="8"
+              fill="#F8FAFC"
+              strokeDasharray="4 2.5"
+              strokeWidth="1.6"
+            />
+            <rect
+              x="68"
+              y="94"
+              width="54"
+              height="40"
+              rx="8"
+              fill="#F8FAFC"
+              strokeDasharray="4 2.5"
+              strokeWidth="1.6"
+            />
+            <polygon
+              points="152,92 174,134 130,134"
+              fill="#F8FAFC"
+              strokeDasharray="4 2.5"
+              strokeWidth="1.6"
+            />
           </g>
         )}
 
+        {/* 3. Custom Stickers & Clear Decals */}
         {(archetype === 'sticker' || archetype === 'clear-decal') && (
-          <g stroke="currentColor" strokeWidth="1.75" fill="none">
+          <g stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             {shape === 'circle' ? (
               <>
                 <circle
-                  cx="120"
-                  cy="90"
-                  r="54"
-                  fill={archetype === 'clear-decal' ? 'url(#wf-checker)' : 'white'}
-                  fillOpacity={archetype === 'clear-decal' ? 1 : 0.65}
+                  cx="124"
+                  cy="88"
+                  r="53"
+                  fill="currentColor"
+                  fillOpacity="0.12"
+                  stroke="none"
                 />
                 <circle
                   cx="120"
-                  cy="90"
-                  r="45"
+                  cy="84"
+                  r="53"
+                  fill={archetype === 'clear-decal' ? 'url(#wf-checker)' : '#FFFFFF'}
+                />
+                <circle
+                  cx="120"
+                  cy="84"
+                  r="44"
+                  fill="none"
                   strokeDasharray="4 3"
-                  strokeOpacity="0.55"
-                  strokeWidth="1.1"
+                  strokeOpacity="0.5"
+                  strokeWidth="1.25"
                 />
               </>
             ) : shape === 'die-cut' ? (
               <>
                 <path
-                  d="M 120 28 C 148 28 164 46 168 68 C 176 92 162 132 140 144 C 122 152 96 150 82 136 C 64 118 68 78 78 56 C 88 36 102 28 120 28 Z"
-                  fill={archetype === 'clear-decal' ? 'url(#wf-checker)' : 'white'}
-                  fillOpacity={archetype === 'clear-decal' ? 1 : 0.65}
+                  d="M 124 28 C 152 28 168 46 172 68 C 180 92 166 130 144 142 C 126 150 100 148 86 134 C 68 116 72 78 82 56 C 92 36 106 28 124 28 Z"
+                  fill="currentColor"
+                  fillOpacity="0.12"
+                  stroke="none"
                 />
                 <path
-                  d="M 120 38 C 142 38 156 52 158 72 C 164 90 152 124 134 134 C 120 140 100 138 90 128 C 76 114 78 82 86 64 C 94 46 106 38 120 38 Z"
+                  d="M 120 24 C 148 24 164 42 168 64 C 176 88 162 126 140 138 C 122 146 96 144 82 130 C 64 112 68 74 78 52 C 88 32 102 24 120 24 Z"
+                  fill={archetype === 'clear-decal' ? 'url(#wf-checker)' : '#FFFFFF'}
+                />
+                <path
+                  d="M 120 34 C 142 34 156 48 158 68 C 164 86 152 118 134 128 C 120 134 100 132 90 122 C 76 108 78 78 86 60 C 94 42 106 34 120 34 Z"
+                  fill="none"
                   strokeDasharray="4 3"
-                  strokeOpacity="0.55"
-                  strokeWidth="1.1"
+                  strokeOpacity="0.5"
+                  strokeWidth="1.25"
                 />
               </>
             ) : (
               <>
                 <rect
+                  x={boxX + 4}
+                  y={boxY + 4}
+                  width={boxW}
+                  height={boxH}
+                  rx={shape === 'rounded-rect' ? 18 : 6}
+                  fill="currentColor"
+                  fillOpacity="0.12"
+                  stroke="none"
+                />
+                <rect
                   x={boxX}
                   y={boxY}
                   width={boxW}
                   height={boxH}
-                  rx={shape === 'rounded-rect' ? 18 : 4}
-                  fill={archetype === 'clear-decal' ? 'url(#wf-checker)' : 'white'}
-                  fillOpacity={archetype === 'clear-decal' ? 1 : 0.65}
+                  rx={shape === 'rounded-rect' ? 18 : 6}
+                  fill={archetype === 'clear-decal' ? 'url(#wf-checker)' : '#FFFFFF'}
                 />
                 <rect
-                  x={boxX + 8}
-                  y={boxY + 8}
-                  width={boxW - 16}
-                  height={boxH - 16}
-                  rx={shape === 'rounded-rect' ? 12 : 2}
+                  x={boxX + 9}
+                  y={boxY + 9}
+                  width={boxW - 18}
+                  height={boxH - 18}
+                  rx={shape === 'rounded-rect' ? 11 : 3}
+                  fill="none"
                   strokeDasharray="4 3"
-                  strokeOpacity="0.55"
-                  strokeWidth="1.1"
+                  strokeOpacity="0.5"
+                  strokeWidth="1.25"
                 />
               </>
             )}
-            <line x1="94" y1="86" x2="146" y2="86" strokeOpacity="0.45" strokeWidth="1.5" />
-            <line x1="104" y1="98" x2="136" y2="98" strokeOpacity="0.35" strokeWidth="1.5" />
+            <line x1="94" y1="80" x2="146" y2="80" strokeOpacity="0.55" strokeWidth="1.75" />
+            <line x1="104" y1="92" x2="136" y2="92" strokeOpacity="0.35" strokeWidth="1.75" />
           </g>
         )}
 
+        {/* 4. Race & Event Bibs */}
         {archetype === 'bib' && (
-          <g stroke="currentColor" strokeWidth="1.6" fill="none">
-            <rect x="48" y="34" width="144" height="112" rx="6" fill="white" fillOpacity="0.65" />
-            <circle cx="58" cy="44" r="3" />
-            <circle cx="182" cy="44" r="3" />
-            <circle cx="58" cy="136" r="3" />
-            <circle cx="182" cy="136" r="3" />
-            <rect x="64" y="48" width="112" height="16" rx="2" strokeDasharray="3 2" />
+          <g stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect
+              x="50"
+              y="32"
+              width="148"
+              height="112"
+              rx="8"
+              fill="currentColor"
+              fillOpacity="0.12"
+              stroke="none"
+            />
+            <rect x="46" y="28" width="148" height="112" rx="8" fill="#FFFFFF" />
+            <circle cx="57" cy="39" r="3.5" fill="#E5E7EB" />
+            <circle cx="183" cy="39" r="3.5" fill="#E5E7EB" />
+            <circle cx="57" cy="129" r="3.5" fill="#E5E7EB" />
+            <circle cx="183" cy="129" r="3.5" fill="#E5E7EB" />
+            <rect
+              x="64"
+              y="42"
+              width="112"
+              height="16"
+              rx="3"
+              fill="#F8FAFC"
+              strokeDasharray="3 2.5"
+              strokeWidth="1.4"
+            />
             <text
               x="120"
-              y="108"
+              y="106"
               textAnchor="middle"
               fill="currentColor"
-              fillOpacity="0.7"
               stroke="none"
-              fontSize="28"
+              fontSize="32"
               fontWeight="600"
+              letterSpacing="2"
             >
               042
             </text>
           </g>
         )}
 
+        {/* 5. Event VIP Passes */}
         {archetype === 'pass' && (
-          <g stroke="currentColor" strokeWidth="1.6" fill="none">
-            <rect x="76" y="22" width="88" height="136" rx="10" fill="white" fillOpacity="0.65" />
-            <rect x="106" y="30" width="28" height="6" rx="3" />
-            <rect x="90" y="48" width="60" height="44" rx="4" strokeDasharray="3 2" />
-            <line x1="90" y1="108" x2="150" y2="108" strokeOpacity="0.6" />
-            <line x1="96" y1="120" x2="144" y2="120" strokeOpacity="0.4" />
-            <rect x="106" y="130" width="28" height="18" rx="2" strokeDasharray="2 2" />
+          <g stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect
+              x="80"
+              y="22"
+              width="88"
+              height="132"
+              rx="10"
+              fill="currentColor"
+              fillOpacity="0.12"
+              stroke="none"
+            />
+            <rect x="76" y="18" width="88" height="132" rx="10" fill="#FFFFFF" />
+            <rect x="106" y="26" width="28" height="6" rx="3" fill="#E5E7EB" />
+            <rect
+              x="90"
+              y="44"
+              width="60"
+              height="42"
+              rx="5"
+              fill="#F8FAFC"
+              strokeDasharray="3 2.5"
+              strokeWidth="1.4"
+            />
+            <line x1="90" y1="102" x2="150" y2="102" strokeWidth="1.75" />
+            <line x1="96" y1="114" x2="144" y2="114" strokeOpacity="0.45" strokeWidth="1.5" />
+            <rect
+              x="106"
+              y="124"
+              width="28"
+              height="16"
+              rx="2"
+              strokeDasharray="2.5 2"
+              strokeWidth="1.3"
+            />
           </g>
         )}
 
+        {/* 6. MTB Number Plates */}
         {archetype === 'mtb-plate' && (
-          <g stroke="currentColor" strokeWidth="1.6" fill="none">
+          <g stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path
-              d="M 62 34 L 178 34 L 186 72 L 166 142 Q 120 154 74 142 L 54 72 Z"
-              fill="white"
-              fillOpacity="0.65"
+              d="M 66 32 L 182 32 L 190 70 L 170 138 Q 124 150 78 138 L 58 70 Z"
+              fill="currentColor"
+              fillOpacity="0.12"
+              stroke="none"
             />
-            <rect x="76" y="42" width="14" height="5" rx="2" />
-            <rect x="150" y="42" width="14" height="5" rx="2" />
+            <path
+              d="M 62 28 L 178 28 L 186 66 L 166 134 Q 120 146 74 134 L 54 66 Z"
+              fill="#FFFFFF"
+            />
+            <rect x="76" y="36" width="16" height="6" rx="2.5" fill="#E5E7EB" />
+            <rect x="148" y="36" width="16" height="6" rx="2.5" fill="#E5E7EB" />
             <text
               x="120"
-              y="108"
+              y="102"
               textAnchor="middle"
               fill="currentColor"
-              fillOpacity="0.7"
               stroke="none"
-              fontSize="28"
+              fontSize="30"
               fontWeight="600"
+              letterSpacing="1"
             >
               108
             </text>
           </g>
         )}
 
+        {/* 7. Stamps */}
         {archetype === 'stamp' && (
-          <g stroke="currentColor" strokeWidth="1.6" fill="none">
-            <rect x="60" y="98" width="120" height="44" rx="4" fill="white" fillOpacity="0.65" />
-            <rect x="68" y="106" width="104" height="28" strokeDasharray="3 2" />
-            <path d="M 96 98 L 104 62 Q 120 52 136 62 L 144 98" fill="white" fillOpacity="0.5" />
-            <circle cx="120" cy="48" r="14" fill="white" fillOpacity="0.65" />
+          <g stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect
+              x="64"
+              y="96"
+              width="120"
+              height="44"
+              rx="6"
+              fill="currentColor"
+              fillOpacity="0.12"
+              stroke="none"
+            />
+            <rect x="60" y="92" width="120" height="44" rx="6" fill="#FFFFFF" />
+            <rect
+              x="68"
+              y="100"
+              width="104"
+              height="28"
+              rx="3"
+              fill="#F8FAFC"
+              strokeDasharray="3.5 2.5"
+              strokeWidth="1.5"
+            />
+            <path d="M 96 92 L 104 58 Q 120 48 136 58 L 144 92 Z" fill="#F8FAFC" />
+            <circle cx="120" cy="44" r="14" fill="#FFFFFF" />
           </g>
         )}
 
+        {/* 8. Trophies */}
         {archetype === 'trophy' && (
-          <g stroke="currentColor" strokeWidth="1.6" fill="none">
-            <polygon points="120,24 156,56 144,118 96,118 84,56" fill="white" fillOpacity="0.65" />
-            <line x1="104" y1="68" x2="136" y2="68" strokeOpacity="0.55" />
-            <line x1="108" y1="80" x2="132" y2="80" strokeOpacity="0.4" />
-            <rect x="82" y="118" width="76" height="28" rx="4" fill="white" fillOpacity="0.8" />
-            <rect x="96" y="125" width="48" height="14" rx="2" strokeDasharray="3 2" />
+          <g stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <polygon
+              points="124,24 160,56 148,116 100,116 88,56"
+              fill="currentColor"
+              fillOpacity="0.12"
+              stroke="none"
+            />
+            <polygon points="120,20 156,52 144,112 96,112 84,52" fill="#FFFFFF" />
+            <line x1="104" y1="64" x2="136" y2="64" strokeWidth="1.75" />
+            <line x1="108" y1="76" x2="132" y2="76" strokeOpacity="0.45" strokeWidth="1.5" />
+            <rect x="82" y="112" width="76" height="28" rx="5" fill="#F8FAFC" />
+            <rect
+              x="96"
+              y="119"
+              width="48"
+              height="14"
+              rx="2"
+              fill="#FFFFFF"
+              strokeDasharray="3 2"
+              strokeWidth="1.3"
+            />
           </g>
         )}
 
+        {/* 9. Award Plaques */}
         {archetype === 'plaque' && (
-          <g stroke="currentColor" strokeWidth="1.6" fill="none">
-            <rect x="60" y="26" width="120" height="128" rx="6" fill="white" fillOpacity="0.65" />
-            <rect x="72" y="38" width="96" height="104" rx="3" strokeDasharray="3 2" />
-            <line x1="88" y1="70" x2="152" y2="70" strokeOpacity="0.6" />
-            <line x1="94" y1="86" x2="146" y2="86" strokeOpacity="0.4" />
-            <line x1="98" y1="102" x2="142" y2="102" strokeOpacity="0.4" />
+          <g stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect
+              x="64"
+              y="26"
+              width="120"
+              height="124"
+              rx="8"
+              fill="currentColor"
+              fillOpacity="0.12"
+              stroke="none"
+            />
+            <rect x="60" y="22" width="120" height="124" rx="8" fill="#FFFFFF" />
+            <rect
+              x="72"
+              y="34"
+              width="96"
+              height="100"
+              rx="4"
+              fill="#F8FAFC"
+              strokeDasharray="3.5 2.5"
+              strokeWidth="1.5"
+            />
+            <line x1="88" y1="66" x2="152" y2="66" strokeWidth="1.75" />
+            <line x1="94" y1="82" x2="146" y2="82" strokeOpacity="0.45" strokeWidth="1.5" />
+            <line x1="98" y1="98" x2="142" y2="98" strokeOpacity="0.45" strokeWidth="1.5" />
           </g>
         )}
 
+        {/* 10. Laser-Cut Signage */}
         {archetype === 'signage' && (
-          <g stroke="currentColor" strokeWidth="1.6" fill="none">
-            <rect x="44" y="44" width="152" height="92" rx="8" fill="white" fillOpacity="0.65" />
-            <circle cx="54" cy="54" r="3" />
-            <circle cx="186" cy="54" r="3" />
-            <circle cx="54" cy="126" r="3" />
-            <circle cx="186" cy="126" r="3" />
+          <g stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect
+              x="48"
+              y="42"
+              width="152"
+              height="92"
+              rx="10"
+              fill="currentColor"
+              fillOpacity="0.12"
+              stroke="none"
+            />
+            <rect x="44" y="38" width="152" height="92" rx="10" fill="#FFFFFF" />
+            <circle cx="54" cy="48" r="3" fill="#E5E7EB" />
+            <circle cx="186" cy="48" r="3" fill="#E5E7EB" />
+            <circle cx="54" cy="120" r="3" fill="#E5E7EB" />
+            <circle cx="186" cy="120" r="3" fill="#E5E7EB" />
             <text
               x="120"
-              y="98"
+              y="91"
               textAnchor="middle"
               fill="currentColor"
-              fillOpacity="0.7"
               stroke="none"
-              fontSize="20"
+              fontSize="19"
               fontWeight="600"
-              letterSpacing="2"
+              letterSpacing="2.5"
             >
               LASER CUT
             </text>
           </g>
         )}
 
+        {/* 11. Laser-Cut Wooden Tags */}
         {archetype === 'wood-tag' && (
-          <g stroke="currentColor" strokeWidth="1.6" fill="none">
+          <g stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path
-              d="M 86 42 L 154 42 L 166 56 L 166 138 L 74 138 L 74 56 Z"
-              fill="white"
-              fillOpacity="0.65"
+              d="M 90 40 L 158 40 L 170 54 L 170 134 L 78 134 L 78 54 Z"
+              fill="currentColor"
+              fillOpacity="0.12"
+              stroke="none"
             />
-            <circle cx="120" cy="56" r="6" />
-            <line x1="94" y1="88" x2="146" y2="88" strokeOpacity="0.55" />
-            <line x1="100" y1="104" x2="140" y2="104" strokeOpacity="0.4" />
+            <path d="M 86 36 L 154 36 L 166 50 L 166 130 L 74 130 L 74 50 Z" fill="#FFFFFF" />
+            <circle cx="120" cy="52" r="6" fill="#E5E7EB" />
+            <line x1="94" y1="84" x2="146" y2="84" strokeWidth="1.75" />
+            <line x1="100" y1="100" x2="140" y2="100" strokeOpacity="0.45" strokeWidth="1.5" />
           </g>
         )}
 
-        {/* Dimension label in full mode */}
+        {/* Crisp dimension badge in full mode */}
         {!compact && dimensionLabel && (
           <g>
-            <rect
-              x="74"
-              y="156"
-              width="92"
-              height="16"
-              rx="8"
-              fill="currentColor"
-              fillOpacity="0.88"
-            />
-            <text x="120" y="167" textAnchor="middle" fill="white" fontSize="9" fontWeight="500">
+            <rect x="74" y="155" width="92" height="20" rx="10" fill="#171717" />
+            <text
+              x="120"
+              y="168.5"
+              textAnchor="middle"
+              fill="#FFFFFF"
+              fontSize="10"
+              fontWeight="500"
+            >
               {dimensionLabel}
             </text>
           </g>
