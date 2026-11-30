@@ -79,9 +79,6 @@ const openApiHandler = new OpenAPIHandler(router, {
   ],
 });
 
-// Signed payment webhook (requires raw body for HMAC verification)
-app.post('/api/webhooks/payment', express.raw({ type: 'application/json' }), handlePaymentWebhook);
-
 // Mount oRPC handlers before express.json() to avoid body-parser conflicts
 for (const { prefix, handler } of [
   { prefix: '/rpc', handler: rpcHandler },

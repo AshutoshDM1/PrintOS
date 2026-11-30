@@ -1,6 +1,8 @@
 export * from './apiClient';
 export { default as catalogService, CatalogRequestError } from './Catalog/catalog.service';
 export * from './Catalog/catalog.type';
+export { default as designService } from './Design/design.service';
+export * from './Design/design.type';
 export { default as draftService, DraftRequestError } from './Draft/draft.service';
 export * from './Draft/draft.type';
 export * from './Email';

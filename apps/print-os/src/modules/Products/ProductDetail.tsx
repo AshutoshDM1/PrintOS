@@ -15,7 +15,8 @@ import {
 import { useProductDetail } from '@/hooks/useCatalog';
 import { useCreateQuote } from '@/hooks/useQuote';
 import { CatalogRequestError, type QuoteSnapshot } from '@/services';
-import { Breadcrumb, Heading, PageHeader, Section, Sticker, type StickerName } from '@/shared';
+import { Breadcrumb, Heading, PageHeader, Section, type StickerName } from '@/shared';
+import { ProductWireframe } from './components/ProductWireframe';
 
 const PRODUCT_SHOWCASE_VISUALS: Record<string, { cardBg: string; sticker: StickerName }> = {
   'custom-die-cut-stickers': { cardBg: 'bg-[#FFE875]/60', sticker: 'star-burst' },
@@ -59,6 +60,11 @@ export function ProductDetail({ categorySlug, productSlug }: ProductDetailProps)
   const [quantity, setQuantity] = useState<number>(50);
   const [quote, setQuote] = useState<QuoteSnapshot | null>(null);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [useCustomSize, setUseCustomSize] = useState(false);
+  const [customWidth, setCustomWidth] = useState(3);
+  const [customHeight, setCustomHeight] = useState(3);
+  const [customUnit, setCustomUnit] = useState<'in' | 'mm'>('in');
+  const [orientation, setOrientation] = useState<'portrait' | 'landscape'>('portrait');
 
   // Initialize defaults from server catalog once product loads
   useEffect(() => {
@@ -103,6 +109,10 @@ export function ProductDetail({ categorySlug, productSlug }: ProductDetailProps)
         productSlug,
         quantity,
         selectedOptions,
+        ...(useCustomSize && customWidth > 0 && customHeight > 0
+          ? { customDimensions: { width: customWidth, height: customHeight, unit: customUnit } }
+          : {}),
+        orientation,
       },
       {
         onSuccess: (snapshot) => {
@@ -114,11 +124,16 @@ export function ProductDetail({ categorySlug, productSlug }: ProductDetailProps)
   }, [
     categorySlug,
     configGroups.length,
+    customHeight,
+    customUnit,
+    customWidth,
+    orientation,
     product,
     productSlug,
     quantity,
     quoteMutation.mutate,
     selectedOptions,
+    useCustomSize,
   ]);
 
   // Auto-refresh quote when configuration or quantity changes (debounced)
@@ -237,17 +252,20 @@ export function ProductDetail({ categorySlug, productSlug }: ProductDetailProps)
             <div
               className={`rounded-3xl border border-border ${
                 PRODUCT_SHOWCASE_VISUALS[product.slug]?.cardBg ?? 'bg-[#FFE875]/55'
-              } p-8 sm:p-10 flex flex-col items-center justify-center text-center min-h-64`}
+              } p-6 sm:p-8 flex flex-col items-center justify-center text-center text-neutral-900 min-h-64`}
             >
-              <div className="flex items-center justify-center gap-4">
-                <Sticker
-                  name={PRODUCT_SHOWCASE_VISUALS[product.slug]?.sticker ?? 'star-burst'}
-                  size={88}
-                  rotate={-8}
-                />
-                <Sticker name="flame" size={80} rotate={8} />
-              </div>
-              <p className="mt-5 text-xs font-medium text-neutral-800">
+              <ProductWireframe
+                categorySlug={categorySlug}
+                productSlug={product.slug}
+                shape={selectedOptions.shape}
+                orientation={orientation}
+                dimensionLabel={
+                  useCustomSize
+                    ? `${customWidth} × ${customHeight} ${customUnit}`
+                    : selectedOptions.size
+                }
+              />
+              <p className="mt-4 text-xs font-medium text-neutral-800">
                 Selected:{' '}
                 {Object.values(selectedOptions).length > 0
                   ? Object.values(selectedOptions).join(' · ')
@@ -456,6 +474,109 @@ export function ProductDetail({ categorySlug, productSlug }: ProductDetailProps)
                     </div>
                   );
                 })}
+
+                {/* Custom Dimensions & Orientation */}
+                <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="font-heading text-sm sm:text-base font-medium text-foreground">
+                      Dimensions & Orientation
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setUseCustomSize((prev) => !prev)}
+                      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                        useCustomSize
+                          ? 'border-neutral-950 bg-neutral-950 text-white'
+                          : 'border-border bg-background text-foreground hover:bg-accent'
+                      }`}
+                    >
+                      {useCustomSize ? 'Using Custom Size' : '+ Custom Size'}
+                    </button>
+                  </div>
+
+                  {useCustomSize && (
+                    <div className="grid grid-cols-3 gap-2">
+                      <div>
+                        <label
+                          htmlFor="custom-width"
+                          className="block text-[11px] text-muted-foreground mb-1"
+                        >
+                          Width
+                        </label>
+                        <input
+                          id="custom-width"
+                          type="number"
+                          min={0.5}
+                          max={2000}
+                          step={0.1}
+                          value={customWidth}
+                          onChange={(e) => setCustomWidth(Number(e.target.value) || 1)}
+                          className="h-9 w-full rounded-lg border border-input bg-background px-2.5 text-xs sm:text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="custom-height"
+                          className="block text-[11px] text-muted-foreground mb-1"
+                        >
+                          Height
+                        </label>
+                        <input
+                          id="custom-height"
+                          type="number"
+                          min={0.5}
+                          max={2000}
+                          step={0.1}
+                          value={customHeight}
+                          onChange={(e) => setCustomHeight(Number(e.target.value) || 1)}
+                          className="h-9 w-full rounded-lg border border-input bg-background px-2.5 text-xs sm:text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="custom-unit"
+                          className="block text-[11px] text-muted-foreground mb-1"
+                        >
+                          Unit
+                        </label>
+                        <div className="flex gap-1">
+                          {(['in', 'mm'] as const).map((unit) => (
+                            <button
+                              key={unit}
+                              type="button"
+                              onClick={() => setCustomUnit(unit)}
+                              className={`h-9 flex-1 rounded-lg border text-xs font-medium cursor-pointer ${
+                                customUnit === unit
+                                  ? 'border-neutral-950 bg-neutral-950 text-white'
+                                  : 'border-border bg-background text-foreground hover:bg-accent'
+                              }`}
+                            >
+                              {unit}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-muted-foreground mr-1">Orientation:</span>
+                    {(['portrait', 'landscape'] as const).map((dir) => (
+                      <button
+                        key={dir}
+                        type="button"
+                        onClick={() => setOrientation(dir)}
+                        className={`rounded-full border px-3.5 py-1.5 text-xs font-medium capitalize transition-colors cursor-pointer ${
+                          orientation === dir
+                            ? 'border-neutral-950 bg-neutral-950 text-white'
+                            : 'border-border bg-background text-foreground hover:bg-accent'
+                        }`}
+                      >
+                        {dir}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
                 {/* Quantity Selector */}
                 <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-3">

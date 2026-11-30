@@ -11,6 +11,61 @@ interface WebhookPayload {
   providerPaymentId?: string;
 }
 
+interface RazorpayWebhookBody {
+  event?: string;
+  payload?: {
+    payment?: {
+      entity?: {
+        id?: string;
+        order_id?: string;
+      };
+    };
+  };
+}
+
+function normalizeWebhookPayload(
+  raw: Record<string, unknown>,
+  headers: Request['headers'],
+): WebhookPayload | null {
+  if (
+    typeof raw.eventId === 'string' &&
+    (raw.eventType === 'payment.captured' || raw.eventType === 'payment.failed') &&
+    typeof raw.providerOrderId === 'string'
+  ) {
+    return {
+      eventId: raw.eventId,
+      eventType: raw.eventType,
+      providerOrderId: raw.providerOrderId,
+      ...(typeof raw.providerPaymentId === 'string'
+        ? { providerPaymentId: raw.providerPaymentId }
+        : {}),
+    };
+  }
+
+  const rzp = raw as unknown as RazorpayWebhookBody;
+  const paymentEntity = rzp.payload?.payment?.entity;
+  const rzpOrderId = paymentEntity?.order_id;
+  if (
+    (rzp.event === 'payment.captured' || rzp.event === 'payment.failed') &&
+    typeof rzpOrderId === 'string' &&
+    rzpOrderId.length > 0
+  ) {
+    const headerEventId = headers['x-razorpay-event-id'];
+    const eventId =
+      typeof headerEventId === 'string' && headerEventId.trim()
+        ? headerEventId.trim()
+        : `rzp_${rzp.event}_${paymentEntity?.id ?? rzpOrderId}`;
+    return {
+      eventId,
+      eventType: rzp.event,
+      providerOrderId: rzpOrderId,
+      ...(typeof paymentEntity?.id === 'string' ? { providerPaymentId: paymentEntity.id } : {}),
+    };
+  }
+
+  return null;
+}
+
 function verifySignature(rawBody: Buffer, signatureHeader: string, secret: string): boolean {
   const expected = createHmac('sha256', secret).update(rawBody).digest('hex');
   const provided = signatureHeader.trim();
@@ -39,15 +94,16 @@ export async function handlePaymentWebhook(req: Request, res: Response) {
     return;
   }
 
-  let payload: WebhookPayload;
+  let payload: WebhookPayload | null = null;
   try {
-    payload = JSON.parse(req.body.toString('utf8')) as WebhookPayload;
+    const rawJson = JSON.parse(req.body.toString('utf8')) as Record<string, unknown>;
+    payload = normalizeWebhookPayload(rawJson, req.headers);
   } catch {
     res.status(400).json({ error: 'Invalid JSON webhook body.' });
     return;
   }
 
-  if (!payload.eventId || !payload.eventType || !payload.providerOrderId) {
+  if (!payload) {
     res.status(400).json({ error: 'Missing required webhook fields.' });
     return;
   }

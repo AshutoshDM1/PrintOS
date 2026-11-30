@@ -6,6 +6,7 @@ import { adminProofsContract } from './admin-proofs.contract.js';
 import { adminReportsContract } from './admin-reports.contract.js';
 import { catalogContract } from './catalog.contract.js';
 import { customersContract } from './customers.contract.js';
+import { designContract } from './design.contract.js';
 import { draftContract } from './draft.contract.js';
 import { notificationsContract } from './notifications.contract.js';
 import { orderContract } from './order.contract.js';
@@ -24,6 +25,7 @@ export const appContract = {
   api: oc.output(statusOutputSchema),
   catalog: catalogContract,
   quote: quoteContract,
+  design: designContract,
   draft: draftContract,
   orders: orderContract,
   adminOrders: adminOrdersContract,
@@ -44,6 +46,7 @@ export * from './admin-proofs.contract.js';
 export * from './admin-reports.contract.js';
 export * from './catalog.contract.js';
 export * from './customers.contract.js';
+export * from './design.contract.js';
 export * from './draft.contract.js';
 export * from './notifications.contract.js';
 export * from './order.contract.js';

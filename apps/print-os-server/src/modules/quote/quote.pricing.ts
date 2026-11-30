@@ -185,6 +185,40 @@ function computeUnitPriceForProduct(slug: string, resolved: Map<string, string>)
       return base;
     }
 
+    case 'custom-acrylic-trophies': {
+      const base = { '6in': 650, '8in': 890, '10in': 1180 }[resolved.get('size') ?? ''];
+      const matMult = { 'clear-10mm': 1, 'frosted-10mm': 1.1 }[resolved.get('material') ?? ''];
+      if (base === undefined || matMult === undefined) {
+        throw new QuoteValidationError('Unsupported trophy option combination.');
+      }
+      return roundCurrency(base * matMult);
+    }
+
+    case 'engraved-award-plaques': {
+      const base = { '7x9': 720, '9x12': 1050 }[resolved.get('size') ?? ''];
+      if (base === undefined) {
+        throw new QuoteValidationError('Unsupported plaque option combination.');
+      }
+      return base;
+    }
+
+    case 'custom-laser-cut-signage': {
+      const base = { '12x12': 950, '18x12': 1350, '24x18': 2100 }[resolved.get('size') ?? ''];
+      const matMult = { 'birch-6mm': 1, 'black-acrylic-5mm': 1.25 }[resolved.get('material') ?? ''];
+      if (base === undefined || matMult === undefined) {
+        throw new QuoteValidationError('Unsupported signage option combination.');
+      }
+      return roundCurrency(base * matMult);
+    }
+
+    case 'laser-cut-wooden-tags': {
+      const base = { '2x2': 28, '3x2': 38 }[resolved.get('size') ?? ''];
+      if (base === undefined) {
+        throw new QuoteValidationError('Unsupported wooden tag option combination.');
+      }
+      return base;
+    }
+
     default:
       throw new QuoteValidationError(`Pricing model is not configured for "${slug}".`);
   }
@@ -233,7 +267,11 @@ export function validateAndComputeQuote(
   product: ProductForPricing,
   selectedOptionsInput: Record<string, string>,
   quantity: number,
-  options?: { allowInactivePreview?: boolean },
+  options?: {
+    allowInactivePreview?: boolean;
+    customDimensions?: { width: number; height: number; unit: 'mm' | 'in' } | undefined;
+    orientation?: 'portrait' | 'landscape' | undefined;
+  },
 ): {
   selectedOptions: SelectedOptionSnapshotDTO[];
   breakdown: QuoteBreakdownDTO;
@@ -257,7 +295,7 @@ export function validateAndComputeQuote(
   const groupsByKey = new Map(product.optionGroups.map((g) => [g.key, g]));
 
   for (const key of Object.keys(selectedOptionsInput)) {
-    if (key === 'quantity') continue;
+    if (key === 'quantity' || key === 'custom_dimensions' || key === 'orientation') continue;
     if (!groupsByKey.has(key)) {
       throw new QuoteValidationError(`Unsupported option group "${key}".`);
     }
@@ -294,9 +332,33 @@ export function validateAndComputeQuote(
   }
 
   const rule = product.pricingRule;
-  const unitPrice = rule
+  let unitPrice = rule
     ? computeUnitPriceFromRule(rule, resolvedValues)
     : computeUnitPriceForProduct(product.slug, resolvedValues);
+
+  if (options?.customDimensions) {
+    const { width, height, unit } = options.customDimensions;
+    const widthIn = unit === 'mm' ? width / 25.4 : width;
+    const heightIn = unit === 'mm' ? height / 25.4 : height;
+    const areaSqIn = widthIn * heightIn;
+    const areaFactor = Math.min(6, Math.max(0.5, areaSqIn / 9));
+    unitPrice = roundCurrency(unitPrice * areaFactor);
+    selectedOptions.push({
+      groupKey: 'custom_dimensions',
+      groupLabel: 'Custom Size',
+      value: `${width}x${height}_${unit}`,
+      label: `${width} × ${height} ${unit}`,
+    });
+  }
+
+  if (options?.orientation) {
+    selectedOptions.push({
+      groupKey: 'orientation',
+      groupLabel: 'Orientation',
+      value: options.orientation,
+      label: options.orientation === 'portrait' ? 'Portrait' : 'Landscape',
+    });
+  }
   const subtotal = roundCurrency(unitPrice * quantity);
   const discount = rule
     ? getDiscountFromRule(rule.quantityBreaks, quantity)

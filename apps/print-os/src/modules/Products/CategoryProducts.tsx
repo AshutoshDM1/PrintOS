@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowUpRight, Clock, PackageX, RefreshCw } from 'lucide-reac
 import { useCategoryDetail } from '@/hooks/useCatalog';
 import { CatalogRequestError } from '@/services';
 import { Breadcrumb, Heading, PageHeader, Section, Sticker, type StickerName } from '@/shared';
+import { ProductWireframe } from './components/ProductWireframe';
 
 const PRODUCT_VISUALS: Record<string, { cardBg: string; sticker: StickerName }> = {
   'custom-die-cut-stickers': { cardBg: 'bg-[#FFE875]', sticker: 'star-burst' },
@@ -209,13 +210,20 @@ export function CategoryProducts({ categorySlug }: CategoryProductsProps) {
                       <span className="inline-block rounded-full bg-neutral-950/10 px-3 py-1 text-[11px] font-medium text-neutral-950">
                         {product.isSampleData ? 'Sample Product' : product.tagline}
                       </span>
-                      <Sticker name={visual.sticker} size={56} />
                     </div>
 
-                    <h2 className="mt-5 font-heading text-2xl font-medium text-neutral-950 tracking-tight">
+                    <div className="mt-4 flex justify-center rounded-2xl bg-white/45 py-3 text-neutral-900">
+                      <ProductWireframe
+                        categorySlug={category.slug}
+                        productSlug={product.slug}
+                        compact
+                      />
+                    </div>
+
+                    <h2 className="mt-4 font-heading text-xl sm:text-2xl font-medium text-neutral-950 tracking-tight">
                       {product.name}
                     </h2>
-                    <p className="mt-2 text-xs sm:text-sm text-neutral-800 leading-relaxed">
+                    <p className="mt-1.5 text-xs sm:text-sm text-neutral-800 leading-relaxed line-clamp-2">
                       {product.description}
                     </p>
                   </div>

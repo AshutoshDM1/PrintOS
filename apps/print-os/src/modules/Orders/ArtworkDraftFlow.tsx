@@ -20,6 +20,7 @@ import {
   quoteService,
 } from '@/services';
 import { Breadcrumb, Heading, PageHeader, Section } from '@/shared';
+import { SimpleDesigner } from './components/SimpleDesigner';
 
 const ALLOWED_TYPES = new Set([
   'image/png',
@@ -50,10 +51,12 @@ export function ArtworkDraftFlow({ quoteId }: ArtworkDraftFlowProps) {
   const [quote, setQuote] = useState<QuoteSnapshot | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(Boolean(quoteId));
   const [quoteError, setQuoteError] = useState<string | null>(null);
+  const [refreshingQuote, setRefreshingQuote] = useState(false);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [artworkMode, setArtworkMode] = useState<'upload' | 'design'>('upload');
 
   useEffect(() => {
     if (!quoteId) {
@@ -114,6 +117,30 @@ export function ArtworkDraftFlow({ quoteId }: ArtworkDraftFlowProps) {
       setPreviewUrl(URL.createObjectURL(file));
     } else {
       setPreviewUrl(null);
+    }
+  };
+
+  const handleRefreshQuote = async () => {
+    if (!quote) return;
+    setRefreshingQuote(true);
+    try {
+      const selectedOptions = Object.fromEntries(
+        quote.selectedOptions.map((opt) => [opt.groupKey, opt.value]),
+      );
+      const fresh = await quoteService.createQuote({
+        categorySlug: quote.categorySlug,
+        productSlug: quote.productSlug,
+        quantity: quote.quantity,
+        selectedOptions,
+      });
+      setQuote(fresh);
+      setQuoteError(null);
+      createDraftMutation.reset();
+      router.replace(`/orders/new?quoteId=${encodeURIComponent(fresh.quoteId)}`);
+    } catch (err: unknown) {
+      setQuoteError(err instanceof Error ? err.message : 'Unable to refresh quote.');
+    } finally {
+      setRefreshingQuote(false);
     }
   };
 
@@ -230,27 +257,71 @@ export function ArtworkDraftFlow({ quoteId }: ArtworkDraftFlowProps) {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left: Artwork Upload + Preview */}
+          {/* Left: Artwork Upload / Browser Designer + Preview */}
           <div className="lg:col-span-7 rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-5 shadow-sm">
-            <label
-              htmlFor="artwork-file"
-              className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-background/60 p-8 text-center cursor-pointer hover:border-foreground/40 transition-colors"
-            >
-              <UploadCloud className="size-8 text-foreground mb-3" />
-              <span className="text-sm font-medium text-foreground">
-                Click to select artwork file
-              </span>
-              <span className="mt-1 text-xs text-muted-foreground">
-                PNG, JPG, WebP, SVG, or PDF · Max 10 MB (sample limit)
-              </span>
-              <input
-                id="artwork-file"
-                type="file"
-                accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,image/png,image/jpeg,image/webp,image/svg+xml,application/pdf"
-                onChange={handleFileChange}
-                className="sr-only"
+            <div className="inline-flex rounded-full border border-border bg-background p-1 gap-1">
+              <button
+                type="button"
+                onClick={() => setArtworkMode('upload')}
+                className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                  artworkMode === 'upload'
+                    ? 'bg-neutral-950 text-white'
+                    : 'text-foreground hover:bg-accent'
+                }`}
+              >
+                Upload File
+              </button>
+              <button
+                type="button"
+                onClick={() => setArtworkMode('design')}
+                className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                  artworkMode === 'design'
+                    ? 'bg-neutral-950 text-white'
+                    : 'text-foreground hover:bg-accent'
+                }`}
+              >
+                Design in Browser
+              </button>
+            </div>
+
+            {artworkMode === 'design' ? (
+              <SimpleDesigner
+                productId={quote.productId}
+                productName={quote.productName}
+                defaultOrientation={
+                  quote.selectedOptions.find((o) => o.groupKey === 'orientation')?.value ===
+                  'landscape'
+                    ? 'landscape'
+                    : 'portrait'
+                }
+                onExportPng={(file) => {
+                  setFileError(null);
+                  setSelectedFile(file);
+                  setPreviewUrl(URL.createObjectURL(file));
+                  setArtworkMode('upload');
+                }}
               />
-            </label>
+            ) : (
+              <label
+                htmlFor="artwork-file"
+                className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-background/60 p-8 text-center cursor-pointer hover:border-foreground/40 transition-colors"
+              >
+                <UploadCloud className="size-8 text-foreground mb-3" />
+                <span className="text-sm font-medium text-foreground">
+                  Click to select artwork file
+                </span>
+                <span className="mt-1 text-xs text-muted-foreground">
+                  PNG, JPG, WebP, SVG, or PDF · Max 10 MB (sample limit)
+                </span>
+                <input
+                  id="artwork-file"
+                  type="file"
+                  accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,image/png,image/jpeg,image/webp,image/svg+xml,application/pdf"
+                  onChange={handleFileChange}
+                  className="sr-only"
+                />
+              </label>
+            )}
 
             {fileError && (
               <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive flex items-center gap-2">
@@ -302,6 +373,16 @@ export function ArtworkDraftFlow({ quoteId }: ArtworkDraftFlowProps) {
                   <Link href="/sign-in" className="inline-block font-medium underline">
                     Sign in to upload artwork and save your draft
                   </Link>
+                )}
+                {!isAuthError && quote && (
+                  <button
+                    type="button"
+                    disabled={refreshingQuote}
+                    onClick={handleRefreshQuote}
+                    className="inline-flex items-center gap-1.5 font-medium underline cursor-pointer disabled:opacity-50"
+                  >
+                    {refreshingQuote ? 'Refreshing quote...' : 'Refresh quote & retry'}
+                  </button>
                 )}
               </div>
             )}

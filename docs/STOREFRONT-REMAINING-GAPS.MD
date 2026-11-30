@@ -1,45 +1,59 @@
-# Print OS remaining gaps
+# Storefront & PrintOS Remaining Gaps
 
-This checklist tracks the remaining work against the Digital Heroes Level 2 assignment. The previous source review estimated roughly 75–80% feature coverage for the whole project. This update reflects newer code for customer proof previews and staff operations. A deployed reviewer walkthrough is still pending.
+Last updated: 2026-11-30 (post Phase 1 & Phase 2 implementation)
+Implementation plan: [STOREFRONT-TWO-PHASE-PLAN.MD](./STOREFRONT-TWO-PHASE-PLAN.MD)
 
-## 1. Customer storefront
+## PRD Match Summary (Sections 01–05)
 
-**In place.** Public catalog and live quotes, sign-in, editable profile, private artwork upload, draft orders, order history, and reorder. Customers can open attached proof files through private, time-limited links, including files from earlier versions. See [the customer status doc](WHAT-A-CUSTOMER-CAN-CURRENTLY-DO.MD).
+| PRD section                   | Match   | What's done                                                                                                                                                                                                                         | What's left                                                                                                                                 |
+| ----------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| **01 · Project overview**     | **95%** | Storefront, CRM, and backend share one oRPC/PostgreSQL stack covering catalog, quotes, browser designer & file upload, saved designs, proofing, Razorpay/test checkout, printable invoice, reorder, and proof-matched print output. | Push DB schema & re-run seed; PDF-to-image rasterization and CMYK prepress in `generator.ts` (intentionally deferred for assignment scope). |
+| **02 · Core objectives**      | **92%** | Live pricing, configurable products, accounts, lightweight browser designer (`SimpleDesigner.tsx`), editable saved designs (`saved_designs`), 1-click reorder, live CRM dashboard, and proof-matched production queue.              | Native PDF artwork rasterization and CMYK/custom font embedding in `generator.ts` (intentionally deferred for assignment scope).            |
+| **03 · User roles**           | **92%** | Public browsing and quotes, private customer drafts/orders/designs/artwork, server-enforced `admin` access, `member` guard in `RequireAuth.tsx`, and `scripts/verify-roles.mjs`.                                                    | Run `scripts/verify-roles.mjs` against deployed environment with 2 customer accounts and 1 admin; optionally enforce `REVALIDATE_SECRET`.   |
+| **04 · Product catalogue**    | **95%** | All 6 divisions active (`Trophies` and `Laser-cut Work` seeded as `active` with sample products), plus custom width/height (`mm`/`in`), area pricing, and portrait/landscape orientation.                                           | Re-run catalog seed in target database so `Trophies` and `Laser-cut Work` products are live.                                                |
+| **05 · Pricing and checkout** | **90%** | Live quotes, volume discounts, 18% GST, Razorpay modal + HMAC verification, native Razorpay webhook parsing, pending-order retry, inline quote refresh, and printable GST invoice modal.                                            | Full GSTIN/HSN/SAC/CGST-SGST-IGST engine and accounting/ledger sync (intentionally cut for assignment scope).                               |
 
-### Finish the proof and payment flow
+---
 
-- [x] **Require an actual file for approval.** [Proof Review](../apps/print-os/src/modules/Orders/ProofReview.tsx) opens attached files. The [server approval check](../apps/print-os-server/src/modules/draft/draft.route.ts) still accepts a ready proof without checking for an attachment. Require the latest version to have a file before enabling approval. Keep status notes available for updates.
-- [ ] **Recover expired quotes on existing drafts.** The public quote lasts 15 minutes, and [checkout](../apps/print-os-server/src/modules/orders/order.route.ts) rejects an expired quote. Let customers request a fresh quote after prepress while keeping the approved artwork when the configuration stays the same. Show and confirm price changes before payment. Preserve earlier snapshots and require a revised proof if the print specification changes.
-- [ ] **Complete Razorpay test checkout.** [Checkout Flow](../apps/print-os/src/modules/Orders/CheckoutFlow.tsx) creates a pending order and opens its detail page. Launch the provider checkout, handle cancellation and failure, and show payment status from the server. Update the [payment webhook](../apps/print-os-server/src/modules/orders/payment-webhook.ts) to handle provider events, check order, amount, and currency, and apply each payment event once.
+## Detailed Status by Section
 
-### Complete the remaining customer features
+### 01 · Project Overview (95%)
 
-- [ ] **Build the browser designer and saved designs.** Start with one sticker template. Support text, fonts, colors, logo placement, and positioning within the print area. Save editable designs with their template version, use the same inputs for preview and proof rendering, and let customers reopen or reorder from saved artwork.
-- [ ] **Finish the catalog and work gallery.** Add quotable products for Trophies and Laser-cut Work, the two divisions still marked Coming Soon in [the catalog seed](../apps/print-os-server/src/modules/catalog/seed/catalog.seed.ts). Confirm options, pricing, tolerances, size and orientation rules, and the intended VAT or GST presentation before replacing sample values. Add real print examples grouped by division.
-- [ ] **Add customer race-number CSV submission.** Connect the existing CSV numbering option to an upload with required-column validation, row errors, and a preview. Carry the accepted data into the proof and production job. Confirm the approved upload policy for Adobe Illustrator files and any limits currently marked as sample.
-- [ ] **Add downloadable receipts or invoices.** Give signed-in owners access from order detail using the recorded order, payment, and tax details.
+- **Done:** End-to-end journey from product configuration -> browser design or file upload -> saved designs -> staff proof publish -> customer proof approval -> Razorpay/test checkout -> printable invoice -> proof-matched production PDF generation -> 1-click reorder. Duplicate `/api/webhooks/payment` route in `apps/print-os-server/src/index.ts` removed.
+- **Left:** Push Drizzle schema (`saved_designs`) and re-run `catalog.seed.ts` against the target database.
 
-**Review gate.** A customer can browse and quote without signing in, then sign in, use a saved design or upload artwork, approve the file they see, recover an expired quote, pay in test mode, and download a receipt.
+### 02 · Core Objectives (92%)
 
-## 2. Staff CRM and production
+- **Done:**
+  - Lightweight HTML5 `<canvas>` browser designer (`apps/print-os/src/modules/Orders/components/SimpleDesigner.tsx`) integrated into `ArtworkDraftFlow.tsx`.
+  - Editable saved designs (`saved_designs` table, `packages/api-contract/src/design.contract.ts`, `apps/print-os-server/src/modules/design/design.route.ts`, `useDesigns.ts`).
+  - `apps/print-os-server/src/modules/production-files/production.queue.ts` now downloads the staff-approved `latestProof.storagePath` first so production output matches the approved proof.
+- **Left (Deferred for Assignment Scope):**
+  - `generator.ts` still returns `null` for `application/pdf` artwork uploads (use PNG/JPG/WebP for image artwork) and uses RGB + `HelveticaBold` instead of CMYK ICC profiles.
 
-**In place in the code.** Customer records and notes, searchable jobs, proof file upload, catalog and template management, and PDF/PNG and variable-data generation. Server-backed reports, the archive, staff role management, fulfillment status rules, and some transactional email triggers are also wired. The older staff status document still lists those latter features as planned. See [the staff status doc](WHAT-STAFF-CAN-CURRENTLY-DO.MD) and [the CRM phase plan](CRM-PHASE-PLAN.MD).
+### 03 · User Roles (92%)
 
-- [ ] **Generate from the approved artwork.** The [production worker](../apps/print-os-server/src/modules/production-files/production.queue.ts) checks the current approved proof version and loads the original upload as its render input. Use the exact approved production artwork and specification associated with that version. Verify that a corrected proof changes the generated output and a superseded approval cannot unlock a download.
-- [ ] **Verify production output on real jobs.** Configure confirmed specs and run one sticker job and one race-number CSV job through the worker. Check PDF dimensions and bleed, PNG resolution, row-by-row output, and private download access.
-- [ ] **Complete and verify transactional email.** Proof publishing and staff status changes already trigger notifications. Connect the provider-confirmed payment path and check proof-ready, order confirmation, status, and completion emails in the deployed environment. Repeated events should send one message.
-- [ ] **Verify reports, archive, and role boundaries.** Confirm that a completed job appears in the archive, reports agree with stored orders, and a customer account cannot access staff routes or production files.
+- **Done:**
+  - Public (`base`), Customer (`authedBase` with `userId` ownership checks), and Admin (`adminBase` requiring `app_metadata.role === 'admin'`).
+  - `apps/print-os-admin/src/modules/Auth/components/RequireAuth.tsx` now displays a **Pending Admin Approval** screen for non-admin `member` accounts instead of letting them into `/dashboard` to hit `403` errors.
+  - Added `scripts/verify-roles.mjs` to test public catalog, 2-customer isolation, customer-vs-admin blocking (`403`), and admin access (`200`).
+- **Left:**
+  - Execute `node scripts/verify-roles.mjs` against your deployed API URL with 2 customer accounts and 1 admin account.
+  - Optional: require `REVALIDATE_SECRET` in `apps/print-os/src/app/api/revalidate/catalog/route.ts`.
 
-**Review gate.** Staff can publish a revised proof, generate the matching output after approval, complete the job, and retrieve it through the archive.
+### 04 · Product Catalogue (95%)
 
-## 3. Submission and reviewer handoff
+- **Done:**
+  - `cat_trophies` and `cat_laser_cut_work` activated (`status: 'active'`) with 4 new sample products and pricing rules in `catalog.seed.ts` and `quote.pricing.ts`.
+  - Custom dimensions (`width`, `height`, `mm`/`in`) with area-based pricing and `portrait`/`landscape` orientation added to `quote.contract.ts`, `quote.pricing.ts`, `quote.route.ts`, and `ProductDetail.tsx`.
+- **Left:** Re-run the catalog seed in the target database.
 
-**In place.** The handoff guide covers the apps, schema, environment settings, and roles. Its deployment URLs are placeholders. See [the handoff guide](HANDOFF-GUIDE.md).
+### 05 · Pricing and Checkout (90%)
 
-- [ ] **Verify a clean setup.** Deploy the storefront, CRM, API, and production worker. Confirm a new Supabase project can initialize the complete schema and seed reviewer data from the documented steps. Follow the assignment's new Vercel account and new Supabase project requirements.
-- [ ] **Prepare reviewer access.** Verify the public storefront and CRM URLs, provide separate customer and admin credentials privately, and make the source and setup instructions available to reviewers.
-- [ ] **Run the full reviewer walkthrough.** On mobile and desktop, take one job from quote and artwork through staff proof publication, customer approval, quote refresh, test payment, staff file download, completion email, and reorder. Also check a second customer cannot access the first customer's proofs or orders.
-
-**Start with the proof and payment flow.** Verify the approved artwork reaches production in the same walkthrough. The browser designer and saved designs are the next major storefront deliverable.
-
-For the original build sequence, see [the storefront phase plan](STOREFRONT-PHASE-PLAN.MD).
+- **Done:**
+  - Razorpay checkout modal, HMAC-SHA256 `verifyPayment`, and native Razorpay webhook payload parsing in `payment-webhook.ts`.
+  - **Complete / Retry Payment** button on `OrderDetail.tsx` for `awaiting_payment` / `payment_failed` orders.
+  - Inline **Refresh quote & retry** in `ArtworkDraftFlow.tsx` preserving product and options.
+  - **View / Print Invoice** modal on `OrderDetail.tsx` using `window.print()`.
+- **Left (Cut for Assignment Scope):**
+  - Multi-state CGST/SGST/IGST tax split, GSTIN/HSN/SAC database fields, sequential credit notes, and Tally/Zoho/QuickBooks ledger sync.

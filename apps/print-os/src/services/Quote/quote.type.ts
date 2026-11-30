@@ -3,6 +3,12 @@ export interface CreateQuotePayload {
   productSlug: string;
   quantity: number;
   selectedOptions: Record<string, string>;
+  customDimensions?: {
+    width: number;
+    height: number;
+    unit: 'mm' | 'in';
+  };
+  orientation?: 'portrait' | 'landscape';
 }
 
 export interface SelectedOptionSnapshot {

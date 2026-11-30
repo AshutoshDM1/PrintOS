@@ -5,6 +5,7 @@ import { adminReports } from './modules/admin-reports/index.js';
 import { api } from './modules/api/index.js';
 import { catalog } from './modules/catalog/index.js';
 import { customers } from './modules/customers/index.js';
+import { design } from './modules/design/index.js';
 import { draft } from './modules/draft/index.js';
 import { health } from './modules/health/index.js';
 import { notifications } from './modules/notifications/index.js';
@@ -19,6 +20,7 @@ export const router = {
   api,
   catalog,
   quote,
+  design,
   draft,
   orders,
   profile,

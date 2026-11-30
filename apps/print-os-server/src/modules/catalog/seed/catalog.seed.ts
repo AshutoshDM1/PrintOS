@@ -60,7 +60,7 @@ const SEED_CATEGORIES = [
     description:
       'Custom-cut acrylic awards, laser-engraved plaques, and event recognition trophies crafted for winners.',
     specs: 'Cast acrylic & metal plates',
-    status: 'coming_soon' as const,
+    status: 'active' as const,
     sortOrder: 5,
   },
   {
@@ -71,7 +71,7 @@ const SEED_CATEGORIES = [
     description:
       'Custom laser-cut wooden and acrylic signage, dimensional lettering, and branded display pieces.',
     specs: 'Birch, walnut & cast acrylic',
-    status: 'coming_soon' as const,
+    status: 'active' as const,
     sortOrder: 6,
   },
 ];
@@ -251,6 +251,66 @@ const SEED_PRODUCTS = [
     minQuantity: 1,
     maxQuantity: 200,
     constraintsNote: 'Sample specification: 1–200 oversized stamps per order.',
+  },
+
+  // Trophies (2)
+  {
+    id: 'prod_custom_acrylic_trophies',
+    categoryId: 'cat_trophies',
+    slug: 'custom-acrylic-trophies',
+    name: 'Custom Acrylic Trophies',
+    tagline: 'Sample UV-printed & cut awards',
+    description:
+      'Precision-cut clear or frosted cast acrylic trophies with full-color UV print or laser engraving on a weighted base.',
+    status: 'active' as const,
+    isSampleData: true,
+    minQuantity: 1,
+    maxQuantity: 500,
+    constraintsNote: 'Sample specification: 1–500 trophies per order.',
+  },
+  {
+    id: 'prod_engraved_award_plaques',
+    categoryId: 'cat_trophies',
+    slug: 'engraved-award-plaques',
+    name: 'Engraved Award Plaques',
+    tagline: 'Sample walnut & metal plaques',
+    description:
+      'Wall-mount or desk-stand recognition plaques with brushed metal faceplates and crisp laser-etched typography.',
+    status: 'active' as const,
+    isSampleData: true,
+    minQuantity: 1,
+    maxQuantity: 300,
+    constraintsNote: 'Sample specification: 1–300 plaques per order.',
+  },
+
+  // Laser-cut Work (2)
+  {
+    id: 'prod_custom_laser_cut_signage',
+    categoryId: 'cat_laser_cut_work',
+    slug: 'custom-laser-cut-signage',
+    name: 'Custom Laser-Cut Signage',
+    tagline: 'Sample acrylic & wood signs',
+    description:
+      'Dimensional logo signage and custom-profile display boards laser-cut from birch plywood or cast acrylic.',
+    status: 'active' as const,
+    isSampleData: true,
+    minQuantity: 1,
+    maxQuantity: 200,
+    constraintsNote: 'Sample specification: 1–200 custom signs per order.',
+  },
+  {
+    id: 'prod_laser_cut_wooden_tags',
+    categoryId: 'cat_laser_cut_work',
+    slug: 'laser-cut-wooden-tags',
+    name: 'Laser-Cut Wooden Tags & Keychains',
+    tagline: 'Sample engraved wood pieces',
+    description:
+      'Custom-shaped laser-cut birch and walnut tags, event tokens, and branded keychains with clean charred edges.',
+    status: 'active' as const,
+    isSampleData: true,
+    minQuantity: 25,
+    maxQuantity: 5000,
+    constraintsNote: 'Sample specification: 25–5,000 pieces per order.',
   },
 ];
 
@@ -1040,6 +1100,118 @@ const SEED_OPTION_GROUPS: GroupDef[] = [
     values: [
       { id: 'val_pkg_q1', value: '1', label: '1 stamp', isDefault: true, sortOrder: 1 },
       { id: 'val_pkg_q5', value: '5', label: '5 stamps', isDefault: false, sortOrder: 2 },
+    ],
+  },
+
+  // 13. Custom Acrylic Trophies
+  {
+    id: 'grp_trophy_size',
+    productId: 'prod_custom_acrylic_trophies',
+    key: 'size',
+    label: 'Trophy Height',
+    description: 'Standard award heights.',
+    required: true,
+    sortOrder: 1,
+    values: [
+      { id: 'val_trp_6in', value: '6in', label: '6" Tall', isDefault: true, sortOrder: 1 },
+      { id: 'val_trp_8in', value: '8in', label: '8" Tall', isDefault: false, sortOrder: 2 },
+      { id: 'val_trp_10in', value: '10in', label: '10" Tall', isDefault: false, sortOrder: 3 },
+    ],
+  },
+  {
+    id: 'grp_trophy_material',
+    productId: 'prod_custom_acrylic_trophies',
+    key: 'material',
+    label: 'Acrylic Finish',
+    description: 'Cast acrylic thickness and finish.',
+    required: true,
+    sortOrder: 2,
+    values: [
+      {
+        id: 'val_trp_clr',
+        value: 'clear-10mm',
+        label: '10mm Clear Acrylic',
+        isDefault: true,
+        sortOrder: 1,
+      },
+      {
+        id: 'val_trp_frs',
+        value: 'frosted-10mm',
+        label: '10mm Frosted Acrylic',
+        isDefault: false,
+        sortOrder: 2,
+      },
+    ],
+  },
+
+  // 14. Engraved Award Plaques
+  {
+    id: 'grp_plaque_size',
+    productId: 'prod_engraved_award_plaques',
+    key: 'size',
+    label: 'Plaque Size',
+    description: 'Standard plaque dimensions.',
+    required: true,
+    sortOrder: 1,
+    values: [
+      { id: 'val_plq_7x9', value: '7x9', label: '7" × 9"', isDefault: true, sortOrder: 1 },
+      { id: 'val_plq_9x12', value: '9x12', label: '9" × 12"', isDefault: false, sortOrder: 2 },
+    ],
+  },
+
+  // 15. Custom Laser-Cut Signage
+  {
+    id: 'grp_sign_size',
+    productId: 'prod_custom_laser_cut_signage',
+    key: 'size',
+    label: 'Sign Size',
+    description: 'Bounding size of the laser-cut piece.',
+    required: true,
+    sortOrder: 1,
+    values: [
+      { id: 'val_sgn_12x12', value: '12x12', label: '12" × 12"', isDefault: true, sortOrder: 1 },
+      { id: 'val_sgn_18x12', value: '18x12', label: '18" × 12"', isDefault: false, sortOrder: 2 },
+      { id: 'val_sgn_24x18', value: '24x18', label: '24" × 18"', isDefault: false, sortOrder: 3 },
+    ],
+  },
+  {
+    id: 'grp_sign_material',
+    productId: 'prod_custom_laser_cut_signage',
+    key: 'material',
+    label: 'Material',
+    description: 'Laser-cut substrate.',
+    required: true,
+    sortOrder: 2,
+    values: [
+      {
+        id: 'val_sgn_birch',
+        value: 'birch-6mm',
+        label: '6mm Birch Plywood',
+        isDefault: true,
+        sortOrder: 1,
+      },
+      {
+        id: 'val_sgn_acr',
+        value: 'black-acrylic-5mm',
+        label: '5mm Cast Acrylic',
+        isDefault: false,
+        sortOrder: 2,
+      },
+    ],
+  },
+
+  // 16. Laser-Cut Wooden Tags & Keychains
+  {
+    id: 'grp_tag_size',
+    productId: 'prod_laser_cut_wooden_tags',
+    key: 'size',
+    label: 'Tag Size',
+    description: 'Cut dimensions per piece.',
+    required: true,
+    sortOrder: 1,
+    values: [
+      { id: 'val_tag_2x2', value: '2x2', label: '2" × 2"', isDefault: true, sortOrder: 1 },
+      { id: 'val_tag_3x2', value: '3x2', label: '3" × 2"', isDefault: false, sortOrder: 2 },
     ],
   },
 ];

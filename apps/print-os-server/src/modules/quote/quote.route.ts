@@ -117,6 +117,10 @@ const create = base
         },
         input.selectedOptions,
         input.quantity,
+        {
+          customDimensions: input.customDimensions,
+          orientation: input.orientation,
+        },
       );
     } catch (err) {
       if (err instanceof QuoteValidationError) {

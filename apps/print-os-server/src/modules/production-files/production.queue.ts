@@ -89,19 +89,32 @@ export async function executeProductionJob(database: Database, jobId: string): P
     let artworkBuffer: Buffer | null = null;
     let artworkMimeType: string | null = null;
 
-    const [artwork] = await database
-      .select()
-      .from(artworkUpload)
-      .where(eq(artworkUpload.id, ord.artworkId))
-      .limit(1);
+    // Prefer the staff-approved proof file so print output matches the approved proof
+    if (latestProof.storageBucket && latestProof.storagePath) {
+      const { data: downloadedProof } = await supabaseAdmin.storage
+        .from(latestProof.storageBucket)
+        .download(latestProof.storagePath);
+      if (downloadedProof) {
+        artworkBuffer = Buffer.from(await downloadedProof.arrayBuffer());
+        artworkMimeType = latestProof.mimeType;
+      }
+    }
 
-    if (artwork) {
-      const { data: downloaded } = await supabaseAdmin.storage
-        .from(artwork.storageBucket)
-        .download(artwork.storagePath);
-      if (downloaded) {
-        artworkBuffer = Buffer.from(await downloaded.arrayBuffer());
-        artworkMimeType = artwork.mimeType;
+    if (!artworkBuffer) {
+      const [artwork] = await database
+        .select()
+        .from(artworkUpload)
+        .where(eq(artworkUpload.id, ord.artworkId))
+        .limit(1);
+
+      if (artwork) {
+        const { data: downloaded } = await supabaseAdmin.storage
+          .from(artwork.storageBucket)
+          .download(artwork.storagePath);
+        if (downloaded) {
+          artworkBuffer = Buffer.from(await downloaded.arrayBuffer());
+          artworkMimeType = artwork.mimeType;
+        }
       }
     }
 

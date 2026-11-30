@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Analytics } from '@vercel/analytics/next';
 import {
   Geist,
   Geist_Mono,
@@ -90,6 +91,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col">
         <AppProvider>{children}</AppProvider>
+        <Analytics />
       </body>
     </html>
   );

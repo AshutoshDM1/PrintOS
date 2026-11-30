@@ -1,15 +1,19 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   AlertCircle,
   CheckCircle2,
   Clock,
+  CreditCard,
   FileText,
   Loader2,
+  Printer,
   RefreshCw,
   RotateCcw,
+  X,
 } from 'lucide-react';
 import { useOrderDetail, useReorder } from '@/hooks/useOrders';
 import { Breadcrumb, Heading, PageHeader, Section } from '@/shared';
@@ -28,6 +32,7 @@ function formatMoney(amount: number, currency: string) {
 
 export function OrderDetail({ orderId }: OrderDetailProps) {
   const router = useRouter();
+  const [showInvoice, setShowInvoice] = useState(false);
   const { data: order, isLoading, isError, error, refetch } = useOrderDetail(orderId);
   const reorderMutation = useReorder();
 
@@ -164,7 +169,19 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
               </div>
             )}
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3 print:hidden">
+              {(order.status === 'awaiting_payment' || order.status === 'payment_failed') && (
+                <Link
+                  href={`/orders/checkout?draftId=${encodeURIComponent(order.draftOrderId)}`}
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-emerald-700 px-6 text-xs sm:text-sm font-medium text-white hover:bg-emerald-800 transition-colors"
+                >
+                  <CreditCard className="size-4" />
+                  <span>
+                    {order.status === 'payment_failed' ? 'Retry Payment' : 'Complete Payment'}
+                  </span>
+                </Link>
+              )}
+
               <button
                 type="button"
                 disabled={reorderMutation.isPending}
@@ -177,6 +194,15 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
                   <RotateCcw className="size-4" />
                 )}
                 <span>Reorder as New Draft</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowInvoice(true)}
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-background px-6 text-xs sm:text-sm font-medium text-foreground hover:bg-accent transition-colors cursor-pointer"
+              >
+                <Printer className="size-4" />
+                <span>View / Print Invoice</span>
               </button>
 
               <Link
@@ -214,6 +240,99 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
           </div>
         </div>
       </div>
+
+      {showInvoice && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 print:static print:bg-transparent print:p-0">
+          <div className="w-full max-w-2xl rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xl space-y-6 print:border-0 print:shadow-none print:rounded-none">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="font-heading text-2xl font-medium text-foreground">Tax Invoice</h2>
+                <p className="text-xs text-muted-foreground mt-1">
+                  PrintOS · Order {order.orderNumber}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowInvoice(false)}
+                aria-label="Close invoice"
+                className="rounded-full p-2 text-muted-foreground hover:bg-accent hover:text-foreground transition-colors print:hidden cursor-pointer"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-2xl border border-border bg-background p-4 text-xs sm:text-sm">
+              <div>
+                <p className="text-muted-foreground">Billed To</p>
+                <p className="font-medium text-foreground mt-0.5">
+                  {order.shippingAddress.fullName}
+                </p>
+                <p className="text-muted-foreground">
+                  {order.shippingAddress.line1}
+                  {order.shippingAddress.line2 ? `, ${order.shippingAddress.line2}` : ''}
+                </p>
+                <p className="text-muted-foreground">
+                  {order.shippingAddress.city}, {order.shippingAddress.state}{' '}
+                  {order.shippingAddress.postalCode}
+                </p>
+              </div>
+              <div className="sm:text-right">
+                <p className="text-muted-foreground">Invoice Date</p>
+                <p className="font-medium text-foreground mt-0.5">
+                  {new Date(order.createdAt).toLocaleDateString('en-IN')}
+                </p>
+                <p className="text-muted-foreground mt-2">Payment Status</p>
+                <p className="font-medium text-foreground capitalize">
+                  {order.status.replaceAll('_', ' ')}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-2 text-xs sm:text-sm">
+              <div className="flex justify-between gap-4 py-2 border-b border-border font-medium text-foreground">
+                <span>
+                  {order.productName} × {order.quantity.toLocaleString()} pcs
+                </span>
+                <span>{formatMoney(order.breakdown.subtotal, order.breakdown.currency)}</span>
+              </div>
+              {order.breakdown.discountAmount > 0 && (
+                <div className="flex justify-between gap-4 py-1 text-emerald-700">
+                  <span>{order.breakdown.discountLabel ?? 'Volume Discount'}</span>
+                  <span>
+                    -{formatMoney(order.breakdown.discountAmount, order.breakdown.currency)}
+                  </span>
+                </div>
+              )}
+              <div className="flex justify-between gap-4 py-1 text-muted-foreground">
+                <span>GST ({Math.round(order.breakdown.taxRate * 100)}%)</span>
+                <span>{formatMoney(order.breakdown.taxAmount, order.breakdown.currency)}</span>
+              </div>
+              <div className="flex justify-between gap-4 pt-3 border-t border-border text-base font-medium text-foreground">
+                <span>Total ({order.breakdown.currency})</span>
+                <span>{formatMoney(order.breakdown.total, order.breakdown.currency)}</span>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-3 print:hidden">
+              <button
+                type="button"
+                onClick={() => setShowInvoice(false)}
+                className="inline-flex h-10 items-center rounded-full border border-border bg-background px-5 text-xs sm:text-sm font-medium text-foreground hover:bg-accent transition-colors cursor-pointer"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-neutral-950 px-6 text-xs sm:text-sm font-medium text-white hover:bg-neutral-800 transition-colors cursor-pointer"
+              >
+                <Printer className="size-4" />
+                <span>Print Invoice</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </Section>
   );
 }
