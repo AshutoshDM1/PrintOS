@@ -17,10 +17,12 @@ import {
   type ArtworkUploadPayload,
   DraftRequestError,
   type QuoteSnapshot,
+  type SavedDesign,
+  designService,
+  isFabricDesignJson,
   quoteService,
 } from '@/services';
 import { Breadcrumb, Heading, PageHeader, Section } from '@/shared';
-import { SimpleDesigner } from './components/SimpleDesigner';
 
 const ALLOWED_TYPES = new Set([
   'image/png',
@@ -68,7 +70,40 @@ export function ArtworkDraftFlow({ quoteId }: ArtworkDraftFlowProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
-  const [artworkMode, setArtworkMode] = useState<'upload' | 'design'>('upload');
+  const [activeSavedDesign, setActiveSavedDesign] = useState<SavedDesign | null>(null);
+
+  useEffect(() => {
+    if (!quoteId || typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const pendingId =
+      params.get('designId') || window.sessionStorage.getItem('printos_pending_design_id');
+    if (!pendingId) return;
+
+    let cancelled = false;
+    designService
+      .getDesign(pendingId)
+      .then(async (dsn) => {
+        if (cancelled) return;
+        setActiveSavedDesign(dsn);
+        if (isFabricDesignJson(dsn.designJson) && dsn.designJson.thumbnailDataUrl) {
+          const res = await fetch(dsn.designJson.thumbnailDataUrl);
+          const blob = await res.blob();
+          const slug = (dsn.name || 'saved-design').replace(/\s+/g, '-').toLowerCase();
+          const file = new File([blob], `${slug}.png`, { type: 'image/png' });
+          if (!cancelled) {
+            setSelectedFile(file);
+            setPreviewUrl(dsn.designJson.thumbnailDataUrl);
+          }
+        }
+      })
+      .catch(() => {
+        // Ignore missing/expired saved design id
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [quoteId]);
 
   useEffect(() => {
     if (!quoteId) {
@@ -182,6 +217,9 @@ export function ArtworkDraftFlow({ quoteId }: ArtworkDraftFlowProps) {
       artworkId: uploadResult.artworkId,
     });
 
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.removeItem('printos_pending_design_id');
+    }
     router.push(`/orders/drafts/${encodeURIComponent(draft.id)}`);
   };
 
@@ -276,68 +314,38 @@ export function ArtworkDraftFlow({ quoteId }: ArtworkDraftFlowProps) {
           {/* Left: Artwork Upload / Browser Designer + Preview */}
           <div className="lg:col-span-7 rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-5 shadow-sm">
             <div className="inline-flex rounded-full border border-border bg-background p-1 gap-1">
-              <button
-                type="button"
-                onClick={() => setArtworkMode('upload')}
-                className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  artworkMode === 'upload'
-                    ? 'bg-neutral-950 text-white'
-                    : 'text-foreground hover:bg-accent'
-                }`}
-              >
+              <span className="rounded-full px-4 py-1.5 text-xs font-medium bg-neutral-950 text-white">
                 Upload File
-              </button>
-              <button
-                type="button"
-                onClick={() => setArtworkMode('design')}
-                className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  artworkMode === 'design'
-                    ? 'bg-neutral-950 text-white'
-                    : 'text-foreground hover:bg-accent'
+              </span>
+              <Link
+                href={`/editor?quoteId=${encodeURIComponent(quote.quoteId)}${
+                  activeSavedDesign ? `&designId=${encodeURIComponent(activeSavedDesign.id)}` : ''
                 }`}
+                className="rounded-full px-4 py-1.5 text-xs font-medium text-foreground hover:bg-accent transition-colors"
               >
                 Design in Browser
-              </button>
+              </Link>
             </div>
 
-            {artworkMode === 'design' ? (
-              <SimpleDesigner
-                productId={quote.productId}
-                productName={quote.productName}
-                defaultOrientation={
-                  quote.selectedOptions.find((o) => o.groupKey === 'orientation')?.value ===
-                  'landscape'
-                    ? 'landscape'
-                    : 'portrait'
-                }
-                onExportPng={(file) => {
-                  setFileError(null);
-                  setSelectedFile(file);
-                  setPreviewUrl(URL.createObjectURL(file));
-                  setArtworkMode('upload');
-                }}
+            <label
+              htmlFor="artwork-file"
+              className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-background/60 p-8 text-center cursor-pointer hover:border-foreground/40 transition-colors"
+            >
+              <UploadCloud className="size-8 text-foreground mb-3" />
+              <span className="text-sm font-medium text-foreground">
+                Click to select artwork file
+              </span>
+              <span className="mt-1 text-xs text-muted-foreground">
+                PNG, JPG, WebP, SVG, PDF, or AI (Adobe Illustrator) · Max 10 MB
+              </span>
+              <input
+                id="artwork-file"
+                type="file"
+                accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.ai,image/png,image/jpeg,image/webp,image/svg+xml,application/pdf,application/postscript,application/illustrator"
+                onChange={handleFileChange}
+                className="sr-only"
               />
-            ) : (
-              <label
-                htmlFor="artwork-file"
-                className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-background/60 p-8 text-center cursor-pointer hover:border-foreground/40 transition-colors"
-              >
-                <UploadCloud className="size-8 text-foreground mb-3" />
-                <span className="text-sm font-medium text-foreground">
-                  Click to select artwork file
-                </span>
-                <span className="mt-1 text-xs text-muted-foreground">
-                  PNG, JPG, WebP, SVG, PDF, or AI (Adobe Illustrator) · Max 10 MB
-                </span>
-                <input
-                  id="artwork-file"
-                  type="file"
-                  accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.ai,image/png,image/jpeg,image/webp,image/svg+xml,application/pdf,application/postscript,application/illustrator"
-                  onChange={handleFileChange}
-                  className="sr-only"
-                />
-              </label>
-            )}
+            </label>
 
             {fileError && (
               <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive flex items-center gap-2">

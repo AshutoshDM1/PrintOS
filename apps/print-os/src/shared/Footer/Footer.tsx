@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { Section, Sticker } from '@/shared';
+import { Logo } from '../Logo/Logo';
+import Section from '../Section/Section';
 
 const PRODUCT_LINKS = [
   { title: 'Labels & Stickers', href: '/products/labels-stickers' },
@@ -20,6 +21,7 @@ const EXPLORE_LINKS = [
 
 const ACCOUNT_AND_LEGAL_LINKS = [
   { label: 'Sign In', href: '/sign-in' },
+  { label: 'Saved Designs', href: '/designs' },
   { label: 'My Orders', href: '/orders' },
   { label: 'Privacy Policy', href: '/privacy-policy' },
   { label: 'Terms & Conditions', href: '/terms-and-conditions' },
@@ -33,7 +35,7 @@ export function Footer() {
           {/* Column 1: Brand */}
           <div className="flex flex-col gap-3">
             <Link href="/" className="inline-flex items-center gap-2.5 w-fit">
-              <Sticker name="app-badge" size={28} />
+              <Logo className="size-8 shrink-0" />
               <span className="font-heading text-xl text-foreground tracking-tight">Print OS</span>
             </Link>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-xs">

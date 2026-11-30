@@ -13,6 +13,7 @@ import {
   RotateCcw,
   Trash2,
 } from 'lucide-react';
+import { isFabricDesignJson } from '@/services';
 import { useDeleteDesign, useSavedDesigns } from '@/hooks/useDesigns';
 import { useDraftsList } from '@/hooks/useDraft';
 import { useOrdersList, useReorder } from '@/hooks/useOrders';
@@ -223,12 +224,20 @@ export function OrderHistory() {
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-heading text-lg font-medium text-foreground">My Saved Designs</h2>
-            <Link
-              href="/products"
-              className="text-xs font-medium text-foreground underline underline-offset-4"
-            >
-              Create New Design
-            </Link>
+            <div className="flex items-center gap-4">
+              <Link
+                href="/designs"
+                className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
+                View All
+              </Link>
+              <Link
+                href="/editor"
+                className="text-xs font-medium text-foreground underline underline-offset-4"
+              >
+                Create New Design
+              </Link>
+            </div>
           </div>
 
           {!designsData?.items.length ? (
@@ -236,7 +245,11 @@ export function OrderHistory() {
               <Palette className="size-7 mx-auto text-muted-foreground" />
               <p className="text-sm font-medium text-foreground">No saved designs yet</p>
               <p className="text-xs text-muted-foreground">
-                Configure any product and use &ldquo;Design in Browser&rdquo; to save reusable
+                Open the{' '}
+                <Link href="/editor" className="text-foreground underline underline-offset-4">
+                  Design Studio
+                </Link>{' '}
+                or configure any product and use &ldquo;Design in Browser&rdquo; to save reusable
                 artwork.
               </p>
             </div>
@@ -248,15 +261,30 @@ export function OrderHistory() {
                   className="rounded-3xl border border-border bg-card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-sm"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div
-                      className="size-12 shrink-0 rounded-xl border border-border flex items-center justify-center text-[10px] font-medium px-1 text-center overflow-hidden"
-                      style={{
-                        backgroundColor: dsn.designJson.backgroundColor,
-                        color: dsn.designJson.textColor,
-                      }}
-                    >
-                      <span className="truncate">{dsn.designJson.text || 'Design'}</span>
-                    </div>
+                    {isFabricDesignJson(dsn.designJson) ? (
+                      <div className="size-12 shrink-0 rounded-xl border border-border bg-muted/40 flex items-center justify-center overflow-hidden">
+                        {dsn.designJson.thumbnailDataUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={dsn.designJson.thumbnailDataUrl}
+                            alt={dsn.name}
+                            className="size-full object-cover"
+                          />
+                        ) : (
+                          <Palette className="size-4 text-muted-foreground" />
+                        )}
+                      </div>
+                    ) : (
+                      <div
+                        className="size-12 shrink-0 rounded-xl border border-border flex items-center justify-center text-[10px] font-medium px-1 text-center overflow-hidden"
+                        style={{
+                          backgroundColor: dsn.designJson.backgroundColor,
+                          color: dsn.designJson.textColor,
+                        }}
+                      >
+                        <span className="truncate">{dsn.designJson.text || 'Design'}</span>
+                      </div>
+                    )}
                     <div className="min-w-0 space-y-0.5">
                       <p className="text-sm font-medium text-foreground truncate">{dsn.name}</p>
                       <p className="text-xs text-muted-foreground capitalize">
@@ -277,7 +305,18 @@ export function OrderHistory() {
                       <Trash2 className="size-3.5" />
                     </button>
                     <Link
-                      href="/products"
+                      href={`/editor?designId=${encodeURIComponent(dsn.id)}`}
+                      className="inline-flex h-9 items-center gap-1 rounded-full border border-border bg-background px-3.5 text-xs font-medium text-foreground hover:bg-accent transition-colors"
+                    >
+                      <span>Edit</span>
+                    </Link>
+                    <Link
+                      href={`/products?designId=${encodeURIComponent(dsn.id)}`}
+                      onClick={() => {
+                        if (typeof window !== 'undefined') {
+                          window.sessionStorage.setItem('printos_pending_design_id', dsn.id);
+                        }
+                      }}
                       className="inline-flex h-9 items-center gap-1 rounded-full bg-neutral-950 px-4 text-xs font-medium text-white hover:bg-neutral-800 transition-colors"
                     >
                       <span>Start Order</span>

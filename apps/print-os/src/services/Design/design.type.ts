@@ -1,4 +1,4 @@
-export interface DesignJson {
+export interface LegacyDesignJson {
   backgroundColor: string;
   text: string;
   textColor: string;
@@ -8,6 +8,21 @@ export interface DesignJson {
   orientation: 'portrait' | 'landscape';
   logoDataUrl?: string | null;
   logoScale?: number;
+}
+
+export interface FabricDesignJson {
+  version: 2;
+  width: number;
+  height: number;
+  orientation: 'portrait' | 'landscape';
+  thumbnailDataUrl?: string | null;
+  fabricJson: Record<string, unknown>;
+}
+
+export type DesignJson = FabricDesignJson | LegacyDesignJson;
+
+export function isFabricDesignJson(json: DesignJson): json is FabricDesignJson {
+  return 'version' in json && json.version === 2;
 }
 
 export interface SavedDesign {

@@ -9,12 +9,15 @@ import {
   Clock,
   CreditCard,
   FileText,
+  Info,
   Loader2,
   Printer,
   RefreshCw,
   RotateCcw,
   X,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useOrderDetail, useReorder } from '@/hooks/useOrders';
 import { Breadcrumb, Heading, PageHeader, Section } from '@/shared';
 
@@ -102,143 +105,195 @@ export function OrderDetail({ orderId }: OrderDetailProps) {
           />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 space-y-6">
-            {/* Payment / Fulfillment Status Banner */}
-            {order.status === 'paid' ? (
-              <div className="rounded-3xl border border-emerald-500/30 bg-emerald-500/10 p-6 flex items-start gap-3">
-                <CheckCircle2 className="size-5 text-emerald-700 shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-sm font-medium text-emerald-950">Payment Confirmed</p>
-                  <p className="text-xs text-emerald-900 mt-1">
-                    Verified via signed payment webhook on{' '}
-                    {order.paidAt ? new Date(order.paidAt).toLocaleString() : 'record'}. Your job is
-                    queued for production.
-                  </p>
-                </div>
-              </div>
-            ) : order.status === 'payment_failed' ? (
-              <div className="rounded-3xl border border-destructive/30 bg-destructive/10 p-6 flex items-start gap-3">
-                <AlertCircle className="size-5 text-destructive shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-sm font-medium text-destructive">Payment Failed</p>
-                  <p className="text-xs text-destructive/90 mt-1">
-                    Payment was not completed. You can retry checkout from your approved draft.
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="rounded-3xl border border-border bg-[#C9DDFF]/35 p-6 flex items-start gap-3">
-                <Clock className="size-5 text-foreground shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-sm font-medium text-foreground">
-                    Awaiting Verified Payment Confirmation
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                    Order status updates to Paid only when the signed payment provider webhook is
-                    verified by the server (Provider Ref: {order.providerOrderId ?? 'pending'}).
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Shipping Details */}
-            <div className="rounded-3xl border border-border bg-card p-6 space-y-2 shadow-sm">
-              <h2 className="font-heading text-lg font-medium text-foreground">Delivery Details</h2>
-              <p className="text-sm font-medium text-foreground">
-                {order.shippingAddress.fullName}
-              </p>
-              <p className="text-xs sm:text-sm text-muted-foreground">
-                {order.shippingAddress.line1}
-                {order.shippingAddress.line2 ? `, ${order.shippingAddress.line2}` : ''}
-              </p>
-              <p className="text-xs sm:text-sm text-muted-foreground">
-                {order.shippingAddress.city}, {order.shippingAddress.state}{' '}
-                {order.shippingAddress.postalCode}, {order.shippingAddress.country}
-              </p>
-              <p className="text-xs text-muted-foreground pt-1">
-                {order.shippingAddress.email} · {order.shippingAddress.phone}
-              </p>
-            </div>
-
-            {reorderMutation.isError && (
-              <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3.5 text-xs text-destructive">
-                {reorderMutation.error instanceof Error
-                  ? reorderMutation.error.message
-                  : 'Unable to start reorder.'}
-              </div>
-            )}
-
-            <div className="flex flex-wrap gap-3 print:hidden">
-              {(order.status === 'awaiting_payment' || order.status === 'payment_failed') && (
-                <Link
-                  href={`/orders/checkout?draftId=${encodeURIComponent(order.draftOrderId)}`}
-                  className="inline-flex h-10 items-center gap-2 rounded-full bg-emerald-700 px-6 text-xs sm:text-sm font-medium text-white hover:bg-emerald-800 transition-colors"
-                >
-                  <CreditCard className="size-4" />
-                  <span>
-                    {order.status === 'payment_failed' ? 'Retry Payment' : 'Complete Payment'}
-                  </span>
-                </Link>
-              )}
-
-              <button
-                type="button"
-                disabled={reorderMutation.isPending}
-                onClick={handleReorder}
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-neutral-950 px-6 text-xs sm:text-sm font-medium text-white hover:bg-neutral-800 transition-colors disabled:opacity-50 cursor-pointer"
-              >
-                {reorderMutation.isPending ? (
-                  <Loader2 className="size-4 animate-spin" />
+        <TooltipProvider delay={150}>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            <div className="lg:col-span-7 flex flex-col justify-between gap-6">
+              <div className="space-y-6">
+                {/* Payment / Fulfillment Status Banner */}
+                {order.status === 'paid' ? (
+                  <div className="rounded-3xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-4 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <CheckCircle2 className="size-5 text-emerald-700 shrink-0" />
+                      <p className="text-sm font-medium text-emerald-950">Payment Confirmed</p>
+                    </div>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <Button
+                            variant="ghost"
+                            size="icon-xs"
+                            aria-label="Payment confirmation info"
+                            className="text-emerald-800 shrink-0"
+                          >
+                            <Info className="size-3.5" />
+                          </Button>
+                        }
+                      />
+                      <TooltipContent side="left" className="max-w-xs">
+                        Verified via signed payment webhook on{' '}
+                        {order.paidAt ? new Date(order.paidAt).toLocaleString() : 'record'}. Queued
+                        for production.
+                      </TooltipContent>
+                    </Tooltip>
+                  </div>
+                ) : order.status === 'payment_failed' ? (
+                  <div className="rounded-3xl border border-destructive/30 bg-destructive/10 px-5 py-4 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <AlertCircle className="size-5 text-destructive shrink-0" />
+                      <p className="text-sm font-medium text-destructive">Payment Failed</p>
+                    </div>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <Button
+                            variant="ghost"
+                            size="icon-xs"
+                            aria-label="Payment failure info"
+                            className="text-destructive shrink-0"
+                          >
+                            <Info className="size-3.5" />
+                          </Button>
+                        }
+                      />
+                      <TooltipContent side="left" className="max-w-xs">
+                        Payment was not completed. You can retry checkout from your approved draft.
+                      </TooltipContent>
+                    </Tooltip>
+                  </div>
                 ) : (
-                  <RotateCcw className="size-4" />
+                  <div className="rounded-3xl border border-border bg-[#C9DDFF]/35 px-5 py-4 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <Clock className="size-5 text-foreground shrink-0" />
+                      <p className="text-sm font-medium text-foreground">
+                        Awaiting Payment Confirmation
+                      </p>
+                    </div>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <Button
+                            variant="ghost"
+                            size="icon-xs"
+                            aria-label="Payment status info"
+                            className="text-muted-foreground shrink-0"
+                          >
+                            <Info className="size-3.5" />
+                          </Button>
+                        }
+                      />
+                      <TooltipContent side="left" className="max-w-xs">
+                        Status updates to Paid once the signed payment webhook is verified (Ref:{' '}
+                        {order.providerOrderId ?? 'pending'}).
+                      </TooltipContent>
+                    </Tooltip>
+                  </div>
                 )}
-                <span>Reorder as New Draft</span>
-              </button>
 
-              <button
-                type="button"
-                onClick={() => setShowInvoice(true)}
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-background px-6 text-xs sm:text-sm font-medium text-foreground hover:bg-accent transition-colors cursor-pointer"
-              >
-                <Printer className="size-4" />
-                <span>View / Print Invoice</span>
-              </button>
+                {/* Shipping Details */}
+                <div className="rounded-3xl border border-border bg-card p-6 space-y-2 shadow-sm">
+                  <h2 className="font-heading text-lg font-medium text-foreground">
+                    Delivery Details
+                  </h2>
+                  <p className="text-sm font-medium text-foreground">
+                    {order.shippingAddress.fullName}
+                  </p>
+                  <p className="text-xs sm:text-sm text-muted-foreground">
+                    {order.shippingAddress.line1}
+                    {order.shippingAddress.line2 ? `, ${order.shippingAddress.line2}` : ''}
+                  </p>
+                  <p className="text-xs sm:text-sm text-muted-foreground">
+                    {order.shippingAddress.city}, {order.shippingAddress.state}{' '}
+                    {order.shippingAddress.postalCode}, {order.shippingAddress.country}
+                  </p>
+                  <p className="text-xs text-muted-foreground pt-1">
+                    {order.shippingAddress.email} · {order.shippingAddress.phone}
+                  </p>
+                </div>
 
-              <Link
-                href="/orders"
-                className="inline-flex h-10 items-center rounded-full border border-border bg-background px-6 text-xs sm:text-sm font-medium text-foreground hover:bg-accent transition-colors"
-              >
-                All Orders
-              </Link>
+                {reorderMutation.isError && (
+                  <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3.5 text-xs text-destructive">
+                    {reorderMutation.error instanceof Error
+                      ? reorderMutation.error.message
+                      : 'Unable to start reorder.'}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap gap-3 print:hidden">
+                  {(order.status === 'awaiting_payment' || order.status === 'payment_failed') && (
+                    <Link
+                      href={`/orders/checkout?draftId=${encodeURIComponent(order.draftOrderId)}`}
+                      className="inline-flex h-10 items-center gap-2 rounded-full bg-emerald-700 px-6 text-xs sm:text-sm font-medium text-white hover:bg-emerald-800 transition-colors"
+                    >
+                      <CreditCard className="size-4" />
+                      <span>
+                        {order.status === 'payment_failed' ? 'Retry Payment' : 'Complete Payment'}
+                      </span>
+                    </Link>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={reorderMutation.isPending}
+                    onClick={handleReorder}
+                    className="inline-flex h-10 items-center gap-2 rounded-full bg-neutral-950 px-6 text-xs sm:text-sm font-medium text-white hover:bg-neutral-800 transition-colors disabled:opacity-50 cursor-pointer"
+                  >
+                    {reorderMutation.isPending ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <RotateCcw className="size-4" />
+                    )}
+                    <span>Reorder as New Draft</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowInvoice(true)}
+                    className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-background px-6 text-xs sm:text-sm font-medium text-foreground hover:bg-accent transition-colors cursor-pointer"
+                  >
+                    <Printer className="size-4" />
+                    <span>View / Print Invoice</span>
+                  </button>
+
+                  <Link
+                    href="/orders"
+                    className="inline-flex h-10 items-center rounded-full border border-border bg-background px-6 text-xs sm:text-sm font-medium text-foreground hover:bg-accent transition-colors"
+                  >
+                    All Orders
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Immutable Snapshot */}
+            <div className="lg:col-span-5 rounded-3xl border border-border bg-card p-6 sm:p-8 flex flex-col justify-between gap-4 shadow-sm">
+              <div className="space-y-4">
+                <h2 className="font-heading text-lg font-medium text-foreground">Order Snapshot</h2>
+                <div className="rounded-xl border border-border bg-background p-3 flex items-center gap-2.5 text-xs">
+                  <FileText className="size-4 shrink-0 text-foreground" />
+                  <span className="truncate font-medium text-foreground">
+                    {order.artworkFileName}
+                  </span>
+                </div>
+                <ul className="space-y-2 text-xs sm:text-sm">
+                  {order.selectedOptions.map((opt) => (
+                    <li key={opt.groupKey} className="flex justify-between gap-2">
+                      <span className="text-muted-foreground">{opt.groupLabel}</span>
+                      <span className="font-medium text-foreground">{opt.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="border-t border-border pt-3 flex items-baseline justify-between">
+                <span className="text-sm font-medium text-foreground">
+                  Total ({order.breakdown.currency})
+                </span>
+                <span className="font-heading text-xl font-medium text-foreground">
+                  {formatMoney(order.breakdown.total, order.breakdown.currency)}
+                </span>
+              </div>
             </div>
           </div>
-
-          {/* Right: Immutable Snapshot */}
-          <div className="lg:col-span-5 rounded-3xl border border-border bg-card p-6 space-y-4 shadow-sm">
-            <h2 className="font-heading text-lg font-medium text-foreground">Order Snapshot</h2>
-            <div className="rounded-xl border border-border bg-background p-3 flex items-center gap-2.5 text-xs">
-              <FileText className="size-4 shrink-0 text-foreground" />
-              <span className="truncate font-medium text-foreground">{order.artworkFileName}</span>
-            </div>
-            <ul className="space-y-2 text-xs sm:text-sm">
-              {order.selectedOptions.map((opt) => (
-                <li key={opt.groupKey} className="flex justify-between gap-2">
-                  <span className="text-muted-foreground">{opt.groupLabel}</span>
-                  <span className="font-medium text-foreground">{opt.label}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="border-t border-border pt-3 flex items-baseline justify-between">
-              <span className="text-sm font-medium text-foreground">
-                Total ({order.breakdown.currency})
-              </span>
-              <span className="font-heading text-xl font-medium text-foreground">
-                {formatMoney(order.breakdown.total, order.breakdown.currency)}
-              </span>
-            </div>
-          </div>
-        </div>
+        </TooltipProvider>
       </div>
 
       {showInvoice && (

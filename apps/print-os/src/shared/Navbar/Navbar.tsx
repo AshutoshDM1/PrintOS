@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, LogOut, User } from 'lucide-react';
+import { ChevronDown, LogOut, Palette, User } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 import { Logo } from '../Logo/Logo';
@@ -10,6 +10,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import Section from '../Section/Section';
@@ -98,24 +99,43 @@ export function Navbar() {
                 >
                   My Orders
                 </Link>
-                <button
-                  type="button"
-                  onClick={signOut}
-                  title={user?.email ?? 'Sign out'}
-                  aria-label="Sign out"
-                  className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-accent transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <LogOut className="size-3.5 shrink-0" />
-                  <span>Sign out</span>
-                </button>
-                <Link
-                  href="/profile"
-                  aria-label="My Profile"
-                  title="My Profile"
-                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-background text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <User className="size-4" />
-                </Link>
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    aria-label="Account menu"
+                    title={user?.email ?? 'Account'}
+                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-background text-foreground hover:bg-accent transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <User className="size-4" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="end"
+                    sideOffset={10}
+                    className="w-52 rounded-2xl p-1.5"
+                  >
+                    <DropdownMenuItem
+                      render={<Link href="/designs" />}
+                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium cursor-pointer"
+                    >
+                      <Palette className="size-3.5 text-muted-foreground" />
+                      <span>Saved Designs</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      render={<Link href="/profile" />}
+                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium cursor-pointer"
+                    >
+                      <User className="size-3.5 text-muted-foreground" />
+                      <span>My Profile</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={signOut}
+                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-destructive focus:text-destructive cursor-pointer"
+                    >
+                      <LogOut className="size-3.5" />
+                      <span>Sign out</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </>
             ) : (
               <Link
@@ -216,6 +236,14 @@ export function Navbar() {
                   {item.label}
                 </Link>
               ))}
+
+              <Link
+                href="/designs"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+              >
+                Saved Designs
+              </Link>
 
               <Link
                 href="/orders"

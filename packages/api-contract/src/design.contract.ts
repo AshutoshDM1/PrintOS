@@ -1,7 +1,7 @@
 import { oc } from '@orpc/contract';
 import * as z from 'zod';
 
-export const designJsonSchema = z.object({
+export const legacyDesignJsonSchema = z.object({
   backgroundColor: z.string(),
   text: z.string(),
   textColor: z.string(),
@@ -12,6 +12,17 @@ export const designJsonSchema = z.object({
   logoDataUrl: z.string().nullable().optional(),
   logoScale: z.number().min(10).max(90).optional(),
 });
+
+export const fabricDesignJsonSchema = z.object({
+  version: z.literal(2),
+  width: z.number().positive(),
+  height: z.number().positive(),
+  orientation: z.enum(['portrait', 'landscape']).default('portrait'),
+  thumbnailDataUrl: z.string().nullable().optional(),
+  fabricJson: z.record(z.string(), z.unknown()),
+});
+
+export const designJsonSchema = z.union([fabricDesignJsonSchema, legacyDesignJsonSchema]);
 
 export const savedDesignSchema = z.object({
   id: z.string(),
@@ -45,6 +56,8 @@ export const designContract = {
   delete: oc.input(designIdInputSchema).output(z.object({ deleted: z.boolean() })),
 };
 
+export type LegacyDesignJsonDTO = z.infer<typeof legacyDesignJsonSchema>;
+export type FabricDesignJsonDTO = z.infer<typeof fabricDesignJsonSchema>;
 export type DesignJsonDTO = z.infer<typeof designJsonSchema>;
 export type SavedDesignDTO = z.infer<typeof savedDesignSchema>;
 export type SaveDesignInput = z.infer<typeof saveDesignInputSchema>;

@@ -3,7 +3,9 @@
 import { type FormEvent, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, CheckCircle2, Loader2, Lock } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Info, Loader2, Lock } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAuth } from '@/hooks/useAuth';
 import { useDraftDetail } from '@/hooks/useDraft';
 import { useStartCheckout, useVerifyOrderPayment } from '@/hooks/useOrders';
@@ -250,7 +252,6 @@ export function CheckoutFlow({ draftId }: CheckoutFlowProps) {
           />
           <PageHeader
             title="Checkout & Delivery"
-            description="Confirm your shipping details and submit your approved print job for payment."
             badge={
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-800">
                 <CheckCircle2 className="size-3.5" />
@@ -260,181 +261,211 @@ export function CheckoutFlow({ draftId }: CheckoutFlowProps) {
           />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left: Delivery Form */}
-          <form
-            onSubmit={handleSubmit}
-            className="lg:col-span-7 rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-4 shadow-sm"
-          >
-            <h2 className="font-heading text-lg font-medium text-foreground">
-              Contact &amp; Delivery Address
-            </h2>
+        <TooltipProvider delay={150}>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            {/* Left: Delivery Form */}
+            <form
+              onSubmit={handleSubmit}
+              className="lg:col-span-7 rounded-3xl border border-border bg-card p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-sm"
+            >
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-heading text-lg font-medium text-foreground">
+                    Contact &amp; Delivery Address
+                  </h2>
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="icon-xs"
+                          aria-label="Shipping details info"
+                          className="text-muted-foreground"
+                        >
+                          <Info className="size-3.5" />
+                        </Button>
+                      }
+                    />
+                    <TooltipContent side="left" className="max-w-xs">
+                      Confirm your shipping details and submit your approved print job for payment.
+                    </TooltipContent>
+                  </Tooltip>
+                </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormInput
-                id="ship-name"
-                label="Full Name"
-                required
-                value={address.fullName}
-                onChange={(e) => setAddress((p) => ({ ...p, fullName: e.target.value }))}
-              />
-              <FormInput
-                id="ship-email"
-                label="Email"
-                type="email"
-                required
-                value={address.email}
-                onChange={(e) => setAddress((p) => ({ ...p, email: e.target.value }))}
-              />
-            </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <FormInput
+                    id="ship-name"
+                    label="Full Name"
+                    required
+                    value={address.fullName}
+                    onChange={(e) => setAddress((p) => ({ ...p, fullName: e.target.value }))}
+                  />
+                  <FormInput
+                    id="ship-email"
+                    label="Email"
+                    type="email"
+                    required
+                    value={address.email}
+                    onChange={(e) => setAddress((p) => ({ ...p, email: e.target.value }))}
+                  />
+                </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormInput
-                id="ship-phone"
-                label="Phone"
-                type="tel"
-                required
-                placeholder="+91 00000 00000"
-                value={address.phone}
-                onChange={(e) => setAddress((p) => ({ ...p, phone: e.target.value }))}
-              />
-              <FormInput
-                id="ship-country"
-                label="Country"
-                required
-                value={address.country}
-                onChange={(e) => setAddress((p) => ({ ...p, country: e.target.value }))}
-              />
-            </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <FormInput
+                    id="ship-phone"
+                    label="Phone"
+                    type="tel"
+                    required
+                    placeholder="+91 00000 00000"
+                    value={address.phone}
+                    onChange={(e) => setAddress((p) => ({ ...p, phone: e.target.value }))}
+                  />
+                  <FormInput
+                    id="ship-country"
+                    label="Country"
+                    required
+                    value={address.country}
+                    onChange={(e) => setAddress((p) => ({ ...p, country: e.target.value }))}
+                  />
+                </div>
 
-            <FormInput
-              id="ship-line1"
-              label="Address Line 1"
-              required
-              placeholder="Street, building, floor"
-              value={address.line1}
-              onChange={(e) => setAddress((p) => ({ ...p, line1: e.target.value }))}
-            />
+                <FormInput
+                  id="ship-line1"
+                  label="Address Line 1"
+                  required
+                  placeholder="Street, building, floor"
+                  value={address.line1}
+                  onChange={(e) => setAddress((p) => ({ ...p, line1: e.target.value }))}
+                />
 
-            <FormInput
-              id="ship-line2"
-              label="Address Line 2 (Optional)"
-              placeholder="Landmark, suite"
-              value={address.line2 ?? ''}
-              onChange={(e) => setAddress((p) => ({ ...p, line2: e.target.value }))}
-            />
+                <FormInput
+                  id="ship-line2"
+                  label="Address Line 2 (Optional)"
+                  placeholder="Landmark, suite"
+                  value={address.line2 ?? ''}
+                  onChange={(e) => setAddress((p) => ({ ...p, line2: e.target.value }))}
+                />
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <FormInput
-                id="ship-city"
-                label="City"
-                required
-                value={address.city}
-                onChange={(e) => setAddress((p) => ({ ...p, city: e.target.value }))}
-              />
-              <FormInput
-                id="ship-state"
-                label="State"
-                required
-                value={address.state}
-                onChange={(e) => setAddress((p) => ({ ...p, state: e.target.value }))}
-              />
-              <FormInput
-                id="ship-postal"
-                label="Postal Code"
-                required
-                value={address.postalCode}
-                onChange={(e) => setAddress((p) => ({ ...p, postalCode: e.target.value }))}
-              />
-            </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <FormInput
+                    id="ship-city"
+                    label="City"
+                    required
+                    value={address.city}
+                    onChange={(e) => setAddress((p) => ({ ...p, city: e.target.value }))}
+                  />
+                  <FormInput
+                    id="ship-state"
+                    label="State"
+                    required
+                    value={address.state}
+                    onChange={(e) => setAddress((p) => ({ ...p, state: e.target.value }))}
+                  />
+                  <FormInput
+                    id="ship-postal"
+                    label="Postal Code"
+                    required
+                    value={address.postalCode}
+                    onChange={(e) => setAddress((p) => ({ ...p, postalCode: e.target.value }))}
+                  />
+                </div>
 
-            {(checkoutMutation.isError || paymentError) && (
-              <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3.5 text-xs text-destructive flex items-center gap-2">
-                <AlertCircle className="size-4 shrink-0" />
-                <span>
-                  {paymentError ||
-                    (checkoutMutation.error instanceof Error
-                      ? checkoutMutation.error.message
-                      : 'Checkout failed.')}
-                </span>
-              </div>
-            )}
-
-            <div className="pt-2">
-              <button
-                type="submit"
-                disabled={
-                  checkoutMutation.isPending || verifyPaymentMutation.isPending || isOpeningGateway
-                }
-                className="w-full h-11 rounded-full bg-neutral-950 text-xs sm:text-sm font-medium text-white hover:bg-neutral-800 transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
-              >
-                {checkoutMutation.isPending ||
-                verifyPaymentMutation.isPending ||
-                isOpeningGateway ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" />
+                {(checkoutMutation.isError || paymentError) && (
+                  <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3.5 text-xs text-destructive flex items-center gap-2">
+                    <AlertCircle className="size-4 shrink-0" />
                     <span>
-                      {verifyPaymentMutation.isPending
-                        ? 'Verifying Payment...'
-                        : isOpeningGateway
-                          ? 'Opening Razorpay...'
-                          : 'Creating Order...'}
+                      {paymentError ||
+                        (checkoutMutation.error instanceof Error
+                          ? checkoutMutation.error.message
+                          : 'Checkout failed.')}
                     </span>
-                  </>
-                ) : (
-                  <>
-                    <Lock className="size-4" />
-                    <span>
-                      Place Order · {formatMoney(draft.breakdown.total, draft.breakdown.currency)}
-                    </span>
-                  </>
+                  </div>
                 )}
-              </button>
-            </div>
-          </form>
-
-          {/* Right: Order Review Summary */}
-          <div className="lg:col-span-5 rounded-3xl border border-border bg-card p-6 space-y-4 shadow-sm">
-            <h2 className="font-heading text-lg font-medium text-foreground">Final Order Review</h2>
-            <p className="text-xs text-muted-foreground">
-              {draft.productName} · {draft.quantity.toLocaleString()} pcs · {draft.artworkFileName}
-            </p>
-            <ul className="space-y-2 text-xs sm:text-sm">
-              {draft.selectedOptions.map((opt) => (
-                <li key={opt.groupKey} className="flex justify-between gap-2">
-                  <span className="text-muted-foreground">{opt.groupLabel}</span>
-                  <span className="font-medium text-foreground">{opt.label}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="border-t border-border pt-3 space-y-1.5 text-xs sm:text-sm">
-              <div className="flex justify-between text-muted-foreground">
-                <span>Subtotal</span>
-                <span>{formatMoney(draft.breakdown.subtotal, draft.breakdown.currency)}</span>
               </div>
-              {draft.breakdown.discountAmount > 0 && (
-                <div className="flex justify-between text-emerald-700">
-                  <span>{draft.breakdown.discountLabel ?? 'Discount'}</span>
-                  <span>
-                    -{formatMoney(draft.breakdown.discountAmount, draft.breakdown.currency)}
+
+              <div className="pt-2">
+                <button
+                  type="submit"
+                  disabled={
+                    checkoutMutation.isPending ||
+                    verifyPaymentMutation.isPending ||
+                    isOpeningGateway
+                  }
+                  className="w-full h-11 rounded-full bg-neutral-950 text-xs sm:text-sm font-medium text-white hover:bg-neutral-800 transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  {checkoutMutation.isPending ||
+                  verifyPaymentMutation.isPending ||
+                  isOpeningGateway ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" />
+                      <span>
+                        {verifyPaymentMutation.isPending
+                          ? 'Verifying Payment...'
+                          : isOpeningGateway
+                            ? 'Opening Razorpay...'
+                            : 'Creating Order...'}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="size-4" />
+                      <span>
+                        Place Order · {formatMoney(draft.breakdown.total, draft.breakdown.currency)}
+                      </span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+
+            {/* Right: Order Review Summary */}
+            <div className="lg:col-span-5 rounded-3xl border border-border bg-card p-6 sm:p-8 flex flex-col justify-between gap-4 shadow-sm">
+              <div className="space-y-4">
+                <h2 className="font-heading text-lg font-medium text-foreground">
+                  Final Order Review
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  {draft.productName} · {draft.quantity.toLocaleString()} pcs ·{' '}
+                  {draft.artworkFileName}
+                </p>
+                <ul className="space-y-2 text-xs sm:text-sm">
+                  {draft.selectedOptions.map((opt) => (
+                    <li key={opt.groupKey} className="flex justify-between gap-2">
+                      <span className="text-muted-foreground">{opt.groupLabel}</span>
+                      <span className="font-medium text-foreground">{opt.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="border-t border-border pt-3 space-y-1.5 text-xs sm:text-sm">
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Subtotal</span>
+                  <span>{formatMoney(draft.breakdown.subtotal, draft.breakdown.currency)}</span>
+                </div>
+                {draft.breakdown.discountAmount > 0 && (
+                  <div className="flex justify-between text-emerald-700">
+                    <span>{draft.breakdown.discountLabel ?? 'Discount'}</span>
+                    <span>
+                      -{formatMoney(draft.breakdown.discountAmount, draft.breakdown.currency)}
+                    </span>
+                  </div>
+                )}
+                <div className="flex justify-between text-muted-foreground">
+                  <span>GST ({Math.round(draft.breakdown.taxRate * 100)}%)</span>
+                  <span>{formatMoney(draft.breakdown.taxAmount, draft.breakdown.currency)}</span>
+                </div>
+                <div className="border-t border-border pt-2 flex items-baseline justify-between">
+                  <span className="font-medium text-foreground">
+                    Total ({draft.breakdown.currency})
+                  </span>
+                  <span className="font-heading text-xl font-medium text-foreground">
+                    {formatMoney(draft.breakdown.total, draft.breakdown.currency)}
                   </span>
                 </div>
-              )}
-              <div className="flex justify-between text-muted-foreground">
-                <span>GST ({Math.round(draft.breakdown.taxRate * 100)}%)</span>
-                <span>{formatMoney(draft.breakdown.taxAmount, draft.breakdown.currency)}</span>
-              </div>
-              <div className="border-t border-border pt-2 flex items-baseline justify-between">
-                <span className="font-medium text-foreground">
-                  Total ({draft.breakdown.currency})
-                </span>
-                <span className="font-heading text-xl font-medium text-foreground">
-                  {formatMoney(draft.breakdown.total, draft.breakdown.currency)}
-                </span>
               </div>
             </div>
           </div>
-        </div>
+        </TooltipProvider>
       </div>
     </Section>
   );

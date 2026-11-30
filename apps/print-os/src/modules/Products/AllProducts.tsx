@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Clock, RefreshCw } from 'lucide-react';
+import { ArrowUpRight, Clock, Palette, RefreshCw, X } from 'lucide-react';
 import { useCatalogCategories } from '@/hooks/useCatalog';
 import { Breadcrumb, Heading, PageHeader, Section, Sticker, type StickerName } from '@/shared';
 import { ProductWireframe } from './components/ProductWireframe';
@@ -85,6 +85,21 @@ const DIVISION_VISUALS: Record<string, { cardBg: string; sticker: StickerName }>
 export function AllProducts() {
   const { data, isLoading, isError, error, refetch } = useCatalogCategories();
   const [activeGalleryDivision, setActiveGalleryDivision] = useState<string>('all');
+  const [pendingDesignId, setPendingDesignId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const fromUrl = params.get('designId');
+    if (fromUrl) {
+      window.sessionStorage.setItem('printos_pending_design_id', fromUrl);
+      setPendingDesignId(fromUrl);
+      return;
+    }
+    const fromStorage = window.sessionStorage.getItem('printos_pending_design_id');
+    if (fromStorage) {
+      setPendingDesignId(fromStorage);
+    }
+  }, []);
 
   if (isLoading) {
     return (
@@ -142,6 +157,28 @@ export function AllProducts() {
             </span>
           }
         />
+
+        {pendingDesignId ? (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-secondary/60 px-4 py-3 text-xs sm:text-sm">
+            <div className="flex items-center gap-2 text-foreground">
+              <Palette className="size-4 shrink-0" />
+              <span>
+                Starting order with your saved design — choose a product below to configure specs.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                window.sessionStorage.removeItem('printos_pending_design_id');
+                setPendingDesignId(null);
+              }}
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-foreground hover:bg-accent cursor-pointer"
+            >
+              <X className="size-3.5" />
+              <span>Clear</span>
+            </button>
+          </div>
+        ) : null}
 
         <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {data.items.map((category) => {

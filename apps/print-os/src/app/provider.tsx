@@ -15,6 +15,8 @@ import ThemeToggleBtn from '@/components/theme-toggle-btn';
 export function AppProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isProductDetailPage = /^\/products\/[^/]+\/[^/]+$/.test(pathname ?? '');
+  const isEditorPage = pathname === '/editor';
+  const hideFooter = isProductDetailPage || isEditorPage;
 
   return (
     <>
@@ -28,13 +30,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
             {/* <div className="fixed bottom-6 right-4">
               <ThemeToggleBtn />
             </div> */}
-            <Navbar />
+            {!isEditorPage && <Navbar />}
             <main
               className={`flex-1 ${isProductDetailPage ? 'lg:min-h-0 lg:overflow-hidden' : ''}`}
             >
               {children}
             </main>
-            {!isProductDetailPage && <Footer />}
+            {!hideFooter && <Footer />}
           </div>
         </SmoothScroll>
         <CookieConsent />
